@@ -17,6 +17,7 @@ public class AutoTest : MonoBehaviour
     int waitClients = 1;
     int bots = 2;
     MatchMode mode = MatchMode.TodosContraTodos;
+    int map;
     int friendlyKills;
     int baseIntrusionFrames;
     int baseHealthChecks;
@@ -40,6 +41,7 @@ public class AutoTest : MonoBehaviour
         test.waitClients = int.Parse(Arg(args, "-waitclients", "1"));
         test.bots = int.Parse(Arg(args, "-bots", "2"));
         test.mode = (MatchMode)int.Parse(Arg(args, "-mode", "0"));
+        test.map = int.Parse(Arg(args, "-map", "0"));
     }
 
     static string Arg(string[] args, string key, string fallback)
@@ -82,6 +84,7 @@ public class AutoTest : MonoBehaviour
             yield return new WaitForSeconds(1f);
             MatchManager.Instance.SetSettings(bots, 1, BotDifficulty.Normal);
             MatchManager.Instance.SetMode(mode);
+            MatchManager.Instance.SetMap(map);
             yield return null;
             MatchManager.Instance.Balance();
             yield return new WaitForSeconds(0.5f);
@@ -137,7 +140,7 @@ public class AutoTest : MonoBehaviour
                       $"equipos={MatchManager.TeamScore(0)}-{MatchManager.TeamScore(1)} ganador={(m.IsTeamMode ? MatchManager.WinningTeam().ToString() : "-")} " +
                       $"bajas_aliadas={friendlyKills} fotogramas_en_base_rival={baseIntrusionFrames}");
             foreach (var h in MatchManager.Ranking())
-                Debug.Log($"[AutoTest] {role}: TABLA {h.DisplayName}|equipo={h.Team}|{h.Class.displayName}|bajas={h.Kills}|muertes={h.Deaths}|runas={h.Runes}|puntos={h.Score}|armas={h.Unlocked.Count}");
+                Debug.Log($"[AutoTest] {role}: TABLA {h.DisplayName}|equipo={h.Team}|{h.Class.displayName}|bajas={h.Kills}|muertes={h.Deaths}|runas={h.Runes}|puntos={h.Score}|armas={h.Unlocked.Count}|nivel={h.Level}|mejoras={h.Upgrades.Packed:X}");
         }
         if (endedAt >= 0f && realTime - endedAt > (role == "host" ? 4f : 2.5f))
         {

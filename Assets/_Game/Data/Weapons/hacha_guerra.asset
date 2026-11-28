@@ -20,16 +20,31 @@ MonoBehaviour:
   attacksPerSecond: 2.2
   energyCost: 0
   shake: 0.08
+  chargeTime: 0
+  chargeMinDamage: 1
   projectile: {fileID: 0}
   projectileSpeed: 12
   projectileCount: 1
   spreadDegrees: 4
   recoil: 0.125
+  pierceCount: 0
+  wallBounces: 0
+  chainCount: 0
+  chainRange: 4
+  homingDegrees: 0
+  zoneOnHit: {fileID: 0}
   meleeRange: 1.4
   meleeArcDegrees: 180
   slashEffect: {fileID: 1837800024305590986, guid: ac577894ba913db42babaf75d6746c5e, type: 3}
+  poisonDamage: 0
+  poisonSeconds: 2
+  stunSeconds: 0
+  healEveryHits: 0
+  healAllies: 0
   special: 0
   specialProjectile: {fileID: 0}
   specialDamage: 2
   specialSpeed: 12
   specialEvery: 5
+  specialRadius: 1.4
+  specialEffect: {fileID: 0}

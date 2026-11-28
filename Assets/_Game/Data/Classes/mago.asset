@@ -64,3 +64,6 @@ MonoBehaviour:
   skillCooldown: 8
   skillDuration: 0
   skillValue: 4
+  skillPrefab: {fileID: 0}
+  skillEffect: {fileID: 0}
+  passive: 

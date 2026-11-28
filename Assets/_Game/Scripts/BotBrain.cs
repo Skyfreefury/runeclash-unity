@@ -51,6 +51,8 @@ public class BotBrain : HeroInput
         ForgePressed = false;
         ClassPressed = -1;
         AttackHeld = false;
+        // Sube de nivel: elige una de las 3 mejoras al azar.
+        ChoicePressed = hero.HasChoice ? Random.Range(0, 3) : -1;
         if (!hero.IsAlive || GridNav.Instance == null)
         {
             Move = Vector2.zero;
@@ -83,10 +85,26 @@ public class BotBrain : HeroInput
         else if (target != null) Fight(hero, pos, nav);
         else Hunt(hero, pos, nav);
         CheckStuck(pos, nav);
+        BreakCrateInTheWay(pos);
 
         ForgePressed = hero.CanForge;
         // Usa siempre la mejor arma desbloqueada (la última).
         if (hero.ActiveIndex != hero.Unlocked.Count - 1) SwapPressed = true;
+    }
+
+    /// Sin rival a la vista, rompe la caja que tenga delante (le bloquea o le da esquirlas).
+    void BreakCrateInTheWay(Vector2 pos)
+    {
+        if (target != null) return;
+        foreach (var c in Crate.All)
+        {
+            Vector2 to = (Vector2)c.transform.position - pos;
+            if (to.magnitude > 1.6f) continue;
+            if (Move.sqrMagnitude > 0.01f && Vector2.Dot(to.normalized, Move.normalized) < 0.2f && unstickTimer <= 0f) continue;
+            AimWorld = c.transform.position;
+            AttackHeld = true;
+            return;
+        }
     }
 
     /// Si quiere moverse pero lleva 1 s sin avanzar 0,2 casillas, se considera atascado.
@@ -115,6 +133,8 @@ public class BotBrain : HeroInput
         {
             if (!hero.IsEnemy(other) || !other.IsAlive || Protected(other)) continue;
             float d = Vector2.Distance(pos, other.transform.position);
+            // Un rival en las sombras solo se ve a menos de 1,5 casillas.
+            if (other.IsHidden && d > 1.5f) continue;
             if (d < bestDist && nav.HasLineOfSight(pos, other.transform.position)) { bestDist = d; best = other; }
         }
         return best;
@@ -183,6 +203,24 @@ public class BotBrain : HeroInput
                     SkillPressed = true;
                 }
                 break;
+            case ClassSkill.Consagracion:
+                if (dist < 2.5f || lowHealth) SkillPressed = true;
+                break;
+            case ClassSkill.Sombra:
+                if ((dist < 8f && dist > 2f) || lowHealth) SkillPressed = true;
+                break;
+            case ClassSkill.Cepo:
+                if (dist < 6f) SkillPressed = true;
+                break;
+            case ClassSkill.DrenarVida:
+                if (dist < hero.Class.skillValue - 0.5f) SkillPressed = true;
+                break;
+            case ClassSkill.Egida:
+                if (lowHealth || (dist < 7f && hero.Health.Shield < hero.Health.MaxShield)) SkillPressed = true;
+                break;
+            case ClassSkill.Torreta:
+                if (dist < 9f) SkillPressed = true;
+                break;
         }
     }
 
@@ -190,13 +228,26 @@ public class BotBrain : HeroInput
     /// si no, va hacia el rival vivo más cercano por la ruta, o pasea.
     void Hunt(HeroController hero, Vector2 pos, GridNav nav)
     {
-        Rune rune = null;
+        // Lo más cercano de: runas, esquirlas (si no está al máximo), orbes y cofres cerrados.
+        Transform rune = null;
         float runeDist = runeSearchRange;
         foreach (var r in Rune.All)
         {
             if (!r.CanBePicked) continue;
             float d = Vector2.Distance(pos, r.transform.position);
-            if (d < runeDist) { runeDist = d; rune = r; }
+            if (d < runeDist) { runeDist = d; rune = r.transform; }
+        }
+        foreach (var p in Pickup.All)
+        {
+            if (!p.CanBePicked || (p.Kind == PickupKind.Esquirla && hero.Level >= UpgradeSet.MaxLevel)) continue;
+            float d = Vector2.Distance(pos, p.transform.position);
+            if (d < runeDist) { runeDist = d; rune = p.transform; }
+        }
+        foreach (var c in Chest.All)
+        {
+            if (c.IsOpen || c.Central) continue;
+            float d = Vector2.Distance(pos, c.transform.position);
+            if (d < runeDist) { runeDist = d; rune = c.transform; }
         }
 
         HeroController closest = null;
@@ -209,7 +260,7 @@ public class BotBrain : HeroInput
         }
 
         Vector2 goal;
-        if (rune != null && (closest == null || runeDist < best)) goal = rune.transform.position;
+        if (rune != null && (closest == null || runeDist < best)) goal = rune.position;
         else if (closest != null) goal = closest.transform.position;
         else
         {

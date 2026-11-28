@@ -66,6 +66,7 @@ public class MatchManager : NetworkBehaviour
     readonly NetworkVariable<int> durationIndex = new(1);
     readonly NetworkVariable<int> botDifficulty = new((int)BotDifficulty.Normal);
     readonly NetworkVariable<MatchMode> mode = new(MatchMode.TodosContraTodos);
+    readonly NetworkVariable<int> mapIndex = new();
 
     public static readonly string[] TeamNames = { "Azul", "Rojo" };
     public static readonly Color[] TeamColors = { new(0.35f, 0.6f, 1f), new(1f, 0.35f, 0.35f) };
@@ -83,6 +84,11 @@ public class MatchManager : NetworkBehaviour
     public int DurationIndex => durationIndex.Value;
     public BotDifficulty Difficulty => (BotDifficulty)botDifficulty.Value;
     public MatchMode Mode => mode.Value;
+    public int MapIndex => mapIndex.Value;
+    /// Cofre del centro (RF-26): aviso 10 s antes de la mitad y 3 s después de abrirse.
+    public float CentralChestAt => duration.Value * 0.5f;
+    public bool CentralChestSoon => Playing && elapsed.Value >= CentralChestAt - 10f && elapsed.Value < CentralChestAt;
+    public bool CentralChestJustOpened => Playing && elapsed.Value >= CentralChestAt && elapsed.Value < CentralChestAt + 3f;
     public bool IsTeamMode => mode.Value != MatchMode.TodosContraTodos;
     /// Jugadores por equipo en modos por equipos (2 a 5).
     public int TeamSize => IsTeamMode ? (int)mode.Value + 1 : 0;
@@ -146,8 +152,9 @@ public class MatchManager : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         Instance = this;
-        MapDefinition.ActivateFor(mode.Value);
-        mode.OnValueChanged += (_, m) => MapDefinition.ActivateFor(m);
+        MapDefinition.ActivateFor(mode.Value, mapIndex.Value);
+        mode.OnValueChanged += (_, m) => MapDefinition.ActivateFor(m, mapIndex.Value);
+        mapIndex.OnValueChanged += (_, i) => MapDefinition.ActivateFor(mode.Value, i);
         if (!IsServer) return;
         NetworkManager.OnClientConnectedCallback += OnClientConnected;
         NetworkManager.OnClientDisconnectCallback += OnClientDisconnected;
@@ -279,7 +286,15 @@ public class MatchManager : NetworkBehaviour
 
     public void SetMode(MatchMode value)
     {
-        if (IsServer && State == MatchState.Sala) mode.Value = value;
+        if (!IsServer || State != MatchState.Sala) return;
+        bool teamsChanged = (value == MatchMode.TodosContraTodos) != (mode.Value == MatchMode.TodosContraTodos);
+        if (teamsChanged) mapIndex.Value = 0;
+        mode.Value = value;
+    }
+
+    public void SetMap(int index)
+    {
+        if (IsServer && State == MatchState.Sala) mapIndex.Value = Mathf.Clamp(index, 0, MapDefinition.ForMode(mode.Value).Count - 1);
     }
 
     /// Ajustes del anfitrión (RF-05): bots, duración y dificultad.
@@ -297,9 +312,10 @@ public class MatchManager : NetworkBehaviour
     public void StartMatch()
     {
         if (!IsServer || Playing || !CanStart(out _)) return;
-        MapDefinition.ActivateFor(mode.Value);
+        MapDefinition.ActivateFor(mode.Value, mapIndex.Value);
         ClearHeroes();
         if (RuneSpawner.Instance != null) RuneSpawner.Instance.ResetForMatch();
+        if (PropSpawner.Instance != null) PropSpawner.Instance.ResetForMatch();
 
         var order = new int[2];
         int ffaTeam = 0;
@@ -346,6 +362,7 @@ public class MatchManager : NetworkBehaviour
         if (!IsServer) return;
         ClearHeroes();
         if (RuneSpawner.Instance != null) RuneSpawner.Instance.ResetForMatch();
+        if (PropSpawner.Instance != null) PropSpawner.Instance.Clear();
         state.Value = MatchState.Sala;
     }
 

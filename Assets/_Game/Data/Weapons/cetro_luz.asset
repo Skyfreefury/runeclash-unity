@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08413ab30fc572947afef56e5caccf32, type: 3}
+  m_Name: cetro_luz
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  displayName: Cetro de luz
+  sprite: {fileID: 2886222450823125739, guid: 96131960bf8864043a8d00287e21df97, type: 3}
+  holdDistance: 0.4
+  melee: 0
+  damage: 2
+  attacksPerSecond: 2.6
+  energyCost: 2
+  shake: 0.03
+  chargeTime: 0
+  chargeMinDamage: 1
+  projectile: {fileID: 3577700384607771031, guid: 3be3cc7b2b341ba40a44506d15ed1f42, type: 3}
+  projectileSpeed: 14
+  projectileCount: 1
+  spreadDegrees: 2
+  recoil: 0.05
+  pierceCount: 0
+  wallBounces: 0
+  chainCount: 0
+  chainRange: 4
+  homingDegrees: 0
+  zoneOnHit: {fileID: 0}
+  meleeRange: 1.3
+  meleeArcDegrees: 110
+  slashEffect: {fileID: 0}
+  poisonDamage: 0
+  poisonSeconds: 2
+  stunSeconds: 0
+  healEveryHits: 0
+  healAllies: 1
+  special: 0
+  specialProjectile: {fileID: 0}
+  specialDamage: 2
+  specialSpeed: 12
+  specialEvery: 5
+  specialRadius: 1.4
+  specialEffect: {fileID: 0}

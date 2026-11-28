@@ -47,7 +47,14 @@ public class PlayerHeroInput : HeroInput
         SwapPressed = swap.WasPressedThisFrame() || Mathf.Abs(scroll) > 0.01f;
         ForgePressed = forge.WasPressedThisFrame();
         ClassPressed = -1;
+        ChoicePressed = -1;
         for (int i = 0; i < MaxClassKeys; i++)
             if (classKeys[i].WasPressedThisFrame()) ClassPressed = i;
+        // Con una mejora por elegir, las teclas 1, 2 y 3 eligen mejora en lugar de clase.
+        if (hero.HasChoice && ClassPressed >= 0 && ClassPressed < 3)
+        {
+            ChoicePressed = ClassPressed;
+            ClassPressed = -1;
+        }
     }
 }

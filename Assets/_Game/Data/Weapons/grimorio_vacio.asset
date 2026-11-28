@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08413ab30fc572947afef56e5caccf32, type: 3}
+  m_Name: grimorio_vacio
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  displayName: "Grimorio del Vac\xEDo"
+  sprite: {fileID: -4684574165917423828, guid: 7c9471d2e6cb72c4fa8ea77f3185f14b, type: 3}
+  holdDistance: 0.35
+  melee: 0
+  damage: 2
+  attacksPerSecond: 3
+  energyCost: 4
+  shake: 0.04
+  chargeTime: 0
+  chargeMinDamage: 1
+  projectile: {fileID: 3551278017265847052, guid: e7cf22ec7d5d1d44ca9309ec52b9a63b, type: 3}
+  projectileSpeed: 9
+  projectileCount: 1
+  spreadDegrees: 6
+  recoil: 0.05
+  pierceCount: 0
+  wallBounces: 0
+  chainCount: 0
+  chainRange: 4
+  homingDegrees: 260
+  zoneOnHit: {fileID: 0}
+  meleeRange: 1.3
+  meleeArcDegrees: 110
+  slashEffect: {fileID: 0}
+  poisonDamage: 1
+  poisonSeconds: 1
+  stunSeconds: 0
+  healEveryHits: 0
+  healAllies: 0
+  special: 0
+  specialProjectile: {fileID: 0}
+  specialDamage: 2
+  specialSpeed: 12
+  specialEvery: 5
+  specialRadius: 1.4
+  specialEffect: {fileID: 0}

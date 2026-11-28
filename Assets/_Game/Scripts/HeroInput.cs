@@ -12,6 +12,8 @@ public abstract class HeroInput : MonoBehaviour
     public bool ForgePressed { get; protected set; }
     /// Índice de clase pedido con las teclas de prueba 1, 2... o -1.
     public int ClassPressed { get; protected set; } = -1;
+    /// Mejora elegida (0, 1 o 2) al subir de nivel, o -1 (ERS RF-22).
+    public int ChoicePressed { get; protected set; } = -1;
 
     /// HeroController lo llama al principio de su Update.
     public abstract void Tick(HeroController hero);

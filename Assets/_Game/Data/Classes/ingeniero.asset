@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de20db8f40b02294c9bc048d2acd3d1a, type: 3}
+  m_Name: ingeniero
+  m_EditorClassIdentifier: Assembly-CSharp::ClassData
+  displayName: Ingeniero
+  role: "Da\xF1o a distancia"
+  body: {fileID: -3295834007632854175, guid: a4f30bcf442f5c04c942f1baa3289e9d, type: 3}
+  idleFrames: []
+  walkFrames: []
+  hurtFrames: []
+  deathFrames: []
+  portrait: {fileID: 0}
+  maxHealth: 6
+  maxShield: 4
+  maxEnergy: 200
+  energyRegenPerSecond: 2
+  moveSpeed: 5.5
+  weapons:
+  - weapon: {fileID: 11400000, guid: 89698507cd4cee44a966da14048eb842, type: 2}
+    kills: 0
+    seconds: 0
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: bcecb94f15876824bb4c20388c39af2d, type: 2}
+    kills: 2
+    seconds: 120
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: 7183e6e5c835c4f4a88ab0549b6a2a6e, type: 2}
+    kills: 5
+    seconds: 300
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: 13ad5ee0f1abd124b8ac4a452f8913d6, type: 2}
+    kills: 0
+    seconds: 0
+    runeCost: 15
+  skill: 7
+  skillName: Torreta
+  skillCooldown: 18
+  skillDuration: 6
+  skillValue: 0
+  skillPrefab: {fileID: 2790877315506562819, guid: 8f0b33a673c8e99468a7dce5c6bc59b4, type: 3}
+  skillEffect: {fileID: 0}
+  passive: "Chatarrero: los orbes de energ\xEDa le dan el doble."

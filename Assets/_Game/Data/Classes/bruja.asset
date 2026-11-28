@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de20db8f40b02294c9bc048d2acd3d1a, type: 3}
+  m_Name: bruja
+  m_EditorClassIdentifier: Assembly-CSharp::ClassData
+  displayName: Bruja
+  role: "Da\xF1o en el tiempo"
+  body: {fileID: -6161070754210539384, guid: 6ebadc6e72e47644aa1a29b6eec44540, type: 3}
+  idleFrames: []
+  walkFrames: []
+  hurtFrames: []
+  deathFrames: []
+  portrait: {fileID: 0}
+  maxHealth: 5
+  maxShield: 4
+  maxEnergy: 220
+  energyRegenPerSecond: 2.5
+  moveSpeed: 5.5
+  weapons:
+  - weapon: {fileID: 11400000, guid: 52edab005a3641c428034059aa0c5574, type: 2}
+    kills: 0
+    seconds: 0
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: cddf249f36f3deb469f33bd976f3d981, type: 2}
+    kills: 2
+    seconds: 120
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: a41a68ef4ee2cd949845b21760ea8407, type: 2}
+    kills: 5
+    seconds: 300
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: 587caaa7262cf9149b7fdae782e86fa0, type: 2}
+    kills: 0
+    seconds: 0
+    runeCost: 15
+  skill: 5
+  skillName: Drenar vida
+  skillCooldown: 12
+  skillDuration: 2
+  skillValue: 6
+  skillPrefab: {fileID: 0}
+  skillEffect: {fileID: 8475082819346167376, guid: fb65650d9c7cf424ba5fd58b3f7b6bfa, type: 3}
+  passive: 'Contagio: un rival envenenado que muere envenena a los cercanos.'

@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08413ab30fc572947afef56e5caccf32, type: 3}
+  m_Name: pistola
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  displayName: Pistola
+  sprite: {fileID: -4854829337826818713, guid: 728b978276af44744b5c5712fec6c33c, type: 3}
+  holdDistance: 0.35
+  melee: 0
+  damage: 1
+  attacksPerSecond: 6
+  energyCost: 0
+  shake: 0.03
+  chargeTime: 0
+  chargeMinDamage: 1
+  projectile: {fileID: 4285095919786910175, guid: 27a7ceb2dc7d33541b95cf8e68ec9a11, type: 3}
+  projectileSpeed: 18
+  projectileCount: 1
+  spreadDegrees: 4
+  recoil: 0.06
+  pierceCount: 0
+  wallBounces: 0
+  chainCount: 0
+  chainRange: 4
+  homingDegrees: 0
+  zoneOnHit: {fileID: 0}
+  meleeRange: 1.3
+  meleeArcDegrees: 110
+  slashEffect: {fileID: 0}
+  poisonDamage: 0
+  poisonSeconds: 2
+  stunSeconds: 0
+  healEveryHits: 0
+  healAllies: 0
+  special: 0
+  specialProjectile: {fileID: 0}
+  specialDamage: 2
+  specialSpeed: 12
+  specialEvery: 5
+  specialRadius: 1.4
+  specialEffect: {fileID: 0}

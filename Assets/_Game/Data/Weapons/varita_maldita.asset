@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08413ab30fc572947afef56e5caccf32, type: 3}
+  m_Name: varita_maldita
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  displayName: Varita maldita
+  sprite: {fileID: -6932970624644372622, guid: e3aa463b079467e488e542754468a464, type: 3}
+  holdDistance: 0.35
+  melee: 0
+  damage: 1
+  attacksPerSecond: 3
+  energyCost: 3
+  shake: 0.03
+  chargeTime: 0
+  chargeMinDamage: 1
+  projectile: {fileID: 3220427465115615485, guid: 90c6075e2a59c244d8c52f37518938ff, type: 3}
+  projectileSpeed: 11
+  projectileCount: 1
+  spreadDegrees: 2
+  recoil: 0.05
+  pierceCount: 0
+  wallBounces: 0
+  chainCount: 0
+  chainRange: 4
+  homingDegrees: 0
+  zoneOnHit: {fileID: 0}
+  meleeRange: 1.3
+  meleeArcDegrees: 110
+  slashEffect: {fileID: 0}
+  poisonDamage: 3
+  poisonSeconds: 3
+  stunSeconds: 0
+  healEveryHits: 0
+  healAllies: 0
+  special: 0
+  specialProjectile: {fileID: 0}
+  specialDamage: 2
+  specialSpeed: 12
+  specialEvery: 5
+  specialRadius: 1.4
+  specialEffect: {fileID: 0}

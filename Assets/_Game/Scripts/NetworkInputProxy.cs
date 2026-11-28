@@ -5,6 +5,9 @@ public class NetworkInputProxy : HeroInput
 {
     bool skill, swap, forge;
     int classIndex = -1;
+    int choice = -1;
+
+    public void QueueChoice(int index) => choice = index;
 
     public void QueueSkill() => skill = true;
     public void QueueSwap() => swap = true;
@@ -19,6 +22,8 @@ public class NetworkInputProxy : HeroInput
         SwapPressed = swap;
         ForgePressed = forge;
         ClassPressed = classIndex;
+        ChoicePressed = choice;
+        choice = -1;
         skill = swap = forge = false;
         classIndex = -1;
     }

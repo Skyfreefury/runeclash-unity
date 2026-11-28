@@ -10,6 +10,7 @@ using UnityEngine;
 /// Combate, daño, bajas, runas, armas y reaparición: los decide solo el servidor y llegan por variables de red.
 /// Los clientes repiten los ataques como efecto visual (Weapon.PlayRemote), sin daño.
 [RequireComponent(typeof(Rigidbody2D), typeof(Health), typeof(Energy))]
+[RequireComponent(typeof(StatusEffects))]
 public class HeroController : NetworkBehaviour
 {
     /// Todos los héroes de la partida en este ordenador, para bots, HUD y reapariciones.
@@ -56,6 +57,12 @@ public class HeroController : NetworkBehaviour
     readonly NetworkVariable<float> netRespawnLeft = new();
     readonly NetworkVariable<int> netUnlockedMask = new();
     readonly NetworkVariable<int> netActiveWeapon = new();
+    readonly NetworkVariable<ulong> netUpgrades = new();
+    readonly NetworkVariable<int> netShards = new();
+    /// Mejoras para elegir: 3 tipos de 4 bits; bit 12 activo si hay elección pendiente.
+    readonly NetworkVariable<int> netChoices = new();
+    /// Velocidad final (mejoras, muralla, aturdido o cepo). La lee el dueño al moverse.
+    readonly NetworkVariable<float> netMoveScale = new(1f);
     // Escribe el dueño.
     readonly NetworkVariable<Vector2> netAim = new(writePerm: NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<bool> netAttackHeld = new(writePerm: NetworkVariableWritePermission.Owner);
@@ -82,6 +89,17 @@ public class HeroController : NetworkBehaviour
     public float SkillCooldownLeft => netSkillCooldown.Value;
     public bool SkillActive => netSkillActive.Value;
     public float RespawnLeft => netRespawnLeft.Value;
+    public StatusEffects Status { get; private set; }
+    public UpgradeSet Upgrades => new(netUpgrades.Value);
+    public int Shards => netShards.Value;
+    /// Nivel (ERS RF-22): 1 más cada 5 esquirlas, hasta 6.
+    public int Level => Mathf.Min(UpgradeSet.MaxLevel, netShards.Value / UpgradeSet.ShardsPerLevel);
+    public bool HasChoice => (netChoices.Value & (1 << 12)) != 0;
+    public UpgradeKind Choice(int i) => (UpgradeKind)((netChoices.Value >> (i * 4)) & 0xF);
+    /// Sombra de la Pícara activa.
+    public bool IsHidden => SkillActive && Class != null && Class.skill == ClassSkill.Sombra;
+    /// Oculto para quien mira desde este ordenador (los aliados y él mismo lo ven medio transparente).
+    public bool HiddenFromLocal => IsHidden && !(Local == this || (Local != null && MatchManager.Instance != null && MatchManager.Instance.IsTeamMode && Local.Team == Team));
     public Vector2 AimDir { get; private set; } = Vector2.right;
     public Vector2 Velocity { get; private set; }
     public bool IsAlive => IsSpawned && !netDead.Value;
@@ -103,6 +121,10 @@ public class HeroController : NetworkBehaviour
     float hurtTimer;
     float deathTimer = -1f;
     float baseHealTimer;
+    float drainTimer;
+    float stealthStrikeUntil;
+    int pendingLevels;
+    int levelsGranted;
     Vector2 lastPos;
 
     void Awake()
@@ -112,6 +134,7 @@ public class HeroController : NetworkBehaviour
         netTransform = GetComponent<NetworkTransform>();
         Health = GetComponent<Health>();
         Energy = GetComponent<Energy>();
+        Status = GetComponent<StatusEffects>();
         proxy = GetComponent<NetworkInputProxy>();
         var cam = Camera.main;
         camFollow = cam != null ? cam.GetComponent<CameraFollow>() : null;
@@ -201,8 +224,9 @@ public class HeroController : NetworkBehaviour
         Class = data;
         netClass.Value = Array.IndexOf(classes, data);
         bodyRenderer.sprite = data.body;
-        Health.Configure(data.maxHealth, data.maxShield);
-        Energy.Configure(data.maxEnergy, data.energyRegenPerSecond);
+        var up = Upgrades;
+        Health.Configure(data.maxHealth + up.BonusHealth, data.maxShield + up.BonusShield);
+        Energy.Configure(Mathf.RoundToInt(data.maxEnergy * up.EnergyScale), data.energyRegenPerSecond);
         Unlocked.Clear();
         ActiveIndex = 0;
         RefreshUnlocks(false);
@@ -215,8 +239,9 @@ public class HeroController : NetworkBehaviour
     {
         Class = classes[Mathf.Clamp(index, 0, classes.Length - 1)];
         bodyRenderer.sprite = Class.body;
-        Health.Configure(Class.maxHealth, Class.maxShield);
-        Energy.Configure(Class.maxEnergy, Class.energyRegenPerSecond);
+        var up = Upgrades;
+        Health.Configure(Class.maxHealth + up.BonusHealth, Class.maxShield + up.BonusShield);
+        Energy.Configure(Mathf.RoundToInt(Class.maxEnergy * up.EnergyScale), Class.energyRegenPerSecond);
         RebuildUnlockedFromNet();
     }
 
@@ -290,6 +315,78 @@ public class HeroController : NetworkBehaviour
 
     public void AddRunes(int amount) => netRunes.Value += amount;
 
+    // ---------- Esquirlas y mejoras (ERS RF-21 a RF-23) ----------
+
+    /// Servidor: suma una esquirla; cada 5 sube un nivel (máximo 6) y ofrece 3 mejoras al azar.
+    public void AddShard()
+    {
+        if (Level >= UpgradeSet.MaxLevel) return;
+        netShards.Value++;
+        while (levelsGranted < Level)
+        {
+            levelsGranted++;
+            pendingLevels++;
+        }
+        if (!HasChoice && pendingLevels > 0) OfferChoices();
+    }
+
+    void OfferChoices()
+    {
+        var pool = new List<int>();
+        for (int i = 0; i < UpgradeSet.Count; i++) pool.Add(i);
+        int packed = 1 << 12;
+        for (int i = 0; i < 3; i++)
+        {
+            int j = UnityEngine.Random.Range(i, pool.Count);
+            (pool[i], pool[j]) = (pool[j], pool[i]);
+            packed |= pool[i] << (i * 4);
+        }
+        netChoices.Value = packed;
+        ShowToast($"Nivel {Level}: elige mejora con 1, 2 o 3");
+    }
+
+    void ChooseUpgrade(int index)
+    {
+        if (!HasChoice || index < 0 || index > 2) return;
+        var kind = Choice(index);
+        var set = Upgrades;
+        set.Add(kind);
+        netUpgrades.Value = set.Packed;
+        netChoices.Value = 0;
+        pendingLevels--;
+        ApplyUpgradeStats();
+        ShowToast($"Mejora: {UpgradeSet.Name(kind)}");
+        if (pendingLevels > 0) OfferChoices();
+    }
+
+    /// Recalcula vida, escudo y energía máximos con las mejoras sin rellenar.
+    void ApplyUpgradeStats()
+    {
+        var up = Upgrades;
+        Health.SetMax(Class.maxHealth + up.BonusHealth, Class.maxShield + up.BonusShield);
+        Energy.SetMax(Mathf.RoundToInt(Class.maxEnergy * up.EnergyScale), Class.energyRegenPerSecond);
+    }
+
+    public void ResetSkillCooldown() => skillCooldown = 0f;
+
+    /// Combat lo llama en cada golpe: el primero tras salir de las sombras hace el doble.
+    public bool ConsumeStealthStrike()
+    {
+        if (Time.time > stealthStrikeUntil) return false;
+        stealthStrikeUntil = 0f;
+        return true;
+    }
+
+    /// Al empezar partida: sin esquirlas ni mejoras.
+    public void ResetProgressServer()
+    {
+        netShards.Value = 0;
+        netUpgrades.Value = 0;
+        netChoices.Value = 0;
+        pendingLevels = 0;
+        levelsGranted = 0;
+    }
+
     // ---------- Bucle ----------
 
     void Update()
@@ -302,6 +399,14 @@ public class HeroController : NetworkBehaviour
         lastPos = pos;
 
         bool ended = MatchManager.Instance != null && MatchManager.Instance.Ended;
+        weapon.Mods = Upgrades;
+        if (!IsServer && Class != null)
+        {
+            // Los máximos de vida y escudo con mejoras también en los clientes (barras de la interfaz).
+            var up = Upgrades;
+            if (Health.MaxHealth != Class.maxHealth + up.BonusHealth || Health.MaxShield != Class.maxShield + up.BonusShield)
+                Health.Configure(Class.maxHealth + up.BonusHealth, Class.maxShield + up.BonusShield);
+        }
         if (Input != null) Input.Tick(this);
 
         // El dueño publica su mira y si ataca; el resto la lee de la red.
@@ -335,6 +440,7 @@ public class HeroController : NetworkBehaviour
         if (Input.SwapPressed) SwapRpc();
         if (Input.ForgePressed) ForgeRpc();
         if (Input.ClassPressed >= 0) ClassRpc(Input.ClassPressed);
+        if (Input.ChoicePressed >= 0) ChoiceRpc(Input.ChoicePressed);
     }
 
     void ServerUpdate(bool ended)
@@ -353,19 +459,32 @@ public class HeroController : NetworkBehaviour
             if (Input.ForgePressed) TryForgeServer();
             if (Input.ClassPressed >= 0 && Input.ClassPressed < classes.Length && classes[Input.ClassPressed] != Class)
                 ApplyClassServer(classes[Input.ClassPressed]);
-            if (Input.AttackHeld && weapon.TryAttack(ownCollider, Energy, this, out float used, out bool special))
+            if (Input.ChoicePressed >= 0) ChooseUpgrade(Input.ChoicePressed);
+            if (!Status.Stunned && weapon.TryAttack(Input.AttackHeld, ownCollider, Energy, this, out float used, out bool special, out int _))
             {
                 Health.ClearInvulnerable(); // RF-17: la invulnerabilidad de reaparición acaba al atacar.
+                if (IsHidden)
+                {
+                    // Salir de las sombras atacando: el primer golpe en 1,5 s hace el doble.
+                    skillTimer = 0f;
+                    stealthStrikeUntil = Time.time + 1.5f;
+                }
                 AttackFxRpc(used, special);
             }
             if (Input.SwapPressed) CycleWeapon();
             skillCooldown = Mathf.Max(0f, skillCooldown - Time.deltaTime);
             skillTimer = Mathf.Max(0f, skillTimer - Time.deltaTime);
-            if (Input.SkillPressed && skillCooldown <= 0f) UseSkill();
+            if (Input.SkillPressed && skillCooldown <= 0f && !Status.Stunned) UseSkill();
+            if (skillTimer > 0f && Class.skill == ClassSkill.DrenarVida) DrainTick();
             RefreshUnlocks(true);
             PickUpRunes();
             HealInBase();
+            UpdateAura();
         }
+        float move = Upgrades.SpeedScale;
+        if (!Status.CanMove) move = 0f;
+        else if (skillTimer > 0f && Class.skill == ClassSkill.MurallaDeEscudo) move *= 1f - Class.skillValue;
+        netMoveScale.Value = move;
         SyncStateToNet();
     }
 
@@ -389,8 +508,7 @@ public class HeroController : NetworkBehaviour
             rb.linearVelocity = Vector2.zero;
             return;
         }
-        float speed = Class.moveSpeed;
-        if (SkillActive && Class.skill == ClassSkill.MurallaDeEscudo) speed *= 1f - Class.skillValue;
+        float speed = Class.moveSpeed * netMoveScale.Value;
         rb.linearVelocity = Vector2.MoveTowards(rb.linearVelocity, Input.Move * speed, acceleration * Time.fixedDeltaTime);
 
         // ERS RF-32: un rival no puede entrar en la base de otro equipo; se le saca al borde.
@@ -417,15 +535,48 @@ public class HeroController : NetworkBehaviour
         Health.Heal(1);
     }
 
-    /// Servidor: recoge las runas que toca (ERS RF-20).
+    /// Servidor: recoge las runas, esquirlas y orbes que toca (ERS RF-20, RF-25). El imán dobla el radio.
     void PickUpRunes()
     {
-        foreach (Collider2D col in Physics2D.OverlapCircleAll(transform.position, runePickupRadius))
+        float radius = runePickupRadius * Upgrades.MagnetScale;
+        foreach (Collider2D col in Physics2D.OverlapCircleAll(transform.position, radius))
         {
-            if (!col.TryGetComponent(out Rune rune) || !rune.CanBePicked) continue;
-            AddRunes(1);
-            rune.Collect();
+            if (col.TryGetComponent(out Rune rune) && rune.CanBePicked)
+            {
+                AddRunes(1);
+                rune.Collect();
+            }
+            else if (col.TryGetComponent(out Pickup item) && item.CanBePicked)
+            {
+                switch (item.Kind)
+                {
+                    case PickupKind.Esquirla:
+                        if (Level >= UpgradeSet.MaxLevel) continue;
+                        AddShard();
+                        break;
+                    case PickupKind.OrbeVida:
+                        Health.Heal(2);
+                        break;
+                    case PickupKind.OrbeEnergia:
+                        // Pasiva del Ingeniero (Chatarrero): el doble de energía.
+                        Energy.Add(Class.skill == ClassSkill.Torreta ? 40f : 20f);
+                        break;
+                }
+                item.Collect();
+            }
         }
+    }
+
+    /// Pasiva de la Paladina (Aura): los aliados a menos de 4 casillas recargan el escudo un 50% antes.
+    void UpdateAura()
+    {
+        float scale = 1f;
+        foreach (var h in All)
+        {
+            if (h == this || h.Team != Team || !h.IsAlive || h.Class == null || h.Class.skill != ClassSkill.Consagracion) continue;
+            if (Vector2.Distance(h.transform.position, transform.position) < 4f) { scale = 0.5f; break; }
+        }
+        Health.ShieldDelayScale = scale;
     }
 
     // ---------- Habilidades ----------
@@ -440,8 +591,74 @@ public class HeroController : NetworkBehaviour
             case ClassSkill.Parpadeo:
                 Blink(Class.skillValue);
                 break;
+            case ClassSkill.Consagracion:
+                if (Class.skillPrefab != null) SkillZone.SpawnServer(Class.skillPrefab.GetComponent<SkillZone>(), transform.position, this);
+                break;
+            case ClassSkill.Sombra:
+                skillTimer = Class.skillDuration;
+                break;
+            case ClassSkill.Cepo:
+                if (Class.skillPrefab != null) Trap.SpawnServer(Class.skillPrefab.GetComponent<Trap>(), (Vector2)transform.position + new Vector2(0f, -0.3f), this);
+                break;
+            case ClassSkill.DrenarVida:
+                skillTimer = Class.skillDuration;
+                drainTimer = 0f;
+                break;
+            case ClassSkill.Egida:
+                CastAegis();
+                break;
+            case ClassSkill.Torreta:
+                if (Class.skillPrefab != null)
+                {
+                    Vector2 at = (Vector2)transform.position + AimDir * 0.9f;
+                    if (GridNav.Instance != null && !GridNav.Instance.IsWalkable(at)) at = transform.position;
+                    EngineerTurret.SpawnServer(Class.skillPrefab.GetComponent<EngineerTurret>(), at, this, Class.skillDuration);
+                }
+                break;
         }
-        skillCooldown = Class.skillCooldown;
+        skillCooldown = Class.skillCooldown * Upgrades.CooldownScale;
+    }
+
+    /// Drenar vida: cada 0,5 s roba 1 de vida al rival visible más cercano a la mira, dentro del alcance.
+    void DrainTick()
+    {
+        drainTimer -= Time.deltaTime;
+        if (drainTimer > 0f) return;
+        drainTimer = 0.5f;
+        HeroController best = null;
+        float bestScore = float.MaxValue;
+        foreach (var h in All)
+        {
+            if (!IsEnemy(h) || !h.IsAlive || h.IsHidden) continue;
+            Vector2 to = h.transform.position - transform.position;
+            if (to.magnitude > Class.skillValue) continue;
+            if (GridNav.Instance != null && !GridNav.Instance.HasLineOfSight(transform.position, h.transform.position)) continue;
+            float score = to.magnitude * (2f - Vector2.Dot(to.normalized, AimDir));
+            if (score < bestScore) { bestScore = score; best = h; }
+        }
+        if (best == null) return;
+        if (Combat.Hit(best.GetComponent<Collider2D>(), HitPayload.Plain(1), (best.transform.position - transform.position).normalized, this))
+            Health.Heal(1);
+        SkillFxRpc(best.transform.position);
+        if (Class.skillEffect != null) Instantiate(Class.skillEffect, best.transform.position, Quaternion.identity);
+    }
+
+    /// Égida: escudo extra sobre el aliado más cercano a la mira (a menos de 6 casillas) o sobre sí mismo.
+    void CastAegis()
+    {
+        HeroController target = this;
+        Vector2 aimPoint = (Vector2)transform.position + AimDir * 3f;
+        float best = 2.5f;
+        foreach (var h in All)
+        {
+            if (h == this || h.Team != Team || !h.IsAlive) continue;
+            if (Vector2.Distance(h.transform.position, transform.position) > 6f) continue;
+            float d = Vector2.Distance(h.transform.position, aimPoint);
+            if (d < best) { best = d; target = h; }
+        }
+        target.Health.AddOvershield(Mathf.RoundToInt(Class.skillValue));
+        SkillFxRpc(target.transform.position);
+        if (Class.skillEffect != null) Instantiate(Class.skillEffect, target.transform.position, Quaternion.identity);
     }
 
     /// Muralla de escudo: bloquea lo que llega de frente, en un cono de unos 130 grados.
@@ -493,7 +710,20 @@ public class HeroController : NetworkBehaviour
     void OnDiedServer(HeroController killer)
     {
         netDeaths.Value++;
-        if (killer != null && killer != this) killer.netKills.Value++;
+        if (killer != null && killer != this)
+        {
+            killer.netKills.Value++;
+            killer.OnKillServer();
+        }
+        // Pasiva de la Bruja (Contagio): si muere envenenado por una bruja, el veneno salta a los cercanos.
+        var poisoner = Status.Poisoner;
+        if (Status.Poisoned && poisoner != null && poisoner.Class != null && poisoner.Class.skill == ClassSkill.DrenarVida)
+        {
+            foreach (var h in All)
+                if (h != this && poisoner.IsEnemy(h) && h.IsAlive && Vector2.Distance(h.transform.position, transform.position) < 2.5f)
+                    h.Status.Poison(2, 2f, poisoner);
+        }
+        Status.Clear();
 
         // ERS 2.3: suelta un porcentaje de sus runas que sube con el tramo de la partida.
         if (MatchManager.Instance != null && Runes > 0)
@@ -512,11 +742,22 @@ public class HeroController : NetworkBehaviour
         KillFeedRpc(killer != null ? new NetworkObjectReference(killer.NetworkObject) : default, killer != null);
     }
 
+    /// Servidor: efectos al hacer una baja (robo de vida, Colmillos de Medianoche, Fe del Sacerdote).
+    void OnKillServer()
+    {
+        int heal = Upgrades.HealOnKill;
+        if (heal > 0) Health.Heal(heal);
+        if (ActiveWeapon != null && ActiveWeapon.special == WeaponSpecial.BajaRecargaHabilidad) ResetSkillCooldown();
+        foreach (var h in All)
+            if (h.Team == Team && h.IsAlive && h.Class != null && h.Class.skill == ClassSkill.Egida) h.Health.Heal(1);
+    }
+
     void Respawn()
     {
         Vector2 point = SpawnPoint.PickFor(this);
         Health.ResetFull();
         Energy.Refill();
+        Status.Clear();
         Health.SetInvulnerable(spawnInvulnerability);
         MoveTo(point);
         SyncStateToNet();
@@ -578,7 +819,17 @@ public class HeroController : NetworkBehaviour
         body.localScale = new Vector3(2f - squash, squash, 1f);
 
         float alpha = Health.Invulnerable && Mathf.Repeat(Time.time * 12f, 1f) < 0.5f ? 0.35f : 1f;
-        bodyRenderer.color = new Color(1f, 1f, 1f, alpha);
+        bodyRenderer.color = new Color(1f, 1f, 1f, StealthAlpha(alpha));
+    }
+
+    /// Sombra: invisible para los rivales, medio transparente para él y sus aliados.
+    float StealthAlpha(float alpha)
+    {
+        bool hidden = HiddenFromLocal;
+        weapon.SetHidden(hidden);
+        if (teamRing != null && hidden) teamRing.enabled = false;
+        if (hidden) return 0f;
+        return IsHidden ? Mathf.Min(alpha, 0.4f) : alpha;
     }
 
     /// Fotogramas: muerte (una vez), daño (0,25 s), andar a 10 por segundo, reposo a 5 por segundo.
@@ -618,7 +869,7 @@ public class HeroController : NetworkBehaviour
         body.localScale = Vector3.one;
 
         float alpha = Health.Invulnerable && deathTimer < 0f && Mathf.Repeat(Time.time * 12f, 1f) < 0.5f ? 0.35f : 1f;
-        bodyRenderer.color = new Color(1f, 1f, 1f, alpha);
+        bodyRenderer.color = new Color(1f, 1f, 1f, StealthAlpha(alpha));
     }
 
     // ---------- RPC ----------
@@ -627,9 +878,16 @@ public class HeroController : NetworkBehaviour
     [Rpc(SendTo.Server)] void SwapRpc() => proxy.QueueSwap();
     [Rpc(SendTo.Server)] void ForgeRpc() => proxy.QueueForge();
     [Rpc(SendTo.Server)] void ClassRpc(int index) => proxy.QueueClass(index);
+    [Rpc(SendTo.Server)] void ChoiceRpc(int index) => proxy.QueueChoice(index);
 
     [Rpc(SendTo.NotServer)]
-    void AttackFxRpc(float usedAngle, bool special) => weapon.PlayRemote(ownCollider, usedAngle, special);
+    void SkillFxRpc(Vector2 at)
+    {
+        if (Class != null && Class.skillEffect != null) Instantiate(Class.skillEffect, at, Quaternion.identity);
+    }
+
+    [Rpc(SendTo.NotServer)]
+    void AttackFxRpc(float usedAngle, bool special) => weapon.PlayRemote(ownCollider, this, usedAngle, special, 0);
 
     [Rpc(SendTo.NotServer)]
     void BlinkFxRpc(Vector2 from, Vector2 to)

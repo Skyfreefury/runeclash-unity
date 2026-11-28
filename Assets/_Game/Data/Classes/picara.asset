@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de20db8f40b02294c9bc048d2acd3d1a, type: 3}
+  m_Name: picara
+  m_EditorClassIdentifier: Assembly-CSharp::ClassData
+  displayName: "P\xEDcara"
+  role: "Da\xF1o cuerpo a cuerpo"
+  body: {fileID: 1504909034587979103, guid: c537a03a7c540a84b829723e82270951, type: 3}
+  idleFrames: []
+  walkFrames: []
+  hurtFrames: []
+  deathFrames: []
+  portrait: {fileID: 0}
+  maxHealth: 6
+  maxShield: 4
+  maxEnergy: 150
+  energyRegenPerSecond: 2
+  moveSpeed: 6
+  weapons:
+  - weapon: {fileID: 11400000, guid: db8a0cad54622d24f898edb8b7831d88, type: 2}
+    kills: 0
+    seconds: 0
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: ef699a74d73ea21499c8372554deebf0, type: 2}
+    kills: 2
+    seconds: 120
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: 3f0bb97789646444d9534065971877e0, type: 2}
+    kills: 5
+    seconds: 300
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: 9ca1b4a763ef16643ad83e24a81873f0, type: 2}
+    kills: 0
+    seconds: 0
+    runeCost: 15
+  skill: 3
+  skillName: Sombra
+  skillCooldown: 12
+  skillDuration: 3
+  skillValue: 0
+  skillPrefab: {fileID: 0}
+  skillEffect: {fileID: 0}
+  passive: "Pu\xF1alada: +50% de da\xF1o por la espalda."

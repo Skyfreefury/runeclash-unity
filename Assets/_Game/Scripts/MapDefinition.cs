@@ -13,7 +13,10 @@ public class MapDefinition : MonoBehaviour
     [SerializeField] bool forTeams;
     [SerializeField] GridNav nav;
     [SerializeField] RuneSpawner runes;
+    [SerializeField] PropSpawner props;
     [SerializeField] GameObject gates;
+    [Tooltip("Orden en la lista de mapas del modo: el 0 es el de por defecto.")]
+    [SerializeField] int order;
 
     public string MapName => mapName;
     public bool ForTeams => forTeams;
@@ -23,18 +26,28 @@ public class MapDefinition : MonoBehaviour
     void OnEnable() => All.Add(this);
     void OnDisable() => All.Remove(this);
 
-    /// Activa el mapa que toca para el modo. Las rejas solo se cierran en 2v2 y 3v3.
-    public static void ActivateFor(MatchMode mode)
+    /// Mapas que admite el modo (ERS RF-30), en orden. El anfitrión elige uno (RF-05).
+    public static List<MapDefinition> ForMode(MatchMode mode)
     {
         bool teams = mode != MatchMode.TodosContraTodos;
-        MapDefinition chosen = null;
-        foreach (var m in All) if (m.forTeams == teams) chosen = m;
-        if (chosen == null) return;
+        var list = All.FindAll(m => m.forTeams == teams);
+        list.Sort((a, b) => a.order != b.order ? a.order.CompareTo(b.order) : string.CompareOrdinal(a.mapName, b.mapName));
+        return list;
+    }
+
+    /// Activa el mapa elegido para el modo. Las rejas solo se cierran en 2v2 y 3v3.
+    public static void ActivateFor(MatchMode mode, int mapIndex = 0)
+    {
+        var list = ForMode(mode);
+        if (list.Count == 0) return;
+        var chosen = list[Mathf.Clamp(mapIndex, 0, list.Count - 1)];
         bool closeLanes = mode == MatchMode.Equipos2v2 || mode == MatchMode.Equipos3v3;
         if (chosen.gates != null) chosen.gates.SetActive(closeLanes);
         chosen.nav.Rebuild();
         GridNav.Instance = chosen.nav;
         RuneSpawner.Instance = chosen.runes;
+        if (PropSpawner.Instance != null && PropSpawner.Instance != chosen.props) PropSpawner.Instance.Clear();
+        PropSpawner.Instance = chosen.props;
         Active = chosen;
         var cam = Camera.main != null ? Camera.main.GetComponent<CameraFollow>() : null;
         if (cam != null) cam.JumpTo(chosen.transform.position);

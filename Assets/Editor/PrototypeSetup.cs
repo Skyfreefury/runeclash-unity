@@ -13,7 +13,7 @@ using Unity.Netcode.Transports.UTP;
 /// Genera el prototipo jugable (F2): arte provisional, datos de clases y armas, prefabs y la sala de pruebas.
 /// Menú Runeclash > Generar prototipo, o -executeMethod PrototypeSetup.Run. Se puede repetir.
 /// El arte es de programador y se sustituirá por el encargado a Gemini o ChatGPT (docs/ARTE.md).
-public static class PrototypeSetup
+public static partial class PrototypeSetup
 {
     const string ArtDir = "Assets/_Game/Art/Proto";
     const string TileDir = "Assets/_Game/Data/Tiles";
@@ -350,13 +350,13 @@ public static class PrototypeSetup
         var longsword = MakeWeapon("espada_larga", w =>
         {
             w.displayName = "Espada larga"; w.sprite = Art("Weapons/espada_larga", sword); w.holdDistance = 0.45f;
-            w.melee = true; w.damage = 2; w.attacksPerSecond = 3f; w.meleeRange = 1.3f; w.meleeArcDegrees = 110f;
+            w.melee = true; w.damage = 3; w.attacksPerSecond = 2.6f; w.meleeRange = 1.4f; w.meleeArcDegrees = 120f;
             w.slashEffect = slashPrefab; w.shake = 0.05f;
         });
         var heavy = MakeWeapon("mandoble", w =>
         {
             w.displayName = "Mandoble"; w.sprite = Art("Weapons/mandoble", greatsword); w.holdDistance = 0.55f;
-            w.melee = true; w.damage = 4; w.attacksPerSecond = 1.6f; w.meleeRange = 1.6f; w.meleeArcDegrees = 140f;
+            w.melee = true; w.damage = 5; w.attacksPerSecond = 1.5f; w.meleeRange = 1.7f; w.meleeArcDegrees = 150f;
             w.slashEffect = slashPrefab; w.shake = 0.1f;
         });
         var warAxe = MakeWeapon("hacha_guerra", w =>
@@ -422,10 +422,10 @@ public static class PrototypeSetup
         var knightClass = MakeClass("caballero", c =>
         {
             c.displayName = "Caballero"; c.role = "Tanque"; ApplyClassArt(c, "knight", knight);
-            c.maxHealth = 9; c.maxShield = 5; c.maxEnergy = 120; c.moveSpeed = 5f;
+            c.maxHealth = 9; c.maxShield = 6; c.maxEnergy = 120; c.moveSpeed = 5.4f;
             c.weapons = Unlocks(longsword, heavy, warAxe, dawnOath);
             c.skill = ClassSkill.MurallaDeEscudo; c.skillName = "Muralla de escudo";
-            c.skillCooldown = 12f; c.skillDuration = 3f; c.skillValue = 0.3f;
+            c.skillCooldown = 10f; c.skillDuration = 3f; c.skillValue = 0.15f;
         });
         var mageClass = MakeClass("mago", c =>
         {
@@ -437,10 +437,15 @@ public static class PrototypeSetup
         });
         AssetDatabase.SaveAssets();
 
-        // Prefabs
-        var classes = new[] { knightClass, mageClass };
-        MakeHeroPrefab("Hero", classes, shield, flash, puffPrefab, false);
-        MakeHeroPrefab("Bot", classes, shield, flash, puffPrefab, true);
+        // F7: las otras 6 clases, sus armas y los objetos de red nuevos (PrototypeSetupF7.cs).
+        var extra = MakeF7Content(knight, mage, sparkPrefab, slashPrefab, blastPrefab, waveBullet, turretShot, turret, bolt, arcaneOrb, arcaneStaff);
+        AssetDatabase.SaveAssets();
+
+        // Prefabs (orden de las teclas 1 a 8)
+        var classes = new List<ClassData> { knightClass, mageClass };
+        classes.AddRange(extra);
+        MakeHeroPrefab("Hero", classes.ToArray(), shield, flash, puffPrefab, false);
+        MakeHeroPrefab("Bot", classes.ToArray(), shield, flash, puffPrefab, true);
         MakeDummyPrefab(dummy);
         MakeTurretPrefab(turret, turretShot);
         AssetDatabase.SaveAssets();
@@ -493,7 +498,7 @@ public static class PrototypeSetup
         const string path = "Assets/_Game/Data/NetworkPrefabs.asset";
         AssetDatabase.DeleteAsset(path);
         var list = ScriptableObject.CreateInstance<NetworkPrefabsList>();
-        foreach (var name in new[] { "Hero", "Bot", "Rune", "Match" })
+        foreach (var name in new[] { "Hero", "Bot", "Rune", "Match" }.Concat(F7NetworkPrefabs))
             list.Add(new NetworkPrefab { Prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabDir}/{name}.prefab") });
         AssetDatabase.CreateAsset(list, path);
         return list;
@@ -946,6 +951,7 @@ public static class PrototypeSetup
 
         BuildTestRoom(floorA, floorB, wall);
         BuildFortress(floorA, floorB, wall);
+        BuildColiseum(wall);
 
         // Red: NetworkManager con Unity Transport (UDP 7778) y la lista de prefabs.
         var netGo = new GameObject("NetworkManager");
@@ -1084,7 +1090,7 @@ public static class PrototypeSetup
             PlaceWall(m.Walls, m.Floor, wall, x + dx, y + dy);
     }
 
-    /// Sala de pruebas de 44x30 para todos contra todos (el Coliseo de 90x90 llega en F7).
+    /// Sala de pruebas de 44x30 para todos contra todos (segundo mapa de TcT tras el Coliseo).
     static void BuildTestRoom(Tile floorA, Tile floorB, Tile wall)
     {
         var m = MakeMap("Sala de pruebas", Vector2.zero, false, false);
@@ -1094,6 +1100,7 @@ public static class PrototypeSetup
         for (int i = 0; i < 6; i++) { PlaceWall(m.Walls, m.Floor, wall, -4 + i, 9); PlaceWall(m.Walls, m.Floor, wall, -4, 9 - i); }
         for (int i = 0; i < 6; i++) { PlaceWall(m.Walls, m.Floor, wall, -1 + i, -11); PlaceWall(m.Walls, m.Floor, wall, 4, -11 + i); }
         FinishMap(m, SpawnPositions.Select(p => (p, -1)).ToArray(), RunePositions, new Vector2[0]);
+        AddTestRoomProps(m);
     }
 
     /// Fortaleza partida (ERS 5.4): 110x70, base azul al oeste y roja al este, 3 carriles.
@@ -1173,6 +1180,7 @@ public static class PrototypeSetup
             new Vector2(-20, -25), new Vector2(19, -25), new Vector2(0, -31), new Vector2(0, -19),
         };
         FinishMap(m, spawns.ToArray(), runes, lanes);
+        AddFortressProps(m);
     }
 
     static Tilemap MakeTilemap(Grid grid, string name, int order)

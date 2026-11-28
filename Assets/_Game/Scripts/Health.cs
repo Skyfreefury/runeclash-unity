@@ -11,6 +11,8 @@ public class Health : MonoBehaviour, IDamageable
     [SerializeField] float shieldDelay = 3f;
     [SerializeField] float shieldRegenInterval = 0.5f;
 
+    /// Escala del retraso de recarga del escudo (aura de la Paladina: 0,5).
+    public float ShieldDelayScale { get; set; } = 1f;
     public int MaxHealth => maxHealth;
     public int MaxShield => maxShield;
     public int Current { get; private set; }
@@ -41,6 +43,21 @@ public class Health : MonoBehaviour, IDamageable
         maxHealth = health;
         maxShield = shield;
         ResetFull();
+    }
+
+    /// Cambia los máximos sin rellenar (mejoras de vida y escudo). Lo ganado se suma al actual.
+    public void SetMax(int health, int shield)
+    {
+        Current = Mathf.Clamp(Current + Mathf.Max(0, health - maxHealth), 0, health);
+        Shield = Mathf.Clamp(Shield + Mathf.Max(0, shield - maxShield), 0, Mathf.Max(shield, Shield));
+        maxHealth = health;
+        maxShield = shield;
+    }
+
+    /// Escudo por encima del máximo (Égida). Se pierde con el daño y no se recarga.
+    public void AddOvershield(int amount)
+    {
+        if (!IsDead) Shield = Mathf.Min(Shield + amount, maxShield + amount);
     }
 
     public void ResetFull()
@@ -101,7 +118,7 @@ public class Health : MonoBehaviour, IDamageable
         if (IsDead) return;
 
         sinceDamage += Time.deltaTime;
-        if (sinceDamage >= shieldDelay && Shield < maxShield)
+        if (sinceDamage >= shieldDelay * ShieldDelayScale && Shield < maxShield)
         {
             regenTimer += Time.deltaTime;
             if (regenTimer >= shieldRegenInterval)

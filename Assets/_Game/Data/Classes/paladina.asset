@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de20db8f40b02294c9bc048d2acd3d1a, type: 3}
+  m_Name: paladina
+  m_EditorClassIdentifier: Assembly-CSharp::ClassData
+  displayName: Paladina
+  role: Tanque y apoyo
+  body: {fileID: -2334120886005512897, guid: dc654d45fdbc8d7498b0545210ddb395, type: 3}
+  idleFrames: []
+  walkFrames: []
+  hurtFrames: []
+  deathFrames: []
+  portrait: {fileID: 0}
+  maxHealth: 8
+  maxShield: 5
+  maxEnergy: 150
+  energyRegenPerSecond: 2
+  moveSpeed: 5.3
+  weapons:
+  - weapon: {fileID: 11400000, guid: bdb08b50ea21fee4e8f3b32ea5107a29, type: 2}
+    kills: 0
+    seconds: 0
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: 7cd8fe848e3c23548b4d769bae011eb4, type: 2}
+    kills: 2
+    seconds: 120
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: 2af99c6492dc4f2468047cc78d1e86e9, type: 2}
+    kills: 5
+    seconds: 300
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: 5ee05a5b9b61ad24dbfd0cfd82ef8b98, type: 2}
+    kills: 0
+    seconds: 0
+    runeCost: 15
+  skill: 2
+  skillName: "Consagraci\xF3n"
+  skillCooldown: 14
+  skillDuration: 3
+  skillValue: 0
+  skillPrefab: {fileID: 1614775848949252399, guid: d0cafad9f7f49904e99fba431b38efd8, type: 3}
+  skillEffect: {fileID: 0}
+  passive: 'Aura: los aliados cercanos recargan escudo un 50% antes.'

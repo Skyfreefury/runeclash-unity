@@ -38,10 +38,10 @@ MonoBehaviour:
   - {fileID: -5114315898061033704, guid: d2f0a1e67fb26e444b24fce2a3893a88, type: 3}
   portrait: {fileID: 6034796704566824609, guid: f7a74868fbbe36c4ebf7cb5676cffce0, type: 3}
   maxHealth: 9
-  maxShield: 5
+  maxShield: 6
   maxEnergy: 120
   energyRegenPerSecond: 2
-  moveSpeed: 5
+  moveSpeed: 5.4
   weapons:
   - weapon: {fileID: 11400000, guid: 7458832730195b649ad5cc89fa42f6db, type: 2}
     kills: 0
@@ -61,6 +61,9 @@ MonoBehaviour:
     runeCost: 15
   skill: 0
   skillName: Muralla de escudo
-  skillCooldown: 12
+  skillCooldown: 10
   skillDuration: 3
-  skillValue: 0.3
+  skillValue: 0.15
+  skillPrefab: {fileID: 0}
+  skillEffect: {fileID: 0}
+  passive: 

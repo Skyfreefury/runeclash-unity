@@ -303,6 +303,7 @@ GameObject:
   - component: {fileID: 4581179344194597262}
   - component: {fileID: 1540326143898417398}
   - component: {fileID: 6118601069897623517}
+  - component: {fileID: 3665586382494802739}
   - component: {fileID: 6931709441776781706}
   m_Layer: 0
   m_Name: Hero
@@ -520,6 +521,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4bee6dbf14b866a43b88c49a8d664a8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NetworkInputProxy
+--- !u!114 &3665586382494802739
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4494208073598793678}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f744c146ca7917488449116e983bfae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StatusEffects
 --- !u!114 &6931709441776781706
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -536,6 +549,12 @@ MonoBehaviour:
   classes:
   - {fileID: 11400000, guid: 9fe8d5f8cba236049b12165a2857cd4e, type: 2}
   - {fileID: 11400000, guid: 60cbbf0edf3304640a2e455045150704, type: 2}
+  - {fileID: 11400000, guid: fc6b6584df1141c48ab649bfccfd6540, type: 2}
+  - {fileID: 11400000, guid: 66403a3af4fb2fd4087db8406c784508, type: 2}
+  - {fileID: 11400000, guid: 4539e523acc684142af1c515fc3c77cd, type: 2}
+  - {fileID: 11400000, guid: bf2d2d49a9576d2418d2b15ebb6f3b63, type: 2}
+  - {fileID: 11400000, guid: b101ab34d3354174188c4c1cc81ce14a, type: 2}
+  - {fileID: 11400000, guid: 2077c89d663530649802608cce5d3719, type: 2}
   isBot: 0
   body: {fileID: 664248289969255737}
   bodyRenderer: {fileID: 306365731862349132}

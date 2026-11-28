@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de20db8f40b02294c9bc048d2acd3d1a, type: 3}
+  m_Name: cazadora
+  m_EditorClassIdentifier: Assembly-CSharp::ClassData
+  displayName: Cazadora
+  role: "Da\xF1o a distancia"
+  body: {fileID: -474347607228675958, guid: 6a11524e036bf2247a63fec095d6134d, type: 3}
+  idleFrames: []
+  walkFrames: []
+  hurtFrames: []
+  deathFrames: []
+  portrait: {fileID: 0}
+  maxHealth: 6
+  maxShield: 4
+  maxEnergy: 180
+  energyRegenPerSecond: 2
+  moveSpeed: 5.5
+  weapons:
+  - weapon: {fileID: 11400000, guid: 70684f34702fc8f44ab1698c634274c4, type: 2}
+    kills: 0
+    seconds: 0
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: 42d20cb476516144eb569660a146e172, type: 2}
+    kills: 2
+    seconds: 120
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: a4bfee7d6b3173f4891afe2a9fba92ed, type: 2}
+    kills: 5
+    seconds: 300
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: 3d0dffecc9a8e12498c656246533d045, type: 2}
+    kills: 0
+    seconds: 0
+    runeCost: 15
+  skill: 4
+  skillName: Cepo
+  skillCooldown: 10
+  skillDuration: 0
+  skillValue: 0
+  skillPrefab: {fileID: 7742241318270907278, guid: fd9048266325fae469b350c2e31c40e4, type: 3}
+  skillEffect: {fileID: 0}
+  passive: 'Rastro: pendiente del minimapa (RF-35).'

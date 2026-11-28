@@ -195,12 +195,13 @@ public class GameMenu : MonoBehaviour
         var m = MatchManager.Instance;
         var classes = HeroClasses();
         float w = 560, x = Screen.width / 2f - w / 2f, y = Screen.height * 0.12f;
-        Panel(new Rect(x - 20, y - 20, w + 40, 640 + m.Lobby.Count * 4));
+        Panel(new Rect(x - 20, y - 20, w + 40, 700 + m.Lobby.Count * 4));
         GUI.Label(new Rect(x, y, w, 40), "Sala de espera", title);
         y += 56;
         GUI.Label(new Rect(x, y, w, 26), $"Jugadores {m.Lobby.Count}/{MatchManager.MaxPlayers}   ·   Bots {m.BotCount}", label);
         y += 32;
-        GUI.Label(new Rect(x, y, w, 26), $"Modo: {MatchManager.ModeName(m.Mode)}{(m.IsTeamMode ? "  ·  Fortaleza partida" : "  ·  Sala de pruebas")}", label);
+        string mapName = MapDefinition.Active != null ? MapDefinition.Active.MapName : "?";
+        GUI.Label(new Rect(x, y, w, 26), $"Modo: {MatchManager.ModeName(m.Mode)}  ·  {mapName}", label);
         y += 30;
         foreach (var e in m.Lobby)
         {
@@ -241,6 +242,16 @@ public class GameMenu : MonoBehaviour
             }
             if (mode != m.Mode) m.SetMode(mode);
             y += 40;
+            var maps = MapDefinition.ForMode(m.Mode);
+            if (maps.Count > 1)
+            {
+                GUI.Label(new Rect(x, y + 4, 120, 30), "Mapa", label);
+                int map = m.MapIndex;
+                for (int i = 0; i < maps.Count; i++)
+                    if (GUI.Toggle(new Rect(x + 130 + i * 205, y, 195, 32), map == i, maps[i].MapName, button)) map = i;
+                if (map != m.MapIndex) m.SetMap(map);
+                y += 40;
+            }
             if (m.IsTeamMode)
             {
                 GUI.Label(new Rect(x, y + 4, 420, 30), $"Bots: rellenan hasta {m.TeamSize} por equipo", label);

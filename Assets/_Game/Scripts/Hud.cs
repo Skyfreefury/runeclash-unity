@@ -105,11 +105,16 @@ public class Hud : MonoBehaviour
             GUI.Label(new Rect(Screen.width / 2f - 200, 30, 400, 22), $"Al morir pierdes el {match.CurrentLoss * 100f:0}% de tus runas", small.Centered());
             if (match.IsTeamMode) DrawTeamScore(54);
         }
+        DrawChoices();
+        if (match != null && match.CentralChestSoon)
+            GUI.Label(new Rect(0, Screen.height * 0.24f, Screen.width, 30), $"El cofre del centro se abre en {match.CentralChestAt - match.Elapsed:0} s", center);
+        else if (match != null && match.CentralChestJustOpened)
+            GUI.Label(new Rect(0, Screen.height * 0.24f, Screen.width, 30), "¡El cofre del centro está abierto!", center);
         if (banner != null && Time.unscaledTime < bannerUntil)
             GUI.Label(new Rect(0, Screen.height * 0.28f, Screen.width, 40), banner, big);
         GUI.Label(new Rect(Screen.width - 110, Screen.height - 28, 100, 24), $"{fps:0} FPS", small);
         GUI.Label(new Rect(12, Screen.height - 28, 1200, 24),
-            "Clic izq. atacar   Clic der./Espacio habilidad   Q cambiar arma   B forja   Tab tabla   1 Caballero   2 Mago", small);
+            "Clic izq. atacar (mantén para cargar arcos)   Clic der./Espacio habilidad   Q cambiar arma   B forja   Tab tabla   1-8 clase   1-3 mejora", small);
 
         if (hero.ToastLeft > 0f && !string.IsNullOrEmpty(hero.Toast))
             GUI.Label(new Rect(0, Screen.height * 0.18f, Screen.width, 30), hero.Toast, center);
@@ -124,7 +129,7 @@ public class Hud : MonoBehaviour
         var h = hero.Health;
         var e = hero.Energy;
         var weapons = hero.Class.weapons;
-        float height = 132 + weapons.Length * 20 + 48;
+        float height = 132 + weapons.Length * 20 + 48 + 46;
         Box(new Rect(8, 8, 420, height), PanelColor);
         GUI.Label(new Rect(18, 12, 310, 24), $"{hero.Class.displayName}  ·  {hero.Class.role}", label);
         // Retrato de la clase en la esquina del panel.
@@ -139,8 +144,16 @@ public class Hud : MonoBehaviour
         Bar(new Rect(18, 80, 310, 18), h.Shield, h.MaxShield, ShieldColor, $"Escudo {h.Shield}/{h.MaxShield}");
         Bar(new Rect(18, 102, 310, 18), e.Current, e.Max, EnergyColor, $"Energía {Mathf.FloorToInt(e.Current)}/{e.Max}");
 
+        // Nivel y esquirlas (ERS RF-22) y mejoras elegidas.
+        int level = hero.Level;
+        int inLevel = hero.Shards - level * UpgradeSet.ShardsPerLevel;
+        bool maxed = level >= UpgradeSet.MaxLevel;
+        Bar(new Rect(18, 124, 310, 18), maxed ? 1 : inLevel, maxed ? 1 : UpgradeSet.ShardsPerLevel, ShardColor,
+            maxed ? $"Nivel {level} (máximo)" : $"Nivel {level}  ·  esquirlas {inLevel}/{UpgradeSet.ShardsPerLevel}");
+        GUI.Label(new Rect(18, 144, 410, 22), UpgradeList(), small);
+
         // Las 4 armas de la clase: las desbloqueadas con su coste, las bloqueadas con su requisito.
-        float y = 126;
+        float y = 126 + 46;
         foreach (var unlock in weapons)
         {
             if (unlock.weapon == null) continue;
@@ -169,6 +182,36 @@ public class Hud : MonoBehaviour
                 ? $"B: forjar {forge.weapon.displayName} ({forge.runeCost} runas)"
                 : $"Forja: {forge.weapon.displayName} por {forge.runeCost} runas (tienes {hero.Runes})", small);
             GUI.color = old;
+        }
+    }
+
+    static readonly Color ShardColor = new(0.3f, 0.45f, 0.85f);
+
+    string UpgradeList()
+    {
+        var up = hero.Upgrades;
+        var parts = new System.Collections.Generic.List<string>();
+        for (int i = 0; i < UpgradeSet.Count; i++)
+        {
+            int n = up[(UpgradeKind)i];
+            if (n > 0) parts.Add(n > 1 ? $"{UpgradeSet.Name((UpgradeKind)i)} x{n}" : UpgradeSet.Name((UpgradeKind)i));
+        }
+        return parts.Count == 0 ? "Sin mejoras" : string.Join(" · ", parts);
+    }
+
+    /// Elección de mejora al subir de nivel: 3 tarjetas abajo en el centro, teclas 1, 2 y 3. El juego sigue.
+    void DrawChoices()
+    {
+        if (!hero.HasChoice) return;
+        float w = 230, gap = 14, total = w * 3 + gap * 2;
+        float x = Screen.width / 2f - total / 2f, y = Screen.height - 150;
+        GUI.Label(new Rect(x, y - 28, total, 24), $"¡Nivel {hero.Level}! Elige una mejora", center);
+        for (int i = 0; i < 3; i++)
+        {
+            var r = new Rect(x + i * (w + gap), y, w, 64);
+            Box(r, new Color(0.1f, 0.12f, 0.2f, 0.85f));
+            GUI.Label(new Rect(r.x, r.y + 4, w, 22), $"{i + 1}", center);
+            GUI.Label(new Rect(r.x, r.y + 30, w, 24), UpgradeSet.Name(hero.Choice(i)), tiny);
         }
     }
 
@@ -257,7 +300,7 @@ public class Hud : MonoBehaviour
         if (cam == null) return;
         foreach (var other in HeroController.All)
         {
-            if (other == hero || !other.IsAlive || other.Class == null) continue;
+            if (other == hero || !other.IsAlive || other.Class == null || other.HiddenFromLocal) continue;
             Vector3 p = cam.WorldToScreenPoint(other.transform.position + new Vector3(0f, 1.15f, 0f));
             float x = p.x, y = Screen.height - p.y;
             GUI.Label(new Rect(x - 80, y - 22, 160, 18), other.Runes > 0 ? $"{other.DisplayName}  ({other.Runes} runas)" : other.DisplayName, tiny);

@@ -6,6 +6,12 @@ public enum ClassSkill
 {
     MurallaDeEscudo,
     Parpadeo,
+    Consagracion,
+    Sombra,
+    Cepo,
+    DrenarVida,
+    Egida,
+    Torreta,
 }
 
 /// Un arma de la clase y cómo se desbloquea (docs/CLASES.md, sección 2).
@@ -61,6 +67,11 @@ public class ClassData : ScriptableObject
     public string skillName = "Habilidad";
     public float skillCooldown = 10f;
     public float skillDuration;
-    [Tooltip("Muralla: fracción de velocidad perdida. Parpadeo: distancia en casillas.")]
+    [Tooltip("Muralla: fracción de velocidad perdida. Parpadeo: distancia en casillas. Égida: escudo extra. Drenar: alcance.")]
     public float skillValue;
+    [Tooltip("Objeto de red que crea la habilidad: zona, cepo o torreta.")]
+    public GameObject skillPrefab;
+    [Tooltip("Efecto visual de la habilidad (destello del drenaje, de la égida).")]
+    public GameObject skillEffect;
+    [TextArea] public string passive;
 }
