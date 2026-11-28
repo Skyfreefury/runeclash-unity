@@ -14,12 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClassData
   displayName: Sacerdote
   role: Apoyo
-  body: {fileID: -827016883341640748, guid: 31ef48449d7aaba4d81543ebea97894f, type: 3}
-  idleFrames: []
-  walkFrames: []
-  hurtFrames: []
-  deathFrames: []
-  portrait: {fileID: 0}
+  body: {fileID: -7451426116336585031, guid: 1249402faa357e24d967eb4bf862c696, type: 3}
+  idleFrames:
+  - {fileID: -7451426116336585031, guid: 1249402faa357e24d967eb4bf862c696, type: 3}
+  - {fileID: -4753702385071775785, guid: 92d0a6a05cc7ccd4cb00af610e09c0b7, type: 3}
+  - {fileID: -4357705645274307756, guid: 778aeb5e98199c947b76ae6440cab6b8, type: 3}
+  - {fileID: 2244847242733787956, guid: 9320d079baac9494893db333b8622284, type: 3}
+  walkFrames:
+  - {fileID: -5416954771106403007, guid: 9acaef97fc4973e4eab057c06a710756, type: 3}
+  - {fileID: 8681008312180965034, guid: 5fbfd5fb2fe49c542af19a52a5e6cb3f, type: 3}
+  - {fileID: 2863959778521798171, guid: bb00679b75e2a9042afd4398d0fee7bd, type: 3}
+  - {fileID: -6693976738416901944, guid: 4a082b2adb58e9e4a8bff1f1a82957e5, type: 3}
+  - {fileID: 6270988069128106912, guid: d65f8190d9f10de4e926256baad543b7, type: 3}
+  - {fileID: -7521193429440156453, guid: cd76b415eafee9147961a93ccc523eae, type: 3}
+  hurtFrames:
+  - {fileID: -8061942938292623867, guid: c23c4b3385247c54c96f0c6fe5f89e79, type: 3}
+  - {fileID: -7133009951968811308, guid: e936b57c5e6a5894483064ec9e9c6d90, type: 3}
+  deathFrames:
+  - {fileID: 1108435101014577502, guid: b4859a9ed75c171439b9c8a94d2d0025, type: 3}
+  - {fileID: -3567616763659658638, guid: fe7f43c8dbbf6ce4c858ceb38c7ff36d, type: 3}
+  - {fileID: 4862867669580126175, guid: babd039eec5e2b241b9f0ad60df19e3f, type: 3}
+  - {fileID: -883647884032685806, guid: ff7c84a206d156f4ea197d5ce34706a5, type: 3}
+  - {fileID: -5114315898061033704, guid: 336f972f87e770c408161d4b5517de4f, type: 3}
+  portrait: {fileID: 6034796704566824609, guid: d48485e4f3c87f04db42bcaa933c432e, type: 3}
   maxHealth: 6
   maxShield: 5
   maxEnergy: 240

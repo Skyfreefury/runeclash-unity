@@ -44,13 +44,19 @@ public class BotBrain : HeroInput
 
     public void SetDifficulty(BotDifficulty value) => difficulty = value;
 
+    int requestedClass = -1;
+
+    /// Grabación del tráiler: cambia a esta clase en el siguiente fotograma.
+    public void RequestClass(int index) => requestedClass = index;
+
     public override void Tick(HeroController hero)
     {
         SkillPressed = false;
         QuickPressed = false;
         ExtraPressed = false;
         ForgePressed = false;
-        ClassPressed = -1;
+        ClassPressed = requestedClass;
+        requestedClass = -1;
         AttackHeld = false;
         // Sube de nivel: elige una de las 3 mejoras al azar.
         ChoicePressed = hero.HasChoice ? Random.Range(0, 3) : -1;

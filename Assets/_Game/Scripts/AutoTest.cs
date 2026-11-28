@@ -19,6 +19,16 @@ public class AutoTest : MonoBehaviour
     MatchMode mode = MatchMode.TodosContraTodos;
     int map;
     float leaveAfter = -1f;
+    /// Grabación del tráiler: clase del héroe propio (-class) y sin interfaz (-nohud).
+    int forceClass = -1;
+    bool noHud;
+    /// Grabación del tráiler: carpeta, segundo de partida en que empieza y segundos que dura (-record, -recordstart, -recordseconds).
+    /// Guarda cada fotograma en JPG a 30 por segundo con el reloj del juego fijo, sin depender de otras ventanas.
+    string recordDir;
+    float recordStart = 8f;
+    float recordSeconds = 20f;
+    bool recording;
+    int recordFrame;
     int friendlyKills;
     int baseIntrusionFrames;
     int baseHealthChecks;
@@ -44,6 +54,11 @@ public class AutoTest : MonoBehaviour
         test.mode = (MatchMode)int.Parse(Arg(args, "-mode", "0"));
         test.map = int.Parse(Arg(args, "-map", "0"));
         test.leaveAfter = float.Parse(Arg(args, "-leaveafter", "-1"), System.Globalization.CultureInfo.InvariantCulture);
+        test.forceClass = int.Parse(Arg(args, "-class", "-1"));
+        test.noHud = args.Contains("-nohud");
+        test.recordDir = Arg(args, "-record", null);
+        test.recordStart = float.Parse(Arg(args, "-recordstart", "8"), System.Globalization.CultureInfo.InvariantCulture);
+        test.recordSeconds = float.Parse(Arg(args, "-recordseconds", "20"), System.Globalization.CultureInfo.InvariantCulture);
     }
 
     static string Arg(string[] args, string key, string fallback)
@@ -102,8 +117,44 @@ public class AutoTest : MonoBehaviour
         // El héroe propio pasa a manejarlo un bot.
         while (HeroController.Local == null) yield return null;
         var hero = HeroController.Local;
-        hero.SetInput(hero.gameObject.AddComponent<BotBrain>());
+        var brain = hero.gameObject.AddComponent<BotBrain>();
+        hero.SetInput(brain);
+        if (forceClass >= 0) brain.RequestClass(forceClass);
+        if (noHud)
+        {
+            foreach (var hud in FindObjectsByType<Hud>(FindObjectsSortMode.None)) hud.enabled = false;
+            if (GameMenu.Instance != null) GameMenu.Instance.enabled = false;
+        }
+        yield return null;
         Debug.Log($"[AutoTest] {role}: héroe propio {hero.DisplayName} ({hero.Class.displayName})");
+    }
+
+    void LateUpdate()
+    {
+        if (recordDir == null) return;
+        var m = MatchManager.Instance;
+        if (!recording && m != null && m.Playing && m.Elapsed >= recordStart)
+        {
+            recording = true;
+            System.IO.Directory.CreateDirectory(recordDir);
+            Time.captureFramerate = 30;
+            StartCoroutine(Record());
+        }
+    }
+
+    IEnumerator Record()
+    {
+        int total = Mathf.RoundToInt(recordSeconds * 30f);
+        while (recordFrame < total)
+        {
+            yield return new WaitForEndOfFrame();
+            var tex = ScreenCapture.CaptureScreenshotAsTexture();
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(recordDir, $"f{recordFrame:00000}.jpg"), tex.EncodeToJPG(92));
+            Destroy(tex);
+            recordFrame++;
+        }
+        Debug.Log($"[AutoTest] grabados {recordFrame} fotogramas en {recordDir}");
+        Application.Quit();
     }
 
     void Update()
