@@ -1,10 +1,11 @@
 # Equilibrio: varias partidas en red con una clase por bot (-spreadclasses) y bajas medias por héroe de cada clase.
-param([int]$Runs = 3, [int]$MatchSeconds = 120, [int]$Map = 0, [switch]$SkipBuild)
+# Cada partida empieza los bots 8 clases más allá, así 3 partidas cubren las 14 clases.
+param([int]$Runs = 3, [int]$MatchSeconds = 120, [int]$Map = 0, [switch]$SkipBuild, [int]$ClassCount = 14)
 $proj = "D:\Proyectos\runeclash-unity"
 $kills = @{}; $deaths = @{}; $count = @{}
 for ($i = 0; $i -lt $Runs; $i++) {
   $skip = $SkipBuild -or $i -gt 0
-  & "$proj\Tools\run_nettest.ps1" -MatchSeconds $MatchSeconds -Bots 8 -Map $Map -Spread -SkipBuild:$skip | Out-Null
+  & "$proj\Tools\run_nettest.ps1" -MatchSeconds $MatchSeconds -Bots 8 -Map $Map -Spread -Offset (($i * 8) % $ClassCount) -SkipBuild:$skip | Out-Null
   foreach ($line in Select-String -Path "$proj\Builds\net_host.log" -Pattern "host: TABLA") {
     $p = $line.Line -split '\|'
     $cls = $p[2]

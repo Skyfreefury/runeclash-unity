@@ -556,6 +556,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b101ab34d3354174188c4c1cc81ce14a, type: 2}
   - {fileID: 11400000, guid: 2077c89d663530649802608cce5d3719, type: 2}
   - {fileID: 11400000, guid: f5906c617b902024c8bbf8f432d0e0df, type: 2}
+  - {fileID: 11400000, guid: a4e8cf136515f5e458fcdcbddb6fae29, type: 2}
+  - {fileID: 11400000, guid: 908ad2af1d9116949a8f39843ffbe2b0, type: 2}
+  - {fileID: 11400000, guid: 345123fda8f0a0847af96f5d6fa9a559, type: 2}
+  - {fileID: 11400000, guid: 9f0406f76ccbb5d449a39569067c8014, type: 2}
+  - {fileID: 11400000, guid: 80200f0ba97ddf54b967f2f3b620d708, type: 2}
   isBot: 0
   body: {fileID: 664248289969255737}
   bodyRenderer: {fileID: 306365731862349132}

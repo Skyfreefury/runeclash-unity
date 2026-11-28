@@ -582,7 +582,8 @@ public static partial class PrototypeSetup
             Mini(MiniSkill.Sobrecarga, "Sobrecarga", 15f, "Un 50% más de cadencia durante 4 s.", null));
 
         var samurai = MakeSamurai(spark, slash, waveBullet);
-        return new[] { paladin, rogue, huntress, witch, priest, engineer, samurai };
+        var f10 = MakeF10Content(spark, slash, blast, aegisFx, drainFx);
+        return new[] { paladin, rogue, huntress, witch, priest, engineer, samurai, f10[0], f10[1], f10[2], f10[3], f10[4] };
     }
 
     static MiniSkillData Mini(MiniSkill kind, string name, float cooldown, string description, GameObject effect, GameObject prefab = null) =>
@@ -711,7 +712,7 @@ public static partial class PrototypeSetup
 
     static readonly string[] F7NetworkPrefabs =
     {
-        "Crate", "Chest", "CentralChest", "Shard", "HealthOrb", "EnergyOrb", "ZonaConsagracion", "NubeVeneno", "LluviaFlechas", "Trap", "EngineerTurret", "Imp",
+        "Crate", "Chest", "CentralChest", "Shard", "HealthOrb", "EnergyOrb", "ZonaConsagracion", "NubeVeneno", "LluviaFlechas", "Trap", "EngineerTurret", "Imp", "Esqueleto", "TotemCuracion", "TotemRayos",
     };
 
     // ---------- Cajas y cofres de cada mapa ----------

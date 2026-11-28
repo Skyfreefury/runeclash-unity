@@ -125,7 +125,7 @@ public class Hud : MonoBehaviour
         // Los controles solo se ven los primeros 15 s de la partida.
         if (match != null && match.Elapsed < 15f)
             GUI.Label(new Rect(0, Screen.height * 0.7f, Screen.width, 24),
-                "Clic izq. atacar   Q y E habilidades   Clic der. principal   Espacio esquivar   B forja   Tab tabla   1-9 clase", center);
+                "Clic izq. atacar   Q y E habilidades   Clic der. principal   Espacio esquivar   B forja   Tab tabla   1-9 y 0 clase", center);
 
         if (hero.ToastLeft > 0f && !string.IsNullOrEmpty(hero.Toast))
             GUI.Label(new Rect(0, Screen.height * 0.18f, Screen.width, 30), hero.Toast, center);

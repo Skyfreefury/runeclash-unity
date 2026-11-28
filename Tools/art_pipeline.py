@@ -761,6 +761,25 @@ def skill_icons():
         "Rodar": (framed((912, 1055, 1045, 1188)), (110, 140, 90)),
         "SaltoAtras": (tinted(back, (255, 255, 255)), (90, 110, 150)),
     })
+    # Las 5 clases de la sección 11 de docs/CLASES.md.
+    if (fx / "skeleton.png").exists():
+        src.update({
+            "Furia": (tinted(load(OUT / "Chars/barbarian/portrait_0.png"), (255, 120, 90)), (170, 40, 30)),
+            "Torbellino": (crossed(load(wp / "hacha_lenador.png"), (0, 120, 240)), (150, 90, 60)),
+            "SaltoBrutal": (rot(load(wp / "gran_hacha.png")), (170, 90, 40)),
+            "RafagaPunos": (crossed(load(wp / "vendas.png"), (0, 40, -40)), (200, 120, 40)),
+            "PalmaChi": (load(fx / "chi_fist.png"), (110, 160, 220)),
+            "PasoViento": (tinted(back, (200, 240, 255)), (80, 150, 170)),
+            "AlzarMuertos": (load(fx / "skeleton.png"), (60, 130, 70)),
+            "InvocarEsqueleto": (load(OUT / "Chars/necromancer/portrait_0.png"), (50, 120, 60)),
+            "ExplosionCadaver": (tinted(load(fx / "skeleton.png"), (255, 160, 90)), (170, 70, 40)),
+            "TotemCuracion": (load(fx / "totem_heal.png"), (70, 160, 80)),
+            "TotemRayos": (load(fx / "totem_bolt.png"), (70, 120, 200)),
+            "CadenaRayos": (rot(tinted(load(fx / "bolt.png"), (170, 220, 255))), (50, 90, 180)),
+            "FormaOso": (load(OUT / "Chars/druid/bear_idle_0.png"), (120, 80, 40)),
+            "Rejuvenecer": (load(fx / "heal.png"), (60, 170, 80)),
+            "Raices": (load(wp / "baston_roble.png"), (80, 130, 50)),
+        })
     for name, (img, color) in src.items():
         bbox = img.getbbox()
         if bbox:
@@ -898,6 +917,154 @@ def samurai_f9():
     }, cover=0.25)
 
 
+# ---------- Hojas de F10 (fondo y cuadrícula variables) ----------
+
+def clean_background(a: np.ndarray, tolerance: int = 38) -> np.ndarray:
+    """Fondo = el color más repetido de la hoja (magenta, magenta apagado o gris). Lo pasa a magenta puro
+    y devuelve la máscara de dibujo sin las líneas largas de la cuadrícula."""
+    q = (a[..., :3] // 8).reshape(-1, 3)
+    keys = q[:, 0] * 1024 + q[:, 1] * 32 + q[:, 2]
+    vals, counts = np.unique(keys[::7], return_counts=True)
+    k = vals[counts.argmax()]
+    bgc = np.array([k // 1024, (k // 32) % 32, k % 32]) * 8 + 4
+    bg = (np.abs(a[..., :3] - bgc).max(axis=2) < tolerance) | magenta_mask(a)
+    a[bg] = (255, 0, 255, 255)
+    opaque = ~bg
+    clean_background.plain = opaque.copy()
+    lum = a[..., :3].mean(axis=2)
+    # Línea de cuadrícula: racha oscura de más de 200 píxeles. Se borra con 3 píxeles a cada lado
+    # para llevarse el borde suavizado.
+    dark = opaque & (lum < 110)
+    line = dark & ~remove_grid_lines(dark, dark, min_run=200)
+    grow = line.copy()
+    for d in range(1, 4):
+        grow[d:] |= line[:-d]; grow[:-d] |= line[d:]
+        grow[:, d:] |= line[:, :-d]; grow[:, :-d] |= line[:, d:]
+    opaque &= ~grow
+    return opaque
+
+
+def character_boxes(name: str, rows: list[tuple[str, tuple[int, int, int, int], int]], body_height: int = 24,
+                    portrait_box: tuple[int, int, int, int] | None = None, extra_height: dict[str, int] | None = None,
+                    tolerance: int = 38):
+    """Hoja de personaje con una caja por fila (x0, y0, x1, y1) y el número de fotogramas esperado.
+    Dentro de cada caja los fotogramas se separan por columnas vacías.
+    Las filas cuyo nombre empieza igual que una clave de extra_height (forma de oso) llevan su propia escala
+    y su propio lienzo."""
+    extra_height = extra_height or {}
+    a = load_rgba(RAW / f"{name}_sheet.png")
+    opaque = clean_background(a, tolerance)
+    found = {}
+    for anim, (x0, y0, x1, y1), expected in rows:
+        sub = opaque[y0:y1, x0:x1]
+        segs = bands(sub.any(axis=0), min_gap=18, min_size=6)
+        while len(segs) > expected:
+            k = min(range(len(segs)), key=lambda t: segs[t][1] - segs[t][0])
+            left = segs[k][0] - segs[k - 1][1] if k > 0 else 10 ** 9
+            right = segs[k + 1][0] - segs[k][1] if k + 1 < len(segs) else 10 ** 9
+            j = k - 1 if left <= right else k + 1
+            lo, hi = sorted((k, j))
+            segs[lo] = [segs[lo][0], segs[hi][1]]
+            segs.pop(hi)
+        boxes = []
+        for sx0, sx1 in segs:
+            ys = np.nonzero(sub[:, sx0:sx1].any(axis=1))[0]
+            boxes.append((x0 + sx0, y0 + ys[0], x0 + sx1, y0 + ys[-1] + 1))
+        found[anim] = boxes
+    def scale_for(anim):
+        for prefix, h in extra_height.items():
+            if anim.startswith(prefix):
+                return np.median([b[3] - b[1] for b in found[prefix + "_idle"]]) / h, prefix
+        return np.median([b[3] - b[1] for b in found["idle"]]) / body_height, ""
+    frames = {}
+    for anim, boxes in found.items():
+        size, _ = scale_for(anim)
+        frames[anim] = [fix_magenta_fringe(remove_specks(downsample(a, opaque, b, size))) for b in boxes]
+    print(f"{name}: " + ", ".join(f"{k}={len(v)}" for k, v in frames.items()))
+    folder = OUT / "Chars" / name
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob("*.png"):
+        old.unlink()
+    groups = {}
+    for anim in frames:
+        groups.setdefault(scale_for(anim)[1], []).append(anim)
+    for _, anims in groups.items():
+        body = [f for k in anims for f in frames[k]]
+        cw = max(f.width for f in body) + 2
+        ch = max(f.height for f in body) + 2
+        cw += cw % 2
+        for anim in anims:
+            for i, f in enumerate(place_on_canvas(frames[anim], cw, ch, baseline=1)):
+                f.save(folder / f"{anim}_{i}.png")
+        print(f"  lienzo {cw}x{ch} para {anims}")
+    if portrait_box:
+        # El retrato es oscuro y lleva marco: sin borrar líneas, solo se recorta 14 píxeles hacia dentro.
+        x0, y0, x1, y1 = portrait_box
+        x0, y0, x1, y1 = x0 + 14, y0 + 14, x1 - 14, y1 - 14
+        opaque = clean_background.plain
+        sub = opaque[y0:y1, x0:x1]
+        ys, xs = np.nonzero(sub)
+        b = (x0 + xs.min(), y0 + ys.min(), x0 + xs.max() + 1, y0 + ys.max() + 1)
+        psize = max(b[2] - b[0], b[3] - b[1]) / 32
+        p = fix_magenta_fringe(remove_specks(downsample(a, opaque, b, psize)))
+        p.save(folder / "portrait_0.png")
+        frames["portrait"] = [p]
+    if DEBUG:
+        preview(name, frames)
+
+
+def chars_f10():
+    """Samurái ligero y las clases nuevas. Cajas medidas sobre cada hoja (píxeles originales)."""
+    character_boxes("samurai", [
+        ("idle", (85, 5, 1314, 403), 4), ("walk", (85, 406, 1966, 758), 6),
+        ("hurt", (85, 761, 737, 1143), 2), ("death", (85, 1145, 1966, 1534), 5),
+    ], portrait_box=(816, 1569, 1230, 2048), tolerance=16)
+    character_boxes("barbarian", [
+        ("idle", (0, 0, 1410, 230), 5), ("walk", (0, 233, 1891, 470), 7),
+        ("hurt", (0, 473, 481, 694), 2), ("death", (0, 696, 2816, 913), 6),
+        ("roll", (0, 916, 2816, 1142), 6),
+    ], portrait_box=(1219, 1153, 1598, 1525))
+    character_boxes("monk", [
+        ("idle", (0, 0, 1219, 328), 4), ("walk", (1405, 0, 2816, 328), 5),
+        ("hurt", (0, 331, 618, 637), 2), ("death", (306, 639, 2219, 927), 7),
+        ("roll", (596, 929, 2219, 1146), 6),
+    ], portrait_box=(1222, 1156, 1594, 1525))
+    character_boxes("necromancer", [
+        ("idle", (0, 0, 1049, 246), 4), ("walk", (0, 249, 2186, 497), 8),
+        ("hurt", (0, 501, 530, 743), 2), ("death", (268, 747, 2816, 989), 5),
+        ("roll", (268, 992, 2333, 1229), 5),
+    ], portrait_box=(1251, 1230, 1565, 1530))
+    character_boxes("druid", [
+        ("idle", (33, 44, 689, 322), 3), ("walk", (995, 44, 2131, 322), 5),
+        ("hurt", (33, 366, 580, 640), 2), ("death", (798, 497, 2208, 722), 5),
+        ("roll", (754, 765, 2022, 973), 5),
+        ("bear_idle", (22, 1333, 722, 1476), 4), ("bear_walk", (710, 1333, 1563, 1476), 5),
+    ], portrait_box=(1284, 1011, 1530, 1251), extra_height={"bear": 22})
+
+
+def weapons_f10():
+    """Armas y objetos de las 5 clases nuevas (hojas de 2816x1536)."""
+    weapons("barbarian_weapons", {"hacha_lenador": 16, "gran_hacha": 24, "hachas_arrojadizas": 12, "rompecraneos": 26},
+            crops=[(55, 33, 683, 366), (33, 448, 1361, 1027), (995, 1235, 1350, 1405), (1443, 459, 2771, 1017)],
+            flip=("hacha_lenador", "gran_hacha", "rompecraneos"))
+    weapons("monk_weapons", {"vendas": 9, "punos_hierro": 10, "garras_tigre": 14, "punos_dragon": 11},
+            crops=[(55, 82, 399, 290), (55, 443, 410, 705), (984, 503, 1623, 765), (984, 771, 1383, 1044)])
+    weapons("necromancer_weapons", {"varita_hueso": 14, "baston_calaveras": 22, "libro_almas": 10, "guadana_vacio": 24},
+            crops=[(44, 120, 661, 219), (44, 443, 1017, 634), (1443, 33, 1793, 344), (1454, 399, 2268, 743)])
+    weapons("shaman_weapons", {"baston_plumas": 20, "tambor_ritual": 10, "lanza_trueno": 26, "cetro_espiritus": 22},
+            crops=[(71, 60, 1159, 470), (98, 563, 492, 940), (1443, 71, 2711, 317), (60, 1120, 1361, 1339)])
+    weapons("druid_weapons", {"baston_roble": 20, "hoz_luna": 12, "semillas_espino": 9, "baston_bosque": 26},
+            crops=[(71, 44, 1246, 355), (82, 508, 727, 956), (1486, 44, 1776, 383), (984, 525, 2612, 945)])
+    # Libro y puños de hierro son oscuros: el borrado de columnas de cuadrícula de weapons() se los come.
+    sprites("necromancer_weapons", {"libro_almas": ((1443, 33, 1793, 344), 11)}, folder=OUT / "Weapons")
+    sprites("monk_weapons", {"punos_hierro": ((55, 443, 410, 705), 10)}, folder=OUT / "Weapons")
+    sprites("barbarian_weapons", {"axe_spin": ((175, 1131, 328, 1487), 12)})
+    sprites("monk_weapons", {"chi_fist": ((1497, 1191, 1820, 1454), 10)}, cover=0.25)
+    sprites("necromancer_weapons", {"skeleton": ((1038, 782, 1361, 1142), 16), "soul_bolt": ((1006, 1279, 1301, 1399), 10)}, cover=0.25)
+    sprites("shaman_weapons", {"totem_heal": ((1858, 552, 2252, 984), 16), "totem_bolt": ((1864, 1082, 2246, 1487), 16)}, cover=0.25)
+    sprites("druid_weapons", {"thorn": ((978, 1208, 1339, 1350), 9)}, cover=0.25)
+
+
 if __name__ == "__main__":
     character("knight", ANIMS)
     character("mage", ANIMS)
@@ -914,6 +1081,8 @@ if __name__ == "__main__":
     weapons_f7()
     fx_f7()
     samurai_f9()
+    chars_f10()
+    weapons_f10()
     tiles_maps()
     ui_kit()
     decor()

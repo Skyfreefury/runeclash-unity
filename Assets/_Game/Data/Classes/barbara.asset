@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de20db8f40b02294c9bc048d2acd3d1a, type: 3}
+  m_Name: barbara
+  m_EditorClassIdentifier: Assembly-CSharp::ClassData
+  displayName: "B\xE1rbara"
+  role: Tanque
+  body: {fileID: -7451426116336585031, guid: f23071a9b6b584c459ab2af119aa859c, type: 3}
+  idleFrames:
+  - {fileID: -7451426116336585031, guid: f23071a9b6b584c459ab2af119aa859c, type: 3}
+  - {fileID: -4753702385071775785, guid: 3c08c131030e1e64dba4e3f88df02cc4, type: 3}
+  - {fileID: -4357705645274307756, guid: 1cc4934a1e9e5ad45a82525742bc9b40, type: 3}
+  - {fileID: 2244847242733787956, guid: ce34c830a60d30041bbbf74e17cdd977, type: 3}
+  - {fileID: -3414813336358557383, guid: 57d0e106ac7080746bef9299e692045c, type: 3}
+  walkFrames:
+  - {fileID: -5416954771106403007, guid: 2a335b1ef6984e447bc6c2938ececee6, type: 3}
+  - {fileID: 8681008312180965034, guid: 3b8ec6062fcc86745885f98c1401bf00, type: 3}
+  - {fileID: 2863959778521798171, guid: 0a1bf60bd59913c4baa80bc42ccf8a60, type: 3}
+  - {fileID: -6693976738416901944, guid: 91e3966a473382d46abd4ec838948406, type: 3}
+  - {fileID: 6270988069128106912, guid: 4fa24e9f1f6e19141bef02543ee2e921, type: 3}
+  - {fileID: -7521193429440156453, guid: 7488753e63a7739419fb73e8dc60e3c5, type: 3}
+  - {fileID: 5475897988305757671, guid: bc6995c7759e7ce4fab98e84c7d5fb44, type: 3}
+  hurtFrames:
+  - {fileID: -8061942938292623867, guid: 2176644c542a9bb42a554fe9c410a2df, type: 3}
+  - {fileID: -7133009951968811308, guid: 5b3ee03aeeb90fd419f7eced4709e0bb, type: 3}
+  deathFrames:
+  - {fileID: 1108435101014577502, guid: ee0c091c623b96b498ce99e666821681, type: 3}
+  - {fileID: -3567616763659658638, guid: f9966b00af3bf8f4da2d464f66881b76, type: 3}
+  - {fileID: 4862867669580126175, guid: f691f6fa781449746b65df4cb2f6a235, type: 3}
+  - {fileID: -883647884032685806, guid: 77b90a41e2f10d64ebd5a9a109de8ef3, type: 3}
+  - {fileID: -5114315898061033704, guid: 04b07f35f63a384499c3de50d926cc00, type: 3}
+  - {fileID: 7350361139684802505, guid: 587dbe5db91612546afa19d1c57bce07, type: 3}
+  dodgeFrames:
+  - {fileID: 6029608695328130895, guid: 467ab08d56e579946814c23c3cf991db, type: 3}
+  - {fileID: -6872527775706784069, guid: 34cd3c375000af34393d39d034d402a2, type: 3}
+  - {fileID: 4976731139452907321, guid: e0a25968f56735049b487acb39383d6d, type: 3}
+  - {fileID: -5187145868183334811, guid: d62503ecd9f9b1842a6fe68345260c95, type: 3}
+  - {fileID: -6685116286140670076, guid: 76b951596987c054999c3838138f0fab, type: 3}
+  - {fileID: 1399493908845798202, guid: 36b3c021ccec43847863559b46e49a92, type: 3}
+  bearIdleFrames: []
+  bearWalkFrames: []
+  portrait: {fileID: 6034796704566824609, guid: 2e006c37c44fa744db86111ecf52bd25, type: 3}
+  maxHealth: 9
+  maxShield: 4
+  maxEnergy: 150
+  energyRegenPerSecond: 2
+  moveSpeed: 5.7
+  weapons:
+  - weapon: {fileID: 11400000, guid: 4b3e03002409d974f97447b26a60c373, type: 2}
+    kills: 0
+    seconds: 0
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: 047cc5bdbb8cc814e96d5e12e978b8ee, type: 2}
+    kills: 2
+    seconds: 120
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: b2b4f1389a67894498af32d19244a994, type: 2}
+    kills: 5
+    seconds: 300
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: 50e9c68efba585a48a3dd649ca49d157, type: 2}
+    kills: 0
+    seconds: 0
+    runeCost: 15
+  skill: 10
+  skillName: Furia
+  skillCooldown: 12
+  skillDuration: 5
+  skillValue: 0
+  skillPrefab: {fileID: 0}
+  skillEffect: {fileID: 0}
+  passive: "Rabia: con la mitad de vida o menos ataca un 30% m\xE1s r\xE1pido."
+  rollDodge: 1
+  quick:
+    kind: 23
+    name: Torbellino
+    description: "Gira con el arma: 2 de da\xF1o a los rivales a 2 casillas."
+    cooldown: 8
+    prefab: {fileID: 0}
+    effect: {fileID: 1837800024305590986, guid: ac577894ba913db42babaf75d6746c5e, type: 3}
+  extra:
+    kind: 24
+    name: Salto brutal
+    description: "Salta a la mira (hasta 5 casillas): 2 de da\xF1o y ralentiza un
+      50% 2 s en 1,8 casillas."
+    cooldown: 12
+    prefab: {fileID: 0}
+    effect: {fileID: 3912787061613930529, guid: 4fba72909db426a43ad3f200a1a17a92, type: 3}

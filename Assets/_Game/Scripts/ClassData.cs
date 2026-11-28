@@ -16,6 +16,16 @@ public enum ClassSkill
     MartilloSagrado,
     /// Samurái: 5 tajos seguidos alrededor.
     TormentaAcero,
+    /// Bárbara: más cadencia y cada golpe puede curar.
+    Furia,
+    /// Monje: ráfaga de puños con mucha más cadencia.
+    RafagaPunos,
+    /// Nigromante: levanta 3 esqueletos.
+    AlzarMuertos,
+    /// Chamana: tótem que cura a los aliados cercanos.
+    TotemCuracion,
+    /// Druida: se convierte en oso.
+    FormaOso,
 }
 
 /// Habilidades cortas de las teclas Q y E (docs/CLASES.md, sección 9).
@@ -44,6 +54,16 @@ public enum MiniSkill
     Diablillos,
     Iaido,
     Parada,
+    Torbellino,
+    SaltoBrutal,
+    PalmaChi,
+    PasoViento,
+    InvocarEsqueleto,
+    ExplosionCadaver,
+    TotemRayos,
+    CadenaRayos,
+    Rejuvenecer,
+    Raices,
 }
 
 [Serializable]
@@ -94,6 +114,11 @@ public class ClassData : ScriptableObject
     public Sprite[] walkFrames;
     public Sprite[] hurtFrames;
     public Sprite[] deathFrames;
+    [Tooltip("Voltereta o salto atrás de la esquiva. Sin fotogramas el cuerpo gira o da un saltito.")]
+    public Sprite[] dodgeFrames;
+    [Tooltip("Druida: reposo y andar en forma de oso.")]
+    public Sprite[] bearIdleFrames;
+    public Sprite[] bearWalkFrames;
     public Sprite portrait;
     public bool HasFrames => idleFrames != null && idleFrames.Length > 0;
 

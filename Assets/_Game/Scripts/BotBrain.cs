@@ -158,7 +158,7 @@ public class BotBrain : HeroInput
         Vector2 to = targetPos - pos;
         float dist = to.magnitude;
         var weapon = hero.ActiveWeapon;
-        bool melee = weapon != null && weapon.melee;
+        bool melee = (weapon != null && weapon.melee) || hero.IsBear;
 
         // Apunta con adelanto según la velocidad del rival y un error que depende de la dificultad.
         Vector2 aimPoint = targetPos;
@@ -182,7 +182,7 @@ public class BotBrain : HeroInput
         else if (melee)
         {
             Move = dist > 0.9f ? FollowPathOrDirect(pos, targetPos, nav) : Vector2.zero;
-            AttackHeld = canShoot && dist < weapon.meleeRange + 0.4f;
+            AttackHeld = canShoot && dist < (hero.IsBear ? 1.8f : weapon.meleeRange + 0.4f);
         }
         else
         {
@@ -236,8 +236,30 @@ public class BotBrain : HeroInput
         MiniSkill.Destello => dist < 2.3f,
         MiniSkill.Granada => dist < 6f,
         MiniSkill.Sobrecarga => dist < 8f,
+        MiniSkill.Torbellino => dist < 1.9f,
+        MiniSkill.SaltoBrutal => dist > 2f && dist < 5f,
+        MiniSkill.PalmaChi => dist < 8f,
+        MiniSkill.PasoViento => dist > 2f && dist < 4.5f,
+        MiniSkill.InvocarEsqueleto => dist < 8f,
+        MiniSkill.ExplosionCadaver => dist < 6f && HasSkeletonNear(hero),
+        MiniSkill.TotemRayos => dist < 5f,
+        MiniSkill.CadenaRayos => dist < 7f,
+        MiniSkill.Rejuvenecer => hero.Health.Current < hero.Health.MaxHealth,
+        MiniSkill.Raices => dist < 5.5f,
         _ => false,
     };
+
+    /// Explosión de cadáver: solo si alguno de sus esqueletos tiene a un rival a 1,6 casillas.
+    static bool HasSkeletonNear(HeroController hero)
+    {
+        foreach (var imp in Imp.Alive)
+        {
+            if (imp == null || imp.Owner != hero) continue;
+            foreach (var h in HeroController.All)
+                if (hero.IsEnemy(h) && h.IsAlive && Vector2.Distance(h.transform.position, imp.transform.position) < 1.6f) return true;
+        }
+        return false;
+    }
 
     void UseSkill(HeroController hero, Vector2 pos, Vector2 to, float dist, bool lowHealth, bool melee)
     {
@@ -283,6 +305,19 @@ public class BotBrain : HeroInput
                 break;
             case ClassSkill.Torreta:
                 if (dist < 9f) SkillPressed = true;
+                break;
+            case ClassSkill.Furia:
+            case ClassSkill.RafagaPunos:
+                if (dist < 2f) SkillPressed = true;
+                break;
+            case ClassSkill.FormaOso:
+                if (dist < 4f || lowHealth) SkillPressed = true;
+                break;
+            case ClassSkill.AlzarMuertos:
+                if (dist < 8f) SkillPressed = true;
+                break;
+            case ClassSkill.TotemCuracion:
+                if (hero.Health.Current < hero.Health.MaxHealth && dist < 9f) SkillPressed = true;
                 break;
         }
     }

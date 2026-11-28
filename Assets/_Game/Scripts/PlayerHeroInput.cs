@@ -7,7 +7,7 @@ public class PlayerHeroInput : HeroInput
     const int MaxClassKeys = 9;
 
     InputActionMap map;
-    InputAction move, attack, skill, quick, extra, forge, dodge;
+    InputAction move, attack, skill, quick, extra, forge, dodge, nextClass;
     readonly InputAction[] classKeys = new InputAction[MaxClassKeys];
     Camera cam;
 
@@ -29,6 +29,8 @@ public class PlayerHeroInput : HeroInput
         forge = map.AddAction("Forge", InputActionType.Button, "<Keyboard>/b");
         dodge = map.AddAction("Dodge", InputActionType.Button, "<Keyboard>/space");
         dodge.AddBinding("<Keyboard>/leftShift");
+        // 1 a 9 eligen clase; 0 pasa a la siguiente (hay más de 9 clases).
+        nextClass = map.AddAction("NextClass", InputActionType.Button, "<Keyboard>/0");
         for (int i = 0; i < MaxClassKeys; i++)
             classKeys[i] = map.AddAction($"Class{i + 1}", InputActionType.Button, $"<Keyboard>/{i + 1}");
     }
@@ -53,6 +55,8 @@ public class PlayerHeroInput : HeroInput
         ChoicePressed = -1;
         for (int i = 0; i < MaxClassKeys; i++)
             if (classKeys[i].WasPressedThisFrame()) ClassPressed = i;
+        if (nextClass.WasPressedThisFrame() && hero.Classes != null && hero.Classes.Length > 0)
+            ClassPressed = (System.Array.IndexOf(hero.Classes, hero.Class) + 1) % hero.Classes.Length;
         // Con una mejora por elegir, las teclas 1, 2 y 3 eligen mejora en lugar de clase.
         if (hero.HasChoice && ClassPressed >= 0 && ClassPressed < 3)
         {

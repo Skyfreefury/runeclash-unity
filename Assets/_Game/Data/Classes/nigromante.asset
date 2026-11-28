@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de20db8f40b02294c9bc048d2acd3d1a, type: 3}
+  m_Name: nigromante
+  m_EditorClassIdentifier: Assembly-CSharp::ClassData
+  displayName: Nigromante
+  role: Control
+  body: {fileID: -7451426116336585031, guid: 6d4bb9e0ec4fa8b4cb030b6b6711ec6e, type: 3}
+  idleFrames:
+  - {fileID: -7451426116336585031, guid: 6d4bb9e0ec4fa8b4cb030b6b6711ec6e, type: 3}
+  - {fileID: -4753702385071775785, guid: 53f5bbb1f6626514eb3ce098b348f449, type: 3}
+  - {fileID: -4357705645274307756, guid: d4879257db478c14fadfcc8ebc10575c, type: 3}
+  - {fileID: 2244847242733787956, guid: d271abdb3bf9d0a458498f3f14875589, type: 3}
+  walkFrames:
+  - {fileID: -5416954771106403007, guid: e262fca1a86c4914e9aaaa02d0c762ea, type: 3}
+  - {fileID: 8681008312180965034, guid: 86543bd45a2213344a280fe8046ca502, type: 3}
+  - {fileID: 2863959778521798171, guid: dfd1eb2943754ac449755b10019ffc63, type: 3}
+  - {fileID: -6693976738416901944, guid: 227891f763acc2b4b94740b86e9b3824, type: 3}
+  - {fileID: 6270988069128106912, guid: 5198f4dc3dfb30f4885eb0d5734b7023, type: 3}
+  - {fileID: -7521193429440156453, guid: 46c66cf956ac7aa469f4153fb9887c96, type: 3}
+  - {fileID: 5475897988305757671, guid: 1c75b6ab78c3f234282816c42459687d, type: 3}
+  - {fileID: 9016736692722721256, guid: 32667af316d2974499a28ff0f9639ac6, type: 3}
+  hurtFrames:
+  - {fileID: -8061942938292623867, guid: c12a18a789406a647b85f087597400a6, type: 3}
+  - {fileID: -7133009951968811308, guid: f68b4dd5ceac70d4fb52b6f86b18d543, type: 3}
+  deathFrames:
+  - {fileID: 1108435101014577502, guid: a91190be430535a4581b895a24a61b98, type: 3}
+  - {fileID: -3567616763659658638, guid: 3b410a19a25185f489b7576ce709d7d8, type: 3}
+  - {fileID: 4862867669580126175, guid: 8664dd5215e0d3d43af60f9ddaef8428, type: 3}
+  - {fileID: -883647884032685806, guid: 8ca4ec8e8eeabd149bcd3e3a08668986, type: 3}
+  - {fileID: -5114315898061033704, guid: 161010a22918a8944922d32c4bf22e44, type: 3}
+  dodgeFrames:
+  - {fileID: 6029608695328130895, guid: dcaac3c43cdcaeb42b963063958eb0ca, type: 3}
+  - {fileID: -6872527775706784069, guid: bf2778dca7bfea84681412e4f13c9fed, type: 3}
+  - {fileID: 4976731139452907321, guid: 9a2cb46cc1e511d4ca6ccad6687ee4ea, type: 3}
+  - {fileID: -5187145868183334811, guid: a9362772c069aef45a72c0b62576f4e5, type: 3}
+  - {fileID: -6685116286140670076, guid: 4b647c97e374b8d4b8f2c6acb01d5ae0, type: 3}
+  bearIdleFrames: []
+  bearWalkFrames: []
+  portrait: {fileID: 6034796704566824609, guid: 1a0cf1a271cf59d4d9b3a938a359922f, type: 3}
+  maxHealth: 6
+  maxShield: 4
+  maxEnergy: 180
+  energyRegenPerSecond: 2
+  moveSpeed: 5.4
+  weapons:
+  - weapon: {fileID: 11400000, guid: 610d8d89a9956b14b8245282cd95411f, type: 2}
+    kills: 0
+    seconds: 0
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: 704f4649d25502d48bb50cab89d51470, type: 2}
+    kills: 2
+    seconds: 120
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: 65d644f2dba493c48af6a7514bf4627d, type: 2}
+    kills: 5
+    seconds: 300
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: 504b831bad9aa164a9a832834ddc76c2, type: 2}
+    kills: 0
+    seconds: 0
+    runeCost: 15
+  skill: 12
+  skillName: Alzar muertos
+  skillCooldown: 18
+  skillDuration: 8
+  skillValue: 0
+  skillPrefab: {fileID: 3895687238196373355, guid: 1393f26d689f428488288b1cab5df4ff, type: 3}
+  skillEffect: {fileID: 0}
+  passive: "Cosecha: cada baja levanta un esqueleto durante 5 s donde cay\xF3 el
+    rival."
+  rollDodge: 0
+  quick:
+    kind: 27
+    name: Esqueleto
+    description: "Levanta un esqueleto durante 6 s que persigue al rival m\xE1s cercano
+      y muerde 2 cada segundo."
+    cooldown: 10
+    prefab: {fileID: 3895687238196373355, guid: 1393f26d689f428488288b1cab5df4ff, type: 3}
+    effect: {fileID: 0}
+  extra:
+    kind: 28
+    name: "Explosi\xF3n de cad\xE1ver"
+    description: "Hace estallar sus esqueletos: 3 de da\xF1o en 1,6 casillas alrededor
+      de cada uno."
+    cooldown: 8
+    prefab: {fileID: 0}
+    effect: {fileID: 3912787061613930529, guid: 4fba72909db426a43ad3f200a1a17a92, type: 3}

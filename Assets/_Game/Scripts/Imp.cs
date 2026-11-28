@@ -1,10 +1,15 @@
 using Unity.Netcode;
 using UnityEngine;
 
-/// Diablillo de la Bruja (habilidad E): persigue al rival visible más cercano y le muerde 1 de daño
-/// cada 0,8 s durante unos segundos. No recibe daño. Lo mueve el servidor y NetworkTransform lo reparte.
+/// Diablillo de la Bruja (habilidad E) y esqueleto del Nigromante: persigue al rival visible más cercano
+/// y le muerde cada cierto tiempo durante unos segundos. No recibe daño. Lo mueve el servidor y
+/// NetworkTransform lo reparte.
 public class Imp : NetworkBehaviour
 {
+    /// Servidor: invocaciones vivas (la Explosión de cadáver del Nigromante busca aquí las suyas).
+    public static readonly System.Collections.Generic.List<Imp> Alive = new();
+    public HeroController Owner => owner;
+
     [SerializeField] float speed = 6f;
     [SerializeField] float sightRange = 8f;
     [SerializeField] float biteRange = 0.7f;
@@ -28,6 +33,16 @@ public class Imp : NetworkBehaviour
         imp.lifetime = seconds;
         imp.biteTimer = 0.3f;
         imp.NetworkObject.Spawn(true);
+        Alive.Add(imp);
+    }
+
+    public override void OnNetworkDespawn() => Alive.Remove(this);
+
+    /// Servidor: hace desaparecer la invocación (Explosión de cadáver).
+    public void Remove()
+    {
+        Alive.Remove(this);
+        if (IsSpawned) NetworkObject.Despawn();
     }
 
     void Update()

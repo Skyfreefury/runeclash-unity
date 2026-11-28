@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08413ab30fc572947afef56e5caccf32, type: 3}
+  m_Name: rompecraneos
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  displayName: "Rompecr\xE1neos"
+  sprite: {fileID: 5923728582660249149, guid: f58f8d876514d8b4ebc6d8ad4ceb6e57, type: 3}
+  holdDistance: 0.6625
+  melee: 1
+  damage: 5
+  attacksPerSecond: 1.4
+  energyCost: 0
+  shake: 0.13
+  chargeTime: 0
+  chargeMinDamage: 1
+  projectile: {fileID: 0}
+  projectileSpeed: 12
+  projectileCount: 1
+  spreadDegrees: 4
+  recoil: 0.125
+  pierceCount: 0
+  wallBounces: 0
+  chainCount: 0
+  chainRange: 4
+  homingDegrees: 0
+  zoneOnHit: {fileID: 0}
+  meleeRange: 1.9
+  meleeArcDegrees: 170
+  slashEffect: {fileID: 1837800024305590986, guid: ac577894ba913db42babaf75d6746c5e, type: 3}
+  poisonDamage: 0
+  poisonSeconds: 2
+  stunSeconds: 0
+  healEveryHits: 0
+  healAllies: 0
+  special: 4
+  specialProjectile: {fileID: 0}
+  specialDamage: 2
+  specialSpeed: 12
+  specialEvery: 5
+  specialRadius: 1.4
+  specialEffect: {fileID: 0}

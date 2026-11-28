@@ -59,6 +59,7 @@ public class AutoTest : MonoBehaviour
         test.forceClass = int.Parse(Arg(args, "-class", "-1"));
         test.noHud = args.Contains("-nohud");
         MatchManager.SpreadBotClasses = args.Contains("-spreadclasses");
+        MatchManager.SpreadOffset = int.Parse(Arg(args, "-classoffset", "0"));
         test.recordDir = Arg(args, "-record", null);
         test.overviewPath = Arg(args, "-overview", null);
         test.recordStart = float.Parse(Arg(args, "-recordstart", "8"), System.Globalization.CultureInfo.InvariantCulture);

@@ -36,6 +36,9 @@ MonoBehaviour:
   - {fileID: 4862867669580126175, guid: f87da806e65559a4d8de3a2d8a6fe742, type: 3}
   - {fileID: -883647884032685806, guid: ab8ced1f813903f46a958f342692d235, type: 3}
   - {fileID: -5114315898061033704, guid: d2f0a1e67fb26e444b24fce2a3893a88, type: 3}
+  dodgeFrames: []
+  bearIdleFrames: []
+  bearWalkFrames: []
   portrait: {fileID: 6034796704566824609, guid: f7a74868fbbe36c4ebf7cb5676cffce0, type: 3}
   maxHealth: 9
   maxShield: 6

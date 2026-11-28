@@ -365,7 +365,7 @@ public class GameMenu : MonoBehaviour
                 ("Clic derecho", "Habilidad principal de tu clase"),
                 ("Espacio", "Esquivar: voltereta (cuerpo a cuerpo) o salto atrás (distancia); las balas te atraviesan"),
                 ("1, 2, 3", "Elegir mejora al subir de nivel"),
-                ("1 a 9", "Cambiar de clase durante la partida"),
+                ("1 a 9 y 0", "Cambiar de clase en partida (0: la siguiente)"),
                 ("B", "Forjar el arma legendaria"),
                 ("Tab", "Tabla de puntos, mejoras y habilidades"),
             }, 240); break;
@@ -399,14 +399,15 @@ public class GameMenu : MonoBehaviour
     {
         var classes = HeroClasses();
         if (classes == null) return;
-        int n = Mathf.Min(classes.Length, 9);
+        int n = classes.Length;
         float rowH = Mathf.Min(54f, (r.height + 30f) / n), col = (r.width - 180f) / 3f;
+        float iconSize = Mathf.Min(34f, rowH - 4f);
         for (int i = 0; i < n; i++)
         {
             var c = classes[i];
             float y = r.y - 14 + i * rowH;
-            GUI.Label(new Rect(r.x, y, 180, 26), $"{i + 1}. {c.displayName}", heading);
-            GUI.Label(new Rect(r.x + 4, y + 21, 180, 22), c.role, small);
+            GUI.Label(new Rect(r.x, y, 180, 26), i < 9 ? $"{i + 1}. {c.displayName}" : c.displayName, heading);
+            if (rowH >= 44f) GUI.Label(new Rect(r.x + 4, y + 21, 180, 22), c.role, small);
             float ix = r.x + 180;
             foreach (var (key, icon, name) in new[]
                      {
@@ -415,9 +416,9 @@ public class GameMenu : MonoBehaviour
                          ("Clic D", $"skill_{c.skill}", c.skillName),
                      })
             {
-                var ir = new Rect(ix, y + 4, 34, 34);
+                var ir = new Rect(ix, y + 2, iconSize, iconSize);
                 if (icon == null || !UiSkin.Icon(ir, icon)) UiSkin.Fill(ir, new Color(0f, 0f, 0f, 0.4f));
-                GUI.Label(new Rect(ix + 42, y + 10, col - 44, 26), $"{key}  {name}", small);
+                GUI.Label(new Rect(ix + iconSize + 8, y + iconSize / 2f - 11f, col - iconSize - 10, 26), $"{key}  {name}", small);
                 ix += col;
             }
         }

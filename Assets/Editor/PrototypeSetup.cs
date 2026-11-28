@@ -715,6 +715,9 @@ public static partial class PrototypeSetup
         c.walkFrames = Frames(cls, "walk");
         c.hurtFrames = Frames(cls, "hurt");
         c.deathFrames = Frames(cls, "death");
+        c.dodgeFrames = Frames(cls, "roll");
+        c.bearIdleFrames = Frames(cls, "bear_idle");
+        c.bearWalkFrames = Frames(cls, "bear_walk");
         c.portrait = AssetDatabase.LoadAssetAtPath<Sprite>($"{NewArtDir}/Chars/{cls}/portrait_0.png");
         c.body = c.idleFrames.Length > 0 ? c.idleFrames[0] : fallback;
     }

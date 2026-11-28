@@ -340,7 +340,7 @@ public class MatchManager : NetworkBehaviour
         else
         {
             for (; b < botCount.Value && ffaTeam < MaxPlayers; b++, ffaTeam++)
-                SpawnHero(botPrefab, $"Bot {botNames[b % botNames.Length]}", ffaTeam, SpreadBotClasses ? b + 1 : -1, null, ffaTeam);
+                SpawnHero(botPrefab, $"Bot {botNames[b % botNames.Length]}", ffaTeam, SpreadBotClasses ? b + 1 + SpreadOffset : -1, null, ffaTeam);
         }
 
         duration.Value = durationOverride ?? Durations[durationIndex.Value];
@@ -351,6 +351,8 @@ public class MatchManager : NetworkBehaviour
 
     /// Prueba automática (-spreadclasses): cada bot lleva una clase distinta, en orden, para probarlas todas.
     public static bool SpreadBotClasses;
+    /// Prueba automática (-classoffset N): la primera clase de los bots es la N+1.
+    public static int SpreadOffset;
 
     void ReplaceWithBot(HeroController human)
     {

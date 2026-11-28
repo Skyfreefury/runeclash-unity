@@ -127,6 +127,8 @@ public class HeroController : NetworkBehaviour
     public UpgradeKind Choice(int i) => (UpgradeKind)((netChoices.Value >> (i * 4)) & 0xF);
     /// Sombra de la Pícara activa.
     public bool IsHidden => SkillActive && Class != null && Class.skill == ClassSkill.Sombra;
+    /// Druida en forma de oso: sin arma, zarpazos delante y fotogramas de oso.
+    public bool IsBear => SkillActive && Class != null && Class.skill == ClassSkill.FormaOso;
     /// Oculto para quien mira desde este ordenador (los aliados y él mismo lo ven medio transparente).
     public bool HiddenFromLocal => IsHidden && !(Local == this || (Local != null && MatchManager.Instance != null && MatchManager.Instance.IsTeamMode && Local.Team == Team));
     public Vector2 AimDir { get; private set; } = Vector2.right;
@@ -174,6 +176,10 @@ public class HeroController : NetworkBehaviour
     bool parryCountered;
     int stormTicks;
     float stormTimer;
+    float regenLeft;
+    float regenTimer;
+    float sapTimer;
+    float bearSwipeTimer;
     const float LethalChargeTime = 1.2f;
     const float IaidoWindup = 0.3f;
     /// Cargando el Disparo letal o preparando el Iaido: no ataca con el arma.
@@ -305,6 +311,7 @@ public class HeroController : NetworkBehaviour
         grenades.Clear();
         dodgeCooldown = dodgeTimer = lethalTimer = iaidoTimer = parryTimer = 0f;
         stormTicks = 0;
+        regenLeft = 0f;
         ShowToast(data.displayName);
     }
 
@@ -566,7 +573,12 @@ public class HeroController : NetworkBehaviour
             if (Input.ClassPressed >= 0 && Input.ClassPressed < classes.Length && classes[Input.ClassPressed] != Class)
                 ApplyClassServer(classes[Input.ClassPressed]);
             if (Input.ChoicePressed >= 0) ChooseUpgrade(Input.ChoicePressed);
-            if (!Status.Stunned && weapon.TryAttack(Input.AttackHeld && !Busy, ownCollider, Energy, this, out float used, out bool special, out int _))
+            bearSwipeTimer = Mathf.Max(0f, bearSwipeTimer - Time.deltaTime);
+            if (IsBear)
+            {
+                if (!Status.Stunned && Input.AttackHeld && bearSwipeTimer <= 0f) BearSwipe();
+            }
+            else if (!Status.Stunned && weapon.TryAttack(Input.AttackHeld && !Busy, ownCollider, Energy, this, out float used, out bool special, out int _))
             {
                 Health.ClearInvulnerable(); // RF-17: la invulnerabilidad de reaparición acaba al atacar.
                 if (IsHidden)
@@ -605,6 +617,7 @@ public class HeroController : NetworkBehaviour
         if (speedBuffLeft > 0f) move *= 1.25f;
         if (lethalTimer > 0f) move *= 0.5f;
         if (iaidoTimer > 0f) move = 0f;
+        if (IsBear) move *= 1.1f;
         move *= Status.SlowScale;
         netMoveScale.Value = move;
         SyncStateToNet();
@@ -749,6 +762,23 @@ public class HeroController : NetworkBehaviour
                 stormTicks = 6;
                 stormTimer = 0f;
                 break;
+            case ClassSkill.Furia:
+            case ClassSkill.RafagaPunos:
+                skillTimer = Class.skillDuration;
+                break;
+            case ClassSkill.FormaOso:
+                skillTimer = Class.skillDuration;
+                Health.AddOvershield(Mathf.RoundToInt(Class.skillValue));
+                SkillFxRpc(transform.position);
+                if (Class.skillEffect != null) Instantiate(Class.skillEffect, transform.position, Quaternion.identity);
+                break;
+            case ClassSkill.AlzarMuertos:
+                SummonSkeletons(Class.skillPrefab, 3, Class.skillDuration, transform.position);
+                break;
+            case ClassSkill.TotemCuracion:
+                if (Class.skillPrefab != null && Class.skillPrefab.TryGetComponent(out Totem healTotem))
+                    Totem.SpawnServer(healTotem, FreeSpotNear((Vector2)transform.position + AimDir * 0.8f), this, Class.skillDuration);
+                break;
             case ClassSkill.Torreta:
                 if (Class.skillPrefab != null)
                 {
@@ -840,7 +870,8 @@ public class HeroController : NetworkBehaviour
         Dash(dir, 2.5f, false);
         dodgeTimer = 0.3f;
         CountUse(Class.rollDodge ? "Rodar" : "SaltoAtras");
-        dodgeCooldown = DodgeCooldown * Upgrades.CooldownScale;
+        // Pasiva del Monje (Serenidad): la esquiva recarga en la mitad de tiempo.
+        dodgeCooldown = DodgeCooldown * Upgrades.CooldownScale * (Class.skill == ClassSkill.RafagaPunos ? 0.5f : 1f);
         Sfx.Play("skill", transform.position, 0.5f);
         SkillSoundRpc();
     }
@@ -1079,6 +1110,88 @@ public class HeroController : NetworkBehaviour
                 parryTimer = 0.5f;
                 parryCountered = false;
                 break;
+            case MiniSkill.Torbellino:
+                Bullet.Area(pos, 2f, new HitPayload { Damage = 2, Scaled = true }, this);
+                ShakeIfLocal(0.12f);
+                break;
+            case MiniSkill.SaltoBrutal:
+            {
+                Vector2 aim = AimPoint(5f);
+                Vector2 dir = aim - pos;
+                Vector2 to = dir.sqrMagnitude > 0.01f ? Dash(dir.normalized, dir.magnitude) : pos;
+                ForEnemiesNear(to, 1.8f, h =>
+                {
+                    Combat.Hit(h.GetComponent<Collider2D>(), new HitPayload { Damage = 2, Scaled = true }, (Vector2)h.transform.position - to, this);
+                    h.Status.Slow(0.5f, 2f);
+                });
+                fxAt = to;
+                break;
+            }
+            case MiniSkill.PalmaChi:
+                FireSkillShot(m, AimDir, 14f, new BulletSpec { Hit = new HitPayload { Damage = 3, Scaled = true }, Pierce = 3 });
+                fxAt = null;
+                break;
+            case MiniSkill.PasoViento:
+                fxAt = Dash(AimDir, 4f);
+                Health.SetImmune(0.5f);
+                break;
+            case MiniSkill.InvocarEsqueleto:
+                SummonSkeletons(m.prefab, 1, 6f, pos);
+                break;
+            case MiniSkill.ExplosionCadaver:
+            {
+                int n = 0;
+                foreach (var minion in Imp.Alive.ToArray())
+                {
+                    if (minion == null || minion.Owner != this) continue;
+                    Vector2 at = minion.transform.position;
+                    Bullet.Area(at, 1.6f, new HitPayload { Damage = 3, Scaled = true }, this);
+                    if (m.effect != null) Instantiate(m.effect, at, Quaternion.identity);
+                    MiniFxRpc(isQuick, at);
+                    minion.Remove();
+                    n++;
+                }
+                if (n == 0) { ShowToast("No tienes esqueletos"); return false; }
+                fxAt = null;
+                break;
+            }
+            case MiniSkill.TotemRayos:
+                if (m.prefab != null && m.prefab.TryGetComponent(out Totem boltTotem))
+                    Totem.SpawnServer(boltTotem, FreeSpotNear(pos + AimDir * 0.8f), this, 6f);
+                fxAt = null;
+                break;
+            case MiniSkill.CadenaRayos:
+            {
+                var first = EnemyNearAim(7f);
+                if (first == null) { ShowToast("Ningún rival a la vista"); return false; }
+                var chained = new List<HeroController> { first };
+                var current = first;
+                for (int i = 0; i < 3 && current != null; i++)
+                {
+                    Vector2 at = current.transform.position;
+                    Combat.Hit(current.GetComponent<Collider2D>(), new HitPayload { Damage = i == 0 ? 3 : 2, Scaled = true }, at - pos, this);
+                    if (m.effect != null) Instantiate(m.effect, at, Quaternion.identity);
+                    MiniFxRpc(isQuick, at);
+                    current = Combat.NearestEnemy(at, 3.5f, this, chained);
+                    if (current != null) chained.Add(current);
+                }
+                fxAt = null;
+                break;
+            }
+            case MiniSkill.Rejuvenecer:
+                ForAlliesNear(pos, 3.5f, h => { h.Health.Heal(1); h.GiveRegen(3f); });
+                break;
+            case MiniSkill.Raices:
+            {
+                Vector2 at = AimPoint(6f);
+                ForEnemiesNear(at, 2f, h =>
+                {
+                    Combat.Hit(h.GetComponent<Collider2D>(), new HitPayload { Damage = 1, Scaled = true }, (Vector2)h.transform.position - at, this);
+                    h.Status.Root(1.5f);
+                });
+                fxAt = at;
+                break;
+            }
         }
         CountUse(m.kind.ToString());
         Sfx.Play("skill", pos, 0.7f);
@@ -1096,7 +1209,25 @@ public class HeroController : NetworkBehaviour
     {
         speedBuffLeft = Mathf.Max(0f, speedBuffLeft - Time.deltaTime);
         rateBuffLeft = Mathf.Max(0f, rateBuffLeft - Time.deltaTime);
-        weapon.RateBoost = rateBuffLeft > 0f ? 1.5f : 1f;
+        float rate = rateBuffLeft > 0f ? 1.5f : 1f;
+        if (skillTimer > 0f && Class.skill == ClassSkill.Furia) rate *= 1.4f;
+        if (skillTimer > 0f && Class.skill == ClassSkill.RafagaPunos) rate *= 2.2f;
+        // Pasiva de la Bárbara (Rabia): con la mitad de vida o menos ataca un 30% más rápido.
+        if (Class.skill == ClassSkill.Furia && Health.Current * 2 <= Health.MaxHealth) rate *= 1.3f;
+        weapon.RateBoost = rate;
+        // Rejuvenecer: 1 de vida por segundo mientras dure.
+        if (regenLeft > 0f)
+        {
+            regenLeft -= Time.deltaTime;
+            regenTimer -= Time.deltaTime;
+            if (regenTimer <= 0f) { regenTimer = 1f; Health.Heal(1); }
+        }
+        // Pasiva del Druida (Savia): recupera 1 de vida cada 6 s.
+        if (Class.skill == ClassSkill.FormaOso)
+        {
+            sapTimer += Time.deltaTime;
+            if (sapTimer >= 6f) { sapTimer = 0f; Health.Heal(1); }
+        }
         for (int i = grenades.Count - 1; i >= 0; i--)
         {
             if (Time.time < grenades[i].time) continue;
@@ -1111,6 +1242,47 @@ public class HeroController : NetworkBehaviour
     }
 
     public void GiveSpeedBuff(float seconds) => speedBuffLeft = Mathf.Max(speedBuffLeft, seconds);
+
+    /// Rejuvenecer del Druida: 1 de vida por segundo durante unos segundos.
+    public void GiveRegen(float seconds)
+    {
+        if (regenLeft <= 0f) regenTimer = 1f;
+        regenLeft = Mathf.Max(regenLeft, seconds);
+    }
+
+    /// Furia de la Bárbara: la mitad de sus golpes la curan 1. Lo llama Combat en cada golpe a un héroe.
+    public void OnHitDealt()
+    {
+        if (skillTimer > 0f && Class != null && Class.skill == ClassSkill.Furia && UnityEngine.Random.value < 0.5f) Health.Heal(1);
+    }
+
+    /// Forma de oso: zarpazo de 4 delante cada 0,6 s.
+    void BearSwipe()
+    {
+        bearSwipeTimer = 0.6f / Upgrades.RateScale;
+        Vector2 at = (Vector2)transform.position + AimDir * 0.9f;
+        ForEnemiesNear(at, 1.3f, h => Combat.Hit(h.GetComponent<Collider2D>(), new HitPayload { Damage = 4, Scaled = true }, AimDir, this));
+        Health.ClearInvulnerable();
+        if (Class.skillEffect != null) Instantiate(Class.skillEffect, at, Quaternion.identity);
+        SkillFxRpc(at);
+        Sfx.Play("hit", at, 0.6f);
+        CountUse("Zarpazo");
+    }
+
+    /// Esqueletos del Nigromante alrededor de un punto.
+    void SummonSkeletons(GameObject prefab, int count, float seconds, Vector2 around)
+    {
+        if (prefab == null || !prefab.TryGetComponent(out Imp skeleton)) return;
+        for (int i = 0; i < count; i++)
+        {
+            float a = (i * 360f / count + 90f) * Mathf.Deg2Rad;
+            Imp.SpawnServer(skeleton, FreeSpotNear(around + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 0.8f), this, seconds);
+        }
+    }
+
+    /// El punto si se puede pisar; si no, la posición del héroe.
+    Vector2 FreeSpotNear(Vector2 at) =>
+        GridNav.Instance != null && !GridNav.Instance.IsWalkable(at) ? (Vector2)transform.position : at;
 
     /// Hoja envenenada: gasta una carga si le quedan.
     public bool ConsumePoisonCharge()
@@ -1210,7 +1382,7 @@ public class HeroController : NetworkBehaviour
         if (killer != null && killer != this)
         {
             killer.netKills.Value++;
-            killer.OnKillServer();
+            killer.OnKillServer(this);
         }
         // Pasiva de la Bruja (Contagio): si muere envenenado por una bruja, el veneno salta a los cercanos.
         var poisoner = Status.Poisoner;
@@ -1242,8 +1414,10 @@ public class HeroController : NetworkBehaviour
     }
 
     /// Servidor: efectos al hacer una baja (robo de vida, Colmillos de Medianoche, Fe dla Sacerdotisa).
-    void OnKillServer()
+    void OnKillServer(HeroController victim)
     {
+        // Pasiva del Nigromante (Cosecha): cada baja levanta un esqueleto durante 5 s donde cayó el rival.
+        if (Class != null && Class.skill == ClassSkill.AlzarMuertos) SummonSkeletons(Class.skillPrefab, 1, 5f, victim.transform.position);
         int heal = Upgrades.HealOnKill;
         if (heal > 0) Health.Heal(heal);
         if (ActiveWeapon != null && ActiveWeapon.special == WeaponSpecial.BajaRecargaHabilidad) ResetSkillCooldown();
@@ -1314,7 +1488,9 @@ public class HeroController : NetworkBehaviour
         if (Class.HasFrames) AnimateFrames();
         else AnimateBob();
         float k = 1f - dodgeAnim / 0.3f;
-        if (dodgeAnim > 0f && dodgeRolled)
+        bool hasDodgeFrames = Class.dodgeFrames != null && Class.dodgeFrames.Length > 0 && Class.HasFrames;
+        if (dodgeAnim > 0f && hasDodgeFrames) body.localRotation = Quaternion.identity;
+        else if (dodgeAnim > 0f && dodgeRolled)
             body.localRotation = Quaternion.Euler(0f, 0f, (bodyRenderer.flipX ? 360f : -360f) * k);
         else
         {
@@ -1340,7 +1516,7 @@ public class HeroController : NetworkBehaviour
     float StealthAlpha(float alpha)
     {
         bool hidden = HiddenFromLocal;
-        weapon.SetHidden(hidden);
+        weapon.SetHidden(hidden || IsBear);
         if (teamRing != null && hidden) teamRing.enabled = false;
         if (hidden) return 0f;
         return IsHidden ? Mathf.Min(alpha, 0.4f) : alpha;
@@ -1353,7 +1529,10 @@ public class HeroController : NetworkBehaviour
         animTime += Time.deltaTime;
         hurtTimer -= Time.deltaTime;
         float speed = Velocity.magnitude;
-        bool walking = speed > 0.6f && deathTimer < 0f && Class.walkFrames != null && Class.walkFrames.Length > 0;
+        bool bear = IsBear && Class.bearIdleFrames != null && Class.bearIdleFrames.Length > 0;
+        var idleFrames = bear ? Class.bearIdleFrames : Class.idleFrames;
+        var walkFrames = bear && Class.bearWalkFrames != null && Class.bearWalkFrames.Length > 0 ? Class.bearWalkFrames : Class.walkFrames;
+        bool walking = speed > 0.6f && deathTimer < 0f && walkFrames != null && walkFrames.Length > 0;
         if (walking != wasWalking && deathTimer < 0f) squash = 1f;
         wasWalking = walking;
         if (walking)
@@ -1362,7 +1541,7 @@ public class HeroController : NetworkBehaviour
             // Si retrocede (se mueve contra donde apunta) el ciclo va hacia atrás y los pies no patinan.
             float rate = 12f * Mathf.Clamp(speed / Mathf.Max(0.1f, Class.moveSpeed), 0.5f, 1.5f);
             float dir = Vector2.Dot(Velocity, AimDir) < -0.2f * speed ? -1f : 1f;
-            walkPhase = Mathf.Repeat(walkPhase + dir * rate * Time.deltaTime, Class.walkFrames.Length * 10f);
+            walkPhase = Mathf.Repeat(walkPhase + dir * rate * Time.deltaTime, walkFrames.Length * 10f);
             // Polvo en cada pisada (fotogramas 0 y 3 del ciclo de 6), salvo si está oculto para este jugador.
             int step = Mathf.FloorToInt(walkPhase / 3f);
             if (step != lastStep)
@@ -1384,17 +1563,22 @@ public class HeroController : NetworkBehaviour
             }
             frame = Class.deathFrames[Mathf.Min(i, Class.deathFrames.Length - 1)];
         }
-        else if (hurtTimer > 0f && Class.hurtFrames != null && Class.hurtFrames.Length > 0)
+        else if (dodgeAnim > 0f && Class.dodgeFrames != null && Class.dodgeFrames.Length > 0)
+        {
+            int n = Class.dodgeFrames.Length;
+            frame = Class.dodgeFrames[Mathf.Clamp(Mathf.FloorToInt((1f - dodgeAnim / 0.3f) * n), 0, n - 1)];
+        }
+        else if (!bear && hurtTimer > 0f && Class.hurtFrames != null && Class.hurtFrames.Length > 0)
         {
             frame = Class.hurtFrames[Mathf.Min(Class.hurtFrames.Length - 1, Mathf.FloorToInt((0.25f - hurtTimer) * 8f))];
         }
         else if (walking)
         {
-            frame = Class.walkFrames[Mathf.FloorToInt(walkPhase) % Class.walkFrames.Length];
+            frame = walkFrames[Mathf.FloorToInt(walkPhase) % walkFrames.Length];
         }
         else
         {
-            frame = Class.idleFrames[Mathf.FloorToInt(animTime * 5f) % Class.idleFrames.Length];
+            frame = idleFrames[Mathf.FloorToInt(animTime * 5f) % idleFrames.Length];
         }
         bodyRenderer.sprite = frame;
         // Lienzo con los pies a 1 píxel del borde inferior: se sube para que pisen en y = -0,5.
