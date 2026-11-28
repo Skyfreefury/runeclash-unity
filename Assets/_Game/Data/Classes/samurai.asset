@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de20db8f40b02294c9bc048d2acd3d1a, type: 3}
+  m_Name: samurai
+  m_EditorClassIdentifier: Assembly-CSharp::ClassData
+  displayName: "Samur\xE1i"
+  role: "Da\xF1o cuerpo a cuerpo"
+  body: {fileID: 1184227297463268781, guid: e6c14a8e247d532438db1b4ac1a3eada, type: 3}
+  idleFrames: []
+  walkFrames: []
+  hurtFrames: []
+  deathFrames: []
+  portrait: {fileID: 0}
+  maxHealth: 6
+  maxShield: 4
+  maxEnergy: 150
+  energyRegenPerSecond: 2
+  moveSpeed: 5.8
+  weapons:
+  - weapon: {fileID: 11400000, guid: 81b308186ee4950469e332044f55eece, type: 2}
+    kills: 0
+    seconds: 0
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: d0000c74b66a499478b816916f0b7857, type: 2}
+    kills: 2
+    seconds: 120
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: d38407578785e4a42a6b732f817c90c9, type: 2}
+    kills: 5
+    seconds: 300
+    runeCost: 0
+  - weapon: {fileID: 11400000, guid: cb62c275d1748984fa0c23fb413a27e3, type: 2}
+    kills: 0
+    seconds: 0
+    runeCost: 15
+  skill: 9
+  skillName: Tormenta de acero
+  skillCooldown: 14
+  skillDuration: 1
+  skillValue: 1.8
+  skillPrefab: {fileID: 0}
+  skillEffect: {fileID: 1837800024305590986, guid: ac577894ba913db42babaf75d6746c5e, type: 3}
+  passive: 'Bushido: cada baja le devuelve el Iaido.'
+  rollDodge: 1
+  quick:
+    kind: 21
+    name: Iaido
+    description: "Se prepara 0,4 s y sale disparado 4 casillas en l\xEDnea; hace
+      3 a todos los que cruza."
+    cooldown: 8
+    prefab: {fileID: 0}
+    effect: {fileID: 1837800024305590986, guid: ac577894ba913db42babaf75d6746c5e, type: 3}
+  extra:
+    kind: 22
+    name: Parada
+    description: "Postura de 0,5 s: no recibe da\xF1o y contraataca con 3 al primero
+      que le golpee."
+    cooldown: 10
+    prefab: {fileID: 0}
+    effect: {fileID: 4859891316775447299, guid: 690b6ee84ffe73a439c26a737e75a9eb, type: 3}

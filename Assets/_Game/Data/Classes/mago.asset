@@ -67,18 +67,20 @@ MonoBehaviour:
   skillPrefab: {fileID: 0}
   skillEffect: {fileID: 0}
   passive: 
+  rollDodge: 0
   quick:
-    kind: 3
-    name: Nova de escarcha
-    description: Los rivales a 2,5 casillas reciben 1 y quedan inmovilizados 1,2
-      s.
-    cooldown: 9
-    prefab: {fileID: 0}
-    effect: {fileID: 6313449658965589553, guid: 7cfcebfb69456ec4198728235e7d9668, type: 3}
+    kind: 18
+    name: Bola de fuego
+    description: "Explota al chocar: 3 de da\xF1o en 1,5 casillas y quema 2 en 2
+      s."
+    cooldown: 8
+    prefab: {fileID: 3106834703782530047, guid: 3e1cb290b142252479672995fd02f91a, type: 3}
+    effect: {fileID: 0}
   extra:
-    kind: 4
-    name: "Escudo de man\xE1"
-    description: "Gasta 40 de energ\xEDa y gana 3 de escudo extra."
+    kind: 19
+    name: "Congelaci\xF3n"
+    description: Los rivales en 2,5 casillas alrededor de la mira (hasta 6) quedan
+      inmovilizados 1,5 s.
     cooldown: 12
     prefab: {fileID: 0}
-    effect: {fileID: 5828892507262405091, guid: f4569d155e892c84f9a266398cd1c483, type: 3}
+    effect: {fileID: 778086333784501648, guid: 832761441081e374e8590e423b1985bc, type: 3}

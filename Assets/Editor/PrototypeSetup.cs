@@ -423,6 +423,7 @@ public static partial class PrototypeSetup
         {
             c.displayName = "Caballero"; c.role = "Tanque"; ApplyClassArt(c, "knight", knight);
             c.maxHealth = 9; c.maxShield = 6; c.maxEnergy = 120; c.moveSpeed = 5.4f;
+            c.rollDodge = true;
             c.weapons = Unlocks(longsword, heavy, warAxe, dawnOath);
             c.skill = ClassSkill.MurallaDeEscudo; c.skillName = "Muralla de escudo";
             c.skillCooldown = 10f; c.skillDuration = 3f; c.skillValue = 0.15f;

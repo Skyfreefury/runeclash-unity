@@ -59,14 +59,15 @@ MonoBehaviour:
     kills: 0
     seconds: 0
     runeCost: 15
-  skill: 2
-  skillName: "Consagraci\xF3n"
+  skill: 8
+  skillName: Martillo sagrado
   skillCooldown: 14
-  skillDuration: 3
-  skillValue: 0
-  skillPrefab: {fileID: 1614775848949252399, guid: d0cafad9f7f49904e99fba431b38efd8, type: 3}
-  skillEffect: {fileID: 0}
+  skillDuration: 0
+  skillValue: 3
+  skillPrefab: {fileID: 0}
+  skillEffect: {fileID: 3277543389095573008, guid: 7c2b80a4f5bdf7447a5bd4e974d1b0a8, type: 3}
   passive: 'Aura: los aliados cercanos recargan escudo un 50% antes.'
+  rollDodge: 1
   quick:
     kind: 5
     name: Juicio
@@ -77,7 +78,8 @@ MonoBehaviour:
   extra:
     kind: 6
     name: "Bendici\xF3n"
-    description: Cura 2 a ella y a los aliados a 4 casillas.
+    description: Cura 2 y hace inmunes a los golpes 1,5 s a ella y a los aliados
+      a 4 casillas.
     cooldown: 14
     prefab: {fileID: 0}
     effect: {fileID: 5828892507262405091, guid: f4569d155e892c84f9a266398cd1c483, type: 3}

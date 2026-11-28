@@ -24,6 +24,10 @@ public class HeroController : NetworkBehaviour
 
     /// Héroe que controla este ordenador. Null en el servidor dedicado o sin partida.
     public static HeroController Local { get; private set; }
+
+    /// Servidor: veces que se usa cada habilidad en la partida (lo escribe la prueba automática).
+    public static readonly Dictionary<string, int> UseCounts = new();
+    public static void CountUse(string what) => UseCounts[what] = UseCounts.TryGetValue(what, out int n) ? n + 1 : 1;
     public static event Action<HeroController> LocalChanged;
 
     [SerializeField] ClassData[] classes;
@@ -67,6 +71,12 @@ public class HeroController : NetworkBehaviour
     readonly NetworkVariable<float> netMoveScale = new(1f);
     /// Pasiva Rastro de la Cazadora: el rival dañado sale en su minimapa 3 s.
     readonly NetworkVariable<bool> netTracked = new();
+    /// Esquiva (Shift): recarga y si está esquivando (las balas le atraviesan).
+    readonly NetworkVariable<float> netDodgeCooldown = new();
+    readonly NetworkVariable<bool> netDodging = new();
+    /// Disparo letal de la Cazadora: carga de 0 a 1 mientras apunta.
+    readonly NetworkVariable<float> netLethalCharge = new();
+    readonly NetworkVariable<float> netBowCharge = new();
     // Escribe el dueño.
     readonly NetworkVariable<Vector2> netAim = new(writePerm: NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<bool> netAttackHeld = new(writePerm: NetworkVariableWritePermission.Owner);
@@ -94,6 +104,16 @@ public class HeroController : NetworkBehaviour
     public float QuickCooldownLeft => netQuickCooldown.Value;
     public float ExtraCooldownLeft => netExtraCooldown.Value;
     public bool SkillActive => netSkillActive.Value;
+    public float DodgeCooldownLeft => netDodgeCooldown.Value;
+    public bool Dodging => netDodging.Value;
+    public float LethalCharge01 => netLethalCharge.Value;
+    /// Carga del arco (0 a 1), para la barra de carga de la interfaz.
+    public float BowCharge01 => netBowCharge.Value;
+    /// Segundos de recarga de la esquiva.
+    public const float DodgeCooldown = 4f;
+    /// Muralla de escudo: devuelve las balas que llegan de frente (lo consultan también los clientes).
+    public bool ReflectsFrom(Vector2 incoming) =>
+        SkillActive && Class != null && Class.skill == ClassSkill.MurallaDeEscudo && Vector2.Dot(-incoming, AimDir) > 0.4f;
     public float RespawnLeft => netRespawnLeft.Value;
     public StatusEffects Status { get; private set; }
     public bool Tracked => netTracked.Value;
@@ -143,6 +163,21 @@ public class HeroController : NetworkBehaviour
     float rateBuffLeft;
     int poisonCharges;
     readonly List<(float time, Vector2 at)> grenades = new();
+    float dodgeCooldown;
+    float dodgeTimer;
+    float dodgeAnim;
+    bool wasDodging;
+    bool dodgeRolled;
+    float lethalTimer;
+    float iaidoTimer;
+    float parryTimer;
+    bool parryCountered;
+    int stormTicks;
+    float stormTimer;
+    const float LethalChargeTime = 1.5f;
+    const float IaidoWindup = 0.4f;
+    /// Cargando el Disparo letal o preparando el Iaido: no ataca con el arma.
+    bool Busy => lethalTimer > 0f || iaidoTimer > 0f;
     int pendingLevels;
     int levelsGranted;
     float trackedTimer;
@@ -268,6 +303,8 @@ public class HeroController : NetworkBehaviour
         speedBuffLeft = rateBuffLeft = 0f;
         poisonCharges = 0;
         grenades.Clear();
+        dodgeCooldown = dodgeTimer = lethalTimer = iaidoTimer = parryTimer = 0f;
+        stormTicks = 0;
         ShowToast(data.displayName);
     }
 
@@ -507,6 +544,7 @@ public class HeroController : NetworkBehaviour
         if (Input.QuickPressed) QuickRpc();
         if (Input.ExtraPressed) ExtraRpc();
         if (Input.ForgePressed) ForgeRpc();
+        if (Input.DodgePressed) DodgeRpc();
         if (Input.ClassPressed >= 0) ClassRpc(Input.ClassPressed);
         if (Input.ChoicePressed >= 0) ChoiceRpc(Input.ChoicePressed);
     }
@@ -528,7 +566,7 @@ public class HeroController : NetworkBehaviour
             if (Input.ClassPressed >= 0 && Input.ClassPressed < classes.Length && classes[Input.ClassPressed] != Class)
                 ApplyClassServer(classes[Input.ClassPressed]);
             if (Input.ChoicePressed >= 0) ChooseUpgrade(Input.ChoicePressed);
-            if (!Status.Stunned && weapon.TryAttack(Input.AttackHeld, ownCollider, Energy, this, out float used, out bool special, out int _))
+            if (!Status.Stunned && weapon.TryAttack(Input.AttackHeld && !Busy, ownCollider, Energy, this, out float used, out bool special, out int _))
             {
                 Health.ClearInvulnerable(); // RF-17: la invulnerabilidad de reaparición acaba al atacar.
                 if (IsHidden)
@@ -546,7 +584,11 @@ public class HeroController : NetworkBehaviour
                 quickCooldown = Class.quick.cooldown * Upgrades.CooldownScale;
             if (Input.ExtraPressed && extraCooldown <= 0f && !Status.Stunned && UseMini(Class.extra, false))
                 extraCooldown = Class.extra.cooldown * Upgrades.CooldownScale;
+            dodgeCooldown = Mathf.Max(0f, dodgeCooldown - Time.deltaTime);
+            dodgeTimer = Mathf.Max(0f, dodgeTimer - Time.deltaTime);
+            if (Input.DodgePressed && dodgeCooldown <= 0f && Status.CanMove && !Busy) DodgeServer();
             TickMiniEffects();
+            TickChannels();
             skillTimer = Mathf.Max(0f, skillTimer - Time.deltaTime);
             if (Input.SkillPressed && skillCooldown <= 0f && !Status.Stunned) UseSkill();
             if (skillTimer > 0f && Class.skill == ClassSkill.DrenarVida) DrainTick();
@@ -561,6 +603,8 @@ public class HeroController : NetworkBehaviour
         if (!Status.CanMove) move = 0f;
         else if (skillTimer > 0f && Class.skill == ClassSkill.MurallaDeEscudo) move *= 1f - Class.skillValue;
         if (speedBuffLeft > 0f) move *= 1.25f;
+        if (lethalTimer > 0f) move *= 0.5f;
+        if (iaidoTimer > 0f) move = 0f;
         move *= Status.SlowScale;
         netMoveScale.Value = move;
         SyncStateToNet();
@@ -577,6 +621,10 @@ public class HeroController : NetworkBehaviour
         netSkillCooldown.Value = Mathf.Ceil(skillCooldown * 10f) / 10f;
         netQuickCooldown.Value = Mathf.Ceil(quickCooldown * 10f) / 10f;
         netExtraCooldown.Value = Mathf.Ceil(extraCooldown * 10f) / 10f;
+        netDodgeCooldown.Value = Mathf.Ceil(dodgeCooldown * 10f) / 10f;
+        netDodging.Value = dodgeTimer > 0f;
+        netBowCharge.Value = Mathf.Round(weapon.Charge01 * 20f) / 20f;
+        netLethalCharge.Value = lethalTimer > 0f ? Mathf.Round((1f - lethalTimer / LethalChargeTime) * 20f) / 20f : 0f;
     }
 
     void FixedUpdate()
@@ -653,7 +701,7 @@ public class HeroController : NetworkBehaviour
         float scale = 1f;
         foreach (var h in All)
         {
-            if (h == this || h.Team != Team || !h.IsAlive || h.Class == null || h.Class.skill != ClassSkill.Consagracion) continue;
+            if (h == this || h.Team != Team || !h.IsAlive || h.Class == null || h.Class.skill != ClassSkill.MartilloSagrado) continue;
             if (Vector2.Distance(h.transform.position, transform.position) < 4f) { scale = 0.5f; break; }
         }
         Health.ShieldDelayScale = scale;
@@ -663,6 +711,7 @@ public class HeroController : NetworkBehaviour
 
     void UseSkill()
     {
+        CountUse(Class.skill.ToString());
         Sfx.Play("skill", transform.position, 0.8f);
         SkillSoundRpc();
         switch (Class.skill)
@@ -688,6 +737,17 @@ public class HeroController : NetworkBehaviour
                 break;
             case ClassSkill.Egida:
                 CastAegis();
+                break;
+            case ClassSkill.MartilloSagrado:
+                Bullet.Area(transform.position, Class.skillValue, new HitPayload { Damage = 3, StunSeconds = 0.6f, Scaled = true }, this);
+                if (Class.skillEffect != null) Instantiate(Class.skillEffect, transform.position, Quaternion.identity);
+                SkillFxRpc(transform.position);
+                ShakeIfLocal(0.2f);
+                break;
+            case ClassSkill.TormentaAcero:
+                skillTimer = Class.skillDuration;
+                stormTicks = 5;
+                stormTimer = 0f;
                 break;
             case ClassSkill.Torreta:
                 if (Class.skillPrefab != null)
@@ -744,14 +804,132 @@ public class HeroController : NetworkBehaviour
     }
 
     /// Muralla de escudo: bloquea lo que llega de frente, en un cono de unos 130 grados.
-    bool IsBlocked(Vector2 incomingDirection) =>
-        skillTimer > 0f && Class.skill == ClassSkill.MurallaDeEscudo && Vector2.Dot(-incomingDirection, AimDir) > 0.4f;
+    /// Parada del Samurái: bloquea todo durante 0,5 s y contraataca una vez al que le golpeó, si está a 3,5 casillas.
+    bool IsBlocked(Vector2 incomingDirection, HeroController attacker)
+    {
+        if (skillTimer > 0f && Class.skill == ClassSkill.MurallaDeEscudo && Vector2.Dot(-incomingDirection, AimDir) > 0.4f) return true;
+        if (parryTimer <= 0f) return false;
+        if (!parryCountered && attacker != null && attacker != this && attacker.IsAlive
+            && Vector2.Distance(attacker.transform.position, transform.position) < 3.5f)
+        {
+            parryCountered = true;
+            CountUse("ParadaContraataque");
+            Vector2 dir = (attacker.transform.position - transform.position).normalized;
+            Combat.Hit(attacker.GetComponent<Collider2D>(), new HitPayload { Damage = 3, Scaled = true }, dir, this);
+            var m = MiniOf(MiniSkill.Parada);
+            if (m != null && m.effect != null)
+            {
+                Instantiate(m.effect, attacker.transform.position, Quaternion.identity);
+                MiniFxRpc(m == Class.quick, attacker.transform.position);
+            }
+        }
+        Sfx.Play("deflect", transform.position, 0.9f);
+        return true;
+    }
+
+    MiniSkillData MiniOf(MiniSkill kind) =>
+        Class == null ? null : Class.quick.kind == kind ? Class.quick : Class.extra.kind == kind ? Class.extra : null;
+
+    /// Esquiva: voltereta hacia donde se mueve (cuerpo a cuerpo) o salto hacia atrás (distancia).
+    /// Durante 0,3 s las balas le atraviesan.
+    void DodgeServer()
+    {
+        Vector2 dir;
+        if (Class.rollDodge) dir = Input.Move.sqrMagnitude > 0.01f ? Input.Move.normalized : AimDir;
+        else dir = -AimDir;
+        Dash(dir, 2.5f, false);
+        dodgeTimer = 0.3f;
+        CountUse(Class.rollDodge ? "Rodar" : "SaltoAtras");
+        dodgeCooldown = DodgeCooldown * Upgrades.CooldownScale;
+        Sfx.Play("skill", transform.position, 0.5f);
+        SkillSoundRpc();
+    }
+
+    /// Servidor: carga del Disparo letal, preparación del Iaido, Parada y tajos de la Tormenta de acero.
+    void TickChannels()
+    {
+        parryTimer = Mathf.Max(0f, parryTimer - Time.deltaTime);
+        if (lethalTimer > 0f)
+        {
+            if (Status.Stunned) lethalTimer = 0f;
+            else
+            {
+                lethalTimer -= Time.deltaTime;
+                if (lethalTimer <= 0f)
+                {
+                    var m = MiniOf(MiniSkill.DisparoLetal);
+                    if (m != null) FireSkillShot(m, AimDir, 30f, new BulletSpec { Hit = HitPayload.Plain(5), Lethal = true });
+                    CountUse("DisparoLetalSuelta");
+                    ShakeIfLocal(0.15f);
+                }
+            }
+        }
+        if (iaidoTimer > 0f)
+        {
+            if (Status.Stunned) iaidoTimer = 0f;
+            else
+            {
+                iaidoTimer -= Time.deltaTime;
+                if (iaidoTimer <= 0f) IaidoStrike();
+            }
+        }
+        if (stormTicks > 0)
+        {
+            stormTimer -= Time.deltaTime;
+            if (stormTimer <= 0f)
+            {
+                stormTimer = 0.2f;
+                stormTicks--;
+                Bullet.Area(transform.position, Class.skillValue, new HitPayload { Damage = 1, Scaled = true }, this);
+                if (Class.skillEffect != null) Instantiate(Class.skillEffect, transform.position, Quaternion.Euler(0f, 0f, stormTicks * 72f));
+                SkillFxRpc(transform.position);
+                Sfx.Play("skill", transform.position, 0.5f);
+            }
+        }
+    }
+
+    /// Iaido: sale disparado 4 casillas en línea y hace 3 a todos los rivales que cruza.
+    void IaidoStrike()
+    {
+        Vector2 from = transform.position;
+        Vector2 to = Dash(AimDir, 4f, false);
+        Vector2 seg = to - from;
+        foreach (var h in All.ToArray())
+        {
+            if (!IsEnemy(h) || !h.IsAlive) continue;
+            Vector2 p = h.transform.position;
+            float t = seg.sqrMagnitude > 0.001f ? Mathf.Clamp01(Vector2.Dot(p - from, seg) / seg.sqrMagnitude) : 0f;
+            if (Vector2.Distance(p, from + seg * t) > 0.9f) continue;
+            Combat.Hit(h.GetComponent<Collider2D>(), new HitPayload { Damage = 3, Scaled = true }, seg.normalized, this);
+        }
+        var m = MiniOf(MiniSkill.Iaido);
+        if (m != null && m.effect != null)
+        {
+            Vector2 mid = (from + to) / 2f;
+            Instantiate(m.effect, mid, Quaternion.identity);
+            MiniFxRpc(m == Class.quick, mid);
+        }
+        Sfx.Play("skill", to, 0.9f);
+    }
+
+    /// Proyectil de una habilidad corta (Disparo letal, Bola de fuego): real en el servidor y copia en los clientes.
+    void FireSkillShot(MiniSkillData m, Vector2 dir, float speed, BulletSpec spec)
+    {
+        if (m == null || m.prefab == null || !m.prefab.TryGetComponent(out Bullet prefab)) return;
+        Vector2 from = (Vector2)transform.position + dir * 0.6f;
+        var b = Instantiate(prefab, from, Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg));
+        b.Launch(dir * speed, spec, ownCollider, this, false);
+        SkillShotRpc(m == Class.quick, from, dir, speed);
+        Sfx.Play("skill", from, 0.8f);
+    }
 
     /// Parpadeo: el servidor calcula el destino (se para antes de muros) y se lo manda al dueño.
     void Blink(float distance) => Dash(AimDir, distance);
 
+    Vector2 Dash(Vector2 direction, float distance) => Dash(direction, distance, true);
+
     /// Salto instantáneo en una dirección, parándose antes de muros y cajas. Devuelve el destino.
-    Vector2 Dash(Vector2 direction, float distance)
+    Vector2 Dash(Vector2 direction, float distance, bool puff)
     {
         Vector2 from = transform.position;
         float travel = distance;
@@ -763,12 +941,15 @@ public class HeroController : NetworkBehaviour
             break;
         }
         Vector2 to = from + direction * travel;
-        if (blinkEffect != null)
+        if (puff)
         {
-            Instantiate(blinkEffect, from, Quaternion.identity);
-            Instantiate(blinkEffect, to, Quaternion.identity);
+            if (blinkEffect != null)
+            {
+                Instantiate(blinkEffect, from, Quaternion.identity);
+                Instantiate(blinkEffect, to, Quaternion.identity);
+            }
+            BlinkFxRpc(from, to);
         }
-        BlinkFxRpc(from, to);
         MoveTo(to);
         return to;
     }
@@ -785,8 +966,14 @@ public class HeroController : NetworkBehaviour
         {
             case MiniSkill.Carga:
             {
-                Vector2 to = Dash(AimDir, 4f);
-                ForEnemiesNear(to, 1.3f, h => { Combat.Hit(h.GetComponent<Collider2D>(), new HitPayload { Damage = 1, StunSeconds = 0.4f, Scaled = true }, AimDir, this); });
+                // Como la Carga del guerrero de WoW: corre hasta el rival más cercano a la mira y lo aturde 1 s.
+                var target = EnemyNearAim(6f);
+                if (target == null) { ShowToast("Ningún rival a 6 casillas"); return false; }
+                Vector2 dir = ((Vector2)target.transform.position - pos).normalized;
+                float dist = Vector2.Distance(target.transform.position, pos);
+                Vector2 to = Dash(dir, Mathf.Max(0f, dist - 0.7f));
+                if (Vector2.Distance(to, target.transform.position) < 1.4f)
+                    Combat.Hit(target.GetComponent<Collider2D>(), new HitPayload { Damage = 1, StunSeconds = 1f, Scaled = true }, dir, this);
                 fxAt = to;
                 break;
             }
@@ -812,7 +999,7 @@ public class HeroController : NetworkBehaviour
                 break;
             }
             case MiniSkill.Bendicion:
-                ForAlliesNear(pos, 4f, h => h.Health.Heal(2));
+                ForAlliesNear(pos, 4f, h => { h.Health.Heal(2); h.Health.SetImmune(1.5f); });
                 break;
             case MiniSkill.PasoSombrio:
                 fxAt = Dash(AimDir, 3.5f);
@@ -860,7 +1047,40 @@ public class HeroController : NetworkBehaviour
             case MiniSkill.Sobrecarga:
                 rateBuffLeft = 4f;
                 break;
+            case MiniSkill.DisparoLetal:
+                lethalTimer = LethalChargeTime;
+                break;
+            case MiniSkill.BolaFuego:
+                FireSkillShot(m, AimDir, 11f, new BulletSpec { Hit = new HitPayload { Damage = 0, Scaled = true } });
+                fxAt = null;
+                break;
+            case MiniSkill.Congelacion:
+            {
+                Vector2 at = AimPoint(6f);
+                ForEnemiesNear(at, 2.5f, h => h.Status.Root(1.5f));
+                fxAt = at;
+                break;
+            }
+            case MiniSkill.Diablillos:
+                if (m.prefab != null && m.prefab.TryGetComponent(out Imp imp))
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float a = i * 120f * Mathf.Deg2Rad;
+                        Vector2 at = pos + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 0.8f;
+                        if (GridNav.Instance != null && !GridNav.Instance.IsWalkable(at)) at = pos;
+                        Imp.SpawnServer(imp, at, this, 8f);
+                    }
+                break;
+            case MiniSkill.Iaido:
+                iaidoTimer = IaidoWindup;
+                fxAt = null;
+                break;
+            case MiniSkill.Parada:
+                parryTimer = 0.5f;
+                parryCountered = false;
+                break;
         }
+        CountUse(m.kind.ToString());
         Sfx.Play("skill", pos, 0.7f);
         SkillSoundRpc();
         if (fxAt.HasValue && m.effect != null)
@@ -1014,6 +1234,8 @@ public class HeroController : NetworkBehaviour
 
         respawnTimer = respawnDelay;
         skillTimer = 0f;
+        lethalTimer = iaidoTimer = parryTimer = dodgeTimer = 0f;
+        stormTicks = 0;
         SyncStateToNet();
         KillHappened?.Invoke(killer, this);
         KillFeedRpc(killer != null ? new NetworkObjectReference(killer.NetworkObject) : default, killer != null);
@@ -1025,6 +1247,8 @@ public class HeroController : NetworkBehaviour
         int heal = Upgrades.HealOnKill;
         if (heal > 0) Health.Heal(heal);
         if (ActiveWeapon != null && ActiveWeapon.special == WeaponSpecial.BajaRecargaHabilidad) ResetSkillCooldown();
+        // Pasiva del Samurái (Bushido): cada baja le devuelve el Iaido.
+        if (Class != null && Class.skill == ClassSkill.TormentaAcero) quickCooldown = 0f;
         foreach (var h in All)
             if (h.Team == Team && h.IsAlive && h.Class != null && h.Class.skill == ClassSkill.Egida) h.Health.Heal(1);
     }
@@ -1083,11 +1307,24 @@ public class HeroController : NetworkBehaviour
     void AnimateBody()
     {
         if (Class == null) return;
-        if (Class.HasFrames)
+        // Esquiva vista en todos los ordenadores: voltereta (giro completo) o salto (arco de 4 píxeles).
+        if (Dodging && !wasDodging) { dodgeAnim = 0.3f; dodgeRolled = Class.rollDodge; }
+        wasDodging = Dodging;
+        dodgeAnim = Mathf.Max(0f, dodgeAnim - Time.deltaTime);
+        if (Class.HasFrames) AnimateFrames();
+        else AnimateBob();
+        float k = 1f - dodgeAnim / 0.3f;
+        if (dodgeAnim > 0f && dodgeRolled)
+            body.localRotation = Quaternion.Euler(0f, 0f, (bodyRenderer.flipX ? 360f : -360f) * k);
+        else
         {
-            AnimateFrames();
-            return;
+            body.localRotation = Quaternion.identity;
+            if (dodgeAnim > 0f) body.localPosition += new Vector3(0f, Mathf.Sin(k * Mathf.PI) * 0.25f, 0f);
         }
+    }
+
+    void AnimateBob()
+    {
         float speed01 = Mathf.Clamp01(Velocity.magnitude / Class.moveSpeed);
         bobTime = speed01 > 0.1f ? bobTime + Time.deltaTime * 14f : 0f;
         float hop = Mathf.Abs(Mathf.Sin(bobTime));
@@ -1181,6 +1418,17 @@ public class HeroController : NetworkBehaviour
     [Rpc(SendTo.Server)] void SkillRpc() => proxy.QueueSkill();
     [Rpc(SendTo.Server)] void QuickRpc() => proxy.QueueQuick();
     [Rpc(SendTo.Server)] void ExtraRpc() => proxy.QueueExtra();
+    [Rpc(SendTo.Server)] void DodgeRpc() => proxy.QueueDodge();
+
+    [Rpc(SendTo.NotServer)]
+    void SkillShotRpc(bool isQuick, Vector2 from, Vector2 dir, float speed)
+    {
+        var m = Class == null ? null : isQuick ? Class.quick : Class.extra;
+        if (m == null || m.prefab == null || !m.prefab.TryGetComponent(out Bullet prefab)) return;
+        var b = Instantiate(prefab, from, Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg));
+        b.Launch(dir * speed, default, ownCollider, this, true);
+        Sfx.Play("skill", from, 0.8f);
+    }
 
     [Rpc(SendTo.NotServer)]
     void MiniFxRpc(bool isQuick, Vector2 at)

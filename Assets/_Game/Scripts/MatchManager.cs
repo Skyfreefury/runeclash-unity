@@ -340,7 +340,7 @@ public class MatchManager : NetworkBehaviour
         else
         {
             for (; b < botCount.Value && ffaTeam < MaxPlayers; b++, ffaTeam++)
-                SpawnHero(botPrefab, $"Bot {botNames[b % botNames.Length]}", ffaTeam, -1, null, ffaTeam);
+                SpawnHero(botPrefab, $"Bot {botNames[b % botNames.Length]}", ffaTeam, SpreadBotClasses ? b + 1 : -1, null, ffaTeam);
         }
 
         duration.Value = durationOverride ?? Durations[durationIndex.Value];
@@ -348,6 +348,9 @@ public class MatchManager : NetworkBehaviour
         lastThird = 0;
         state.Value = MatchState.Jugando;
     }
+
+    /// Prueba automática (-spreadclasses): cada bot lleva una clase distinta, en orden, para probarlas todas.
+    public static bool SpreadBotClasses;
 
     void ReplaceWithBot(HeroController human)
     {
@@ -364,7 +367,7 @@ public class MatchManager : NetworkBehaviour
     {
         var go = Instantiate(prefab, SpawnPoint.ForStart(team, order), Quaternion.identity);
         var hero = go.GetComponent<HeroController>();
-        hero.ServerSetup(heroName, team, classIndex >= 0 ? classIndex : UnityEngine.Random.Range(0, hero.Classes.Length));
+        hero.ServerSetup(heroName, team, classIndex >= 0 ? classIndex % hero.Classes.Length : UnityEngine.Random.Range(0, hero.Classes.Length));
         if (go.TryGetComponent(out BotBrain brain)) brain.SetDifficulty(Difficulty);
         var net = go.GetComponent<NetworkObject>();
         if (owner.HasValue) hero.HumanClientId = owner.Value;

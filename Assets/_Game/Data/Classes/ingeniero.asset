@@ -67,6 +67,7 @@ MonoBehaviour:
   skillPrefab: {fileID: 2790877315506562819, guid: 8f0b33a673c8e99468a7dce5c6bc59b4, type: 3}
   skillEffect: {fileID: 0}
   passive: "Chatarrero: los orbes de energ\xEDa le dan el doble."
+  rollDodge: 0
   quick:
     kind: 15
     name: Granada

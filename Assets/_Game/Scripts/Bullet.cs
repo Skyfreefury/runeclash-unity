@@ -19,6 +19,8 @@ public struct BulletSpec
     public float HomingDegrees;
     public int HealAllies;
     public SkillZone ZoneOnHit;
+    /// Disparo letal de la Cazadora: mata con la mitad de vida o menos; si no, deja al rival con 1 y sin escudo.
+    public bool Lethal;
 
     public static BulletSpec Simple(int damage) => new() { Hit = HitPayload.Plain(damage) };
 }
@@ -40,6 +42,8 @@ public class Bullet : MonoBehaviour
     [SerializeField] float explosionRadius;
     [SerializeField] int explosionDamage = 4;
     [SerializeField] GameObject explosionEffect;
+    [Tooltip("Quemadura (veneno) que deja la explosión en cada rival (Bola de fuego).")]
+    [SerializeField] int explosionPoison;
 
     Vector2 velocity;
     BulletSpec spec;
@@ -101,6 +105,14 @@ public class Bullet : MonoBehaviour
         {
             if (hit.collider == owner || hit.collider.isTrigger) continue;
             var hero = hit.collider.GetComponent<HeroController>();
+            // Esquivando: las balas le atraviesan.
+            if (hero != null && hero.Dodging) continue;
+            // Muralla de escudo del Caballero: la bala vuelve hacia quien la lanzó y pasa a ser suya.
+            if (hero != null && attacker != null && hero.Team != attacker.Team && hero.ReflectsFrom(velocity.normalized))
+            {
+                Reflect(hit.point, hero);
+                return;
+            }
             if (attacker != null && hero != null && (hero == attacker || hero.Team == attacker.Team))
             {
                 if (spec.HealAllies <= 0 || hero == attacker || !hero.IsAlive) continue;
@@ -131,12 +143,42 @@ public class Bullet : MonoBehaviour
                 return;
             }
 
-            if (damageable && !cosmetic) Combat.Hit(hit.collider, spec.Hit, velocity.normalized, attacker);
+            if (damageable && !cosmetic) Combat.Hit(hit.collider, LethalHit(hero), velocity.normalized, attacker);
             if (hero != null && spec.Chain > 0) ChainFrom(hit.point, hero);
             End(hit.point, true);
             return;
         }
         transform.position = pos + step;
+    }
+
+    /// Golpe del disparo letal según la vida del rival; el resto de balas usa su golpe normal.
+    HitPayload LethalHit(HeroController hero)
+    {
+        if (!spec.Lethal || hero == null) return spec.Hit;
+        HeroController.CountUse("DisparoLetalImpacto");
+        var h = hero.Health;
+        int total = h.Current + h.Shield;
+        int damage = h.Current * 2 <= h.MaxHealth ? total : Mathf.Max(1, total - 1);
+        return new HitPayload { Damage = damage, Scaled = false };
+    }
+
+    void Reflect(Vector2 at, HeroController knight)
+    {
+        Vector2 dir = attacker != null && attacker.IsAlive
+            ? ((Vector2)attacker.transform.position - at).normalized
+            : -velocity.normalized;
+        velocity = dir * velocity.magnitude;
+        if (!cosmetic) HeroController.CountUse("BalaDevuelta");
+        attacker = knight;
+        owner = knight.GetComponent<Collider2D>();
+        pierced.Clear();
+        chained.Clear();
+        age = 0f;
+        spec.Lethal = false;
+        transform.position = at + dir * 0.4f;
+        Face();
+        if (hitEffect != null) Instantiate(hitEffect, at, Quaternion.identity);
+        Sfx.Play("deflect", at, 0.9f);
     }
 
     void End(Vector2 at, bool impact)
@@ -181,7 +223,10 @@ public class Bullet : MonoBehaviour
         if (explosionEffect != null) Instantiate(explosionEffect, at, Quaternion.identity);
         Sfx.Play("explosion", at, 0.9f);
         if (cosmetic) return;
-        Area(at, explosionRadius, HitPayload.From(null, explosionDamage), attacker);
+        var hit = HitPayload.From(null, explosionDamage);
+        hit.PoisonDamage = explosionPoison;
+        hit.PoisonSeconds = 2f;
+        Area(at, explosionRadius, hit, attacker);
     }
 
     /// Golpe en área de servidor: cada objetivo una vez. Lo usan el meteoro y el Martillo del Ocaso.

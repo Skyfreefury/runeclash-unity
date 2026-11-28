@@ -3,7 +3,7 @@
 /// y se consumen en el siguiente fotograma del servidor.
 public class NetworkInputProxy : HeroInput
 {
-    bool skill, quick, extra, forge;
+    bool skill, quick, extra, forge, dodge;
     int classIndex = -1;
     int choice = -1;
 
@@ -13,6 +13,7 @@ public class NetworkInputProxy : HeroInput
     public void QueueQuick() => quick = true;
     public void QueueExtra() => extra = true;
     public void QueueForge() => forge = true;
+    public void QueueDodge() => dodge = true;
     public void QueueClass(int index) => classIndex = index;
 
     public override void Tick(HeroController hero)
@@ -23,10 +24,11 @@ public class NetworkInputProxy : HeroInput
         QuickPressed = quick;
         ExtraPressed = extra;
         ForgePressed = forge;
+        DodgePressed = dodge;
         ClassPressed = classIndex;
         ChoicePressed = choice;
         choice = -1;
-        skill = quick = extra = forge = false;
+        skill = quick = extra = forge = dodge = false;
         classIndex = -1;
     }
 }

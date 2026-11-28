@@ -67,6 +67,7 @@ MonoBehaviour:
   skillPrefab: {fileID: 0}
   skillEffect: {fileID: 0}
   passive: "Pu\xF1alada: +50% de da\xF1o por la espalda."
+  rollDodge: 1
   quick:
     kind: 7
     name: "Paso sombr\xEDo"

@@ -334,6 +334,9 @@ public static partial class PrototypeSetup
         MakePickupPrefab("HealthOrb", Art("Fx/health_orb", SpriteFromRows("health_orb", OrbRows)), PickupKind.OrbeVida, new Color(1f, 0.35f, 0.35f));
         MakePickupPrefab("EnergyOrb", Art("Fx/energy_orb", Recolor("energy_orb", OrbRows, "Rb", "Cc")), PickupKind.OrbeEnergia, new Color(0.4f, 0.7f, 1f));
 
+        // Proyectiles y objetos de las habilidades nuevas (sección 10 de docs/CLASES.md).
+        var f9 = MakeF9Parts(spark, blast);
+
         // ---------- Paladina ----------
         var p1 = MakeWeapon("martillo_hierro", w =>
         {
@@ -364,9 +367,10 @@ public static partial class PrototypeSetup
         {
             c.displayName = "Paladina"; c.role = "Tanque y apoyo"; ApplyClassArt(c, "paladin", paladinBody);
             c.maxHealth = 8; c.maxShield = 5; c.maxEnergy = 150; c.moveSpeed = 5.3f;
+            c.rollDodge = true;
             c.weapons = Unlocks(p1, p2, p3, p4);
-            c.skill = ClassSkill.Consagracion; c.skillName = "Consagración"; c.skillCooldown = 14f; c.skillDuration = 3f;
-            c.skillPrefab = consecration;
+            c.skill = ClassSkill.MartilloSagrado; c.skillName = "Martillo sagrado"; c.skillCooldown = 14f; c.skillDuration = 0f;
+            c.skillValue = 3f; c.skillPrefab = null; c.skillEffect = f9.HolyFx;
             c.passive = "Aura: los aliados cercanos recargan escudo un 50% antes.";
         });
 
@@ -400,6 +404,7 @@ public static partial class PrototypeSetup
         {
             c.displayName = "Pícara"; c.role = "Daño cuerpo a cuerpo"; ApplyClassArt(c, "rogue", rogueBody);
             c.maxHealth = 6; c.maxShield = 4; c.maxEnergy = 150; c.moveSpeed = 6f;
+            c.rollDodge = true;
             c.weapons = Unlocks(r1, r2, r3, r4);
             c.skill = ClassSkill.Sombra; c.skillName = "Sombra"; c.skillCooldown = 12f; c.skillDuration = 5f;
             c.passive = "Puñalada: +50% de daño por la espalda.";
@@ -409,7 +414,7 @@ public static partial class PrototypeSetup
         var h1 = MakeWeapon("arco_corto", w =>
         {
             w.displayName = "Arco corto"; w.sprite = Art("Weapons/arco_corto", bowS); w.holdDistance = 0.35f;
-            w.damage = 3; w.chargeTime = 0.6f; w.chargeMinDamage = 1; w.attacksPerSecond = 3f; w.energyCost = 1;
+            w.damage = 4; w.chargeTime = 1.2f; w.chargeMinDamage = 1; w.attacksPerSecond = 3f; w.energyCost = 1;
             w.projectile = arrow; w.projectileSpeed = 16f; w.spreadDegrees = 1f; w.recoil = 0.05f; w.shake = 0.04f;
         });
         var h2 = MakeWeapon("ballesta", w =>
@@ -421,13 +426,13 @@ public static partial class PrototypeSetup
         var h3 = MakeWeapon("arco_largo", w =>
         {
             w.displayName = "Arco largo"; w.sprite = Art("Weapons/arco_largo", longbowS); w.holdDistance = 0.35f;
-            w.damage = 5; w.chargeTime = 1.1f; w.chargeMinDamage = 2; w.attacksPerSecond = 2f; w.energyCost = 2;
+            w.damage = 7; w.chargeTime = 2f; w.chargeMinDamage = 2; w.attacksPerSecond = 2f; w.energyCost = 2;
             w.projectile = arrow; w.projectileSpeed = 21f; w.spreadDegrees = 0.5f; w.recoil = 0.06f; w.shake = 0.06f;
         });
         var h4 = MakeWeapon("arco_halcon", w =>
         {
             w.displayName = "Arco del Halcón"; w.sprite = Art("Weapons/arco_halcon", hawkBowS); w.holdDistance = 0.35f;
-            w.damage = 4; w.chargeTime = 0.6f; w.chargeMinDamage = 2; w.attacksPerSecond = 3f; w.energyCost = 2;
+            w.damage = 5; w.chargeTime = 1.2f; w.chargeMinDamage = 2; w.attacksPerSecond = 3f; w.energyCost = 2;
             w.chainCount = 1; w.chainRange = 5f;
             w.projectile = arrow; w.projectileSpeed = 18f; w.spreadDegrees = 1f; w.recoil = 0.05f; w.shake = 0.05f;
         });
@@ -552,23 +557,23 @@ public static partial class PrototypeSetup
         var knightC = AssetDatabase.LoadAssetAtPath<ClassData>($"{ClassDir}/caballero.asset");
         var mageC = AssetDatabase.LoadAssetAtPath<ClassData>($"{ClassDir}/mago.asset");
         Minis(knightC,
-            Mini(MiniSkill.Carga, "Carga", 10f, "Avanza 4 casillas; el rival que encuentra recibe 1 y queda aturdido 0,4 s.", slash),
+            Mini(MiniSkill.Carga, "Carga", 12f, "Corre hasta el rival más cercano a la mira (hasta 6 casillas): 1 de daño y 1 s aturdido.", slash),
             Mini(MiniSkill.GritoDeGuerra, "Grito de guerra", 14f, "Él y los aliados a 4 casillas ganan 2 de escudo extra y un 25% de velocidad 3 s.", aegisFx));
         Minis(mageC,
-            Mini(MiniSkill.NovaEscarcha, "Nova de escarcha", 9f, "Los rivales a 2,5 casillas reciben 1 y quedan inmovilizados 1,2 s.", puff),
-            Mini(MiniSkill.EscudoMana, "Escudo de maná", 12f, "Gasta 40 de energía y gana 3 de escudo extra.", aegisFx));
+            Mini(MiniSkill.BolaFuego, "Bola de fuego", 8f, "Explota al chocar: 3 de daño en 1,5 casillas y quema 2 en 2 s.", null, f9.Fireball.gameObject),
+            Mini(MiniSkill.Congelacion, "Congelación", 12f, "Los rivales en 2,5 casillas alrededor de la mira (hasta 6) quedan inmovilizados 1,5 s.", f9.FreezeFx));
         Minis(paladin,
             Mini(MiniSkill.Juicio, "Juicio", 8f, "Salta 3 casillas; al caer hace 2 y aturde 0,5 s en 1,6 casillas.", blast),
-            Mini(MiniSkill.Bendicion, "Bendición", 14f, "Cura 2 a ella y a los aliados a 4 casillas.", aegisFx));
+            Mini(MiniSkill.Bendicion, "Bendición", 14f, "Cura 2 y hace inmunes a los golpes 1,5 s a ella y a los aliados a 4 casillas.", aegisFx));
         Minis(rogue,
             Mini(MiniSkill.PasoSombrio, "Paso sombrío", 6f, "Salta 3,5 casillas hacia la mira.", null),
             Mini(MiniSkill.HojaEnvenenada, "Hoja envenenada", 12f, "Sus 3 golpes siguientes envenenan 3 en 3 s.", drainFx));
         Minis(huntress,
-            Mini(MiniSkill.Voltereta, "Voltereta", 6f, "Salta 3 casillas hacia atrás.", null),
+            Mini(MiniSkill.DisparoLetal, "Disparo letal", 20f, "Carga 1,5 s andando a media velocidad. Mata si el rival tiene la mitad de vida o menos; si no, lo deja con 1 y sin escudo.", null, f9.LethalArrow.gameObject),
             Mini(MiniSkill.LluviaFlechas, "Lluvia de flechas", 14f, "Zona de 2 casillas en la mira (hasta 6) que hace 1 por segundo durante 3 s.", null, arrowRain));
         Minis(witch,
             Mini(MiniSkill.CharcoPlaga, "Charco de plaga", 10f, "Nube de veneno en la mira, hasta 5 casillas.", null, plagueCloud),
-            Mini(MiniSkill.Maldicion, "Maldición", 12f, "El rival más cercano a la mira (7 casillas) recibe 1 y va un 40% más lento 3 s.", drainFx));
+            Mini(MiniSkill.Diablillos, "Diablillos", 16f, "Invoca 3 diablillos durante 8 s que persiguen al rival más cercano y muerden 1.", null, f9.Imp));
         Minis(priest,
             Mini(MiniSkill.LuzSanadora, "Luz sanadora", 7f, "Cura 3 al aliado herido más cercano a la mira, o a sí misma.", aegisFx),
             Mini(MiniSkill.Destello, "Destello", 14f, "Aturde 0,8 s a los rivales a 2,5 casillas.", spark));
@@ -576,7 +581,8 @@ public static partial class PrototypeSetup
             Mini(MiniSkill.Granada, "Granada", 8f, "Explota en la mira (hasta 6 casillas) a los 0,5 s: 3 de daño en 1,5 casillas.", blast),
             Mini(MiniSkill.Sobrecarga, "Sobrecarga", 15f, "Un 50% más de cadencia durante 4 s.", null));
 
-        return new[] { paladin, rogue, huntress, witch, priest, engineer };
+        var samurai = MakeSamurai(spark, slash, waveBullet);
+        return new[] { paladin, rogue, huntress, witch, priest, engineer, samurai };
     }
 
     static MiniSkillData Mini(MiniSkill kind, string name, float cooldown, string description, GameObject effect, GameObject prefab = null) =>
@@ -705,7 +711,7 @@ public static partial class PrototypeSetup
 
     static readonly string[] F7NetworkPrefabs =
     {
-        "Crate", "Chest", "CentralChest", "Shard", "HealthOrb", "EnergyOrb", "ZonaConsagracion", "NubeVeneno", "LluviaFlechas", "Trap", "EngineerTurret",
+        "Crate", "Chest", "CentralChest", "Shard", "HealthOrb", "EnergyOrb", "ZonaConsagracion", "NubeVeneno", "LluviaFlechas", "Trap", "EngineerTurret", "Imp",
     };
 
     // ---------- Cajas y cofres de cada mapa ----------

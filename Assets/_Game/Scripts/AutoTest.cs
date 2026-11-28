@@ -58,6 +58,7 @@ public class AutoTest : MonoBehaviour
         test.leaveAfter = float.Parse(Arg(args, "-leaveafter", "-1"), System.Globalization.CultureInfo.InvariantCulture);
         test.forceClass = int.Parse(Arg(args, "-class", "-1"));
         test.noHud = args.Contains("-nohud");
+        MatchManager.SpreadBotClasses = args.Contains("-spreadclasses");
         test.recordDir = Arg(args, "-record", null);
         test.overviewPath = Arg(args, "-overview", null);
         test.recordStart = float.Parse(Arg(args, "-recordstart", "8"), System.Globalization.CultureInfo.InvariantCulture);
@@ -232,6 +233,8 @@ public class AutoTest : MonoBehaviour
             ulong rtt = 0;
             if (!net.IsServer && net.NetworkConfig.NetworkTransport is UnityTransport utp) rtt = utp.GetCurrentRtt(NetworkManager.ServerClientId);
             Debug.Log($"[AutoTest] {role}: fps={frames / realTime:0} heroes={HeroController.All.Count} bajas_vistas={kills} rtt={rtt}ms");
+            if (HeroController.UseCounts.Count > 0)
+                Debug.Log($"[AutoTest] {role}: HABILIDADES " + string.Join(" ", HeroController.UseCounts.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key}={kv.Value}")));
             Debug.Log($"[AutoTest] {role}: modo={MatchManager.ModeName(m.Mode)} mapa={MapDefinition.Active?.MapName} rejas={(MapDefinition.Active != null && MapDefinition.Active.LanesClosed)} " +
                       $"equipos={MatchManager.TeamScore(0)}-{MatchManager.TeamScore(1)} ganador={(m.IsTeamMode ? MatchManager.WinningTeam().ToString() : "-")} " +
                       $"bajas_aliadas={friendlyKills} fotogramas_en_base_rival={baseIntrusionFrames}");

@@ -111,6 +111,7 @@ MonoBehaviour:
   explosionRadius: 1.6
   explosionDamage: 4
   explosionEffect: {fileID: 3912787061613930529, guid: 4fba72909db426a43ad3f200a1a17a92, type: 3}
+  explosionPoison: 0
 --- !u!114 &3201436360149398929
 MonoBehaviour:
   m_ObjectHideFlags: 0

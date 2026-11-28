@@ -730,6 +730,37 @@ def skill_icons():
         "Sobrecarga": (rot(tinted(load(fx / "bolt.png"), (140, 220, 255))), (60, 150, 220)),
         "Torreta": (load(fx / "turret.png"), (150, 120, 80)),
     }
+    # Habilidades nuevas de la sección 10 de docs/CLASES.md y las dos esquivas.
+    pal = {"O": (26, 20, 34), "R": (222, 70, 70), "E": (255, 214, 92), "n": (200, 70, 40)}
+    imp_rows = ["..O....O..", ".ORO..ORO.", ".ORRRRRRO.", "ORRERRERRO", "ORRRRRRRRO",
+                ".ORRnnRRO.", "..ORRRRO..", ".ORO..ORO.", ".OO....OO."]
+    imp = Image.new("RGBA", (10, len(imp_rows)))
+    for y, row in enumerate(imp_rows):
+        for x, ch in enumerate(row):
+            if ch in pal:
+                imp.putpixel((x, y), pal[ch] + (255,))
+    sword = load(wp / "espada_larga.png")
+
+    def crossed(img, angles):
+        canvas = Image.new("RGBA", (32, 32))
+        for a in angles:
+            r = img.rotate(a, expand=True, resample=Image.NEAREST)
+            canvas.alpha_composite(r, ((32 - r.width) // 2, (32 - r.height) // 2))
+        return canvas
+
+    back = load(fx / "arrow.png").rotate(180, expand=True, resample=Image.NEAREST)
+    src.update({
+        "DisparoLetal": (rot(tinted(load(fx / "arrow.png"), (255, 90, 80))), (170, 40, 40)),
+        "BolaFuego": (tinted(load(fx / "arcane_orb.png"), (255, 150, 60)), (200, 80, 30)),
+        "Congelacion": (tinted(load(fx / "shard.png"), (170, 230, 255)), (60, 130, 200)),
+        "Diablillos": (imp, (150, 40, 40)),
+        "Iaido": (rot(tinted(sword, (240, 240, 255))), (150, 40, 50)),
+        "Parada": (crossed(tinted(sword, (230, 230, 240)), (45, -45)), (120, 110, 140)),
+        "TormentaAcero": (crossed(tinted(sword, (255, 200, 190)), (0, 60, 120)), (160, 50, 50)),
+        "MartilloSagrado": (rot(load(wp / "martillo_ocaso.png")), (220, 180, 70)),
+        "Rodar": (framed((912, 1055, 1045, 1188)), (110, 140, 90)),
+        "SaltoAtras": (tinted(back, (255, 255, 255)), (90, 110, 150)),
+    })
     for name, (img, color) in src.items():
         bbox = img.getbbox()
         if bbox:

@@ -111,6 +111,7 @@ MonoBehaviour:
   explosionRadius: 0
   explosionDamage: 4
   explosionEffect: {fileID: 0}
+  explosionPoison: 0
 --- !u!114 &2404973424714949549
 MonoBehaviour:
   m_ObjectHideFlags: 0

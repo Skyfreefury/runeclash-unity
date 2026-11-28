@@ -7,7 +7,7 @@ public class PlayerHeroInput : HeroInput
     const int MaxClassKeys = 9;
 
     InputActionMap map;
-    InputAction move, attack, skill, quick, extra, forge;
+    InputAction move, attack, skill, quick, extra, forge, dodge;
     readonly InputAction[] classKeys = new InputAction[MaxClassKeys];
     Camera cam;
 
@@ -28,6 +28,8 @@ public class PlayerHeroInput : HeroInput
         quick = map.AddAction("Quick", InputActionType.Button, "<Keyboard>/q");
         extra = map.AddAction("Extra", InputActionType.Button, "<Keyboard>/e");
         forge = map.AddAction("Forge", InputActionType.Button, "<Keyboard>/b");
+        dodge = map.AddAction("Dodge", InputActionType.Button, "<Keyboard>/leftShift");
+        dodge.AddBinding("<Keyboard>/rightShift");
         for (int i = 0; i < MaxClassKeys; i++)
             classKeys[i] = map.AddAction($"Class{i + 1}", InputActionType.Button, $"<Keyboard>/{i + 1}");
     }
@@ -47,6 +49,7 @@ public class PlayerHeroInput : HeroInput
         QuickPressed = quick.WasPressedThisFrame();
         ExtraPressed = extra.WasPressedThisFrame();
         ForgePressed = forge.WasPressedThisFrame();
+        DodgePressed = dodge.WasPressedThisFrame();
         ClassPressed = -1;
         ChoicePressed = -1;
         for (int i = 0; i < MaxClassKeys; i++)

@@ -16,11 +16,11 @@ MonoBehaviour:
   sprite: {fileID: 9177099738244739533, guid: 3fbaeef51fdc0db4cb02d17f9a20c177, type: 3}
   holdDistance: 0.037499994
   melee: 0
-  damage: 5
+  damage: 7
   attacksPerSecond: 2
   energyCost: 2
   shake: 0.06
-  chargeTime: 1.1
+  chargeTime: 2
   chargeMinDamage: 2
   projectile: {fileID: 1581766530289263534, guid: d91a6295052777146bd79d46d79c0293, type: 3}
   projectileSpeed: 21

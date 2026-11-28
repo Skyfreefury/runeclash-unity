@@ -18,10 +18,11 @@ public class Health : MonoBehaviour, IDamageable
     public int Current { get; private set; }
     public int Shield { get; private set; }
     public bool IsDead { get; private set; }
-    public bool Invulnerable => remote ? remoteInvulnerable : invulnerableTimer > 0f;
+    public bool Invulnerable => remote ? remoteInvulnerable : invulnerableTimer > 0f || immuneTimer > 0f;
 
-    /// Devuelve true si un impacto que viaja en esa dirección queda bloqueado (Muralla de escudo).
-    public Func<Vector2, bool> Blocks;
+    /// Devuelve true si un impacto que viaja en esa dirección, de ese atacante, queda bloqueado
+    /// (Muralla de escudo, Parada del Samurái).
+    public Func<Vector2, HeroController, bool> Blocks;
 
     public event Action<int> Damaged;
     public event Action Blocked;
@@ -31,6 +32,7 @@ public class Health : MonoBehaviour, IDamageable
     public HeroController LastAttacker { get; private set; }
 
     float invulnerableTimer;
+    float immuneTimer;
     float sinceDamage;
     float regenTimer;
     bool remote;
@@ -82,6 +84,9 @@ public class Health : MonoBehaviour, IDamageable
     public void SetInvulnerable(float seconds) => invulnerableTimer = seconds;
     public void ClearInvulnerable() => invulnerableTimer = 0f;
 
+    /// Bendición de la Paladina: inmune a los golpes; no se pierde al atacar.
+    public void SetImmune(float seconds) => immuneTimer = Mathf.Max(immuneTimer, seconds);
+
     public void Heal(int amount)
     {
         if (!IsDead) Current = Mathf.Min(maxHealth, Current + amount);
@@ -90,7 +95,7 @@ public class Health : MonoBehaviour, IDamageable
     public void TakeHit(int damage, Vector2 direction, HeroController attacker)
     {
         if (remote || IsDead || Invulnerable || damage <= 0) return;
-        if (Blocks != null && Blocks(direction))
+        if (Blocks != null && Blocks(direction, attacker))
         {
             Blocked?.Invoke();
             return;
@@ -115,6 +120,7 @@ public class Health : MonoBehaviour, IDamageable
     {
         if (remote) return;
         invulnerableTimer -= Time.deltaTime;
+        immuneTimer -= Time.deltaTime;
         if (IsDead) return;
 
         sinceDamage += Time.deltaTime;

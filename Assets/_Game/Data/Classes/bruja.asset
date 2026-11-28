@@ -67,6 +67,7 @@ MonoBehaviour:
   skillPrefab: {fileID: 0}
   skillEffect: {fileID: 8475082819346167376, guid: fb65650d9c7cf424ba5fd58b3f7b6bfa, type: 3}
   passive: 'Contagio: un rival envenenado que muere envenena a los cercanos.'
+  rollDodge: 0
   quick:
     kind: 11
     name: Charco de plaga
@@ -75,10 +76,10 @@ MonoBehaviour:
     prefab: {fileID: 1053017053590282632, guid: 5654a3ffd2693cb448fedc9dcd4bb421, type: 3}
     effect: {fileID: 0}
   extra:
-    kind: 12
-    name: "Maldici\xF3n"
-    description: "El rival m\xE1s cercano a la mira (7 casillas) recibe 1 y va un
-      40% m\xE1s lento 3 s."
-    cooldown: 12
-    prefab: {fileID: 0}
-    effect: {fileID: 8475082819346167376, guid: fb65650d9c7cf424ba5fd58b3f7b6bfa, type: 3}
+    kind: 20
+    name: Diablillos
+    description: "Invoca 3 diablillos durante 8 s que persiguen al rival m\xE1s cercano
+      y muerden 1."
+    cooldown: 16
+    prefab: {fileID: 7924629747654260930, guid: 1b0580f7abcbf0f48b8de0e16b0630a3, type: 3}
+    effect: {fileID: 0}

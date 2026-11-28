@@ -12,6 +12,10 @@ public enum ClassSkill
     DrenarVida,
     Egida,
     Torreta,
+    /// Paladina (2026-11-28): martillazo de luz en área.
+    MartilloSagrado,
+    /// Samurái: 5 tajos seguidos alrededor.
+    TormentaAcero,
 }
 
 /// Habilidades cortas de las teclas Q y E (docs/CLASES.md, sección 9).
@@ -34,6 +38,12 @@ public enum MiniSkill
     Destello,
     Granada,
     Sobrecarga,
+    DisparoLetal,
+    BolaFuego,
+    Congelacion,
+    Diablillos,
+    Iaido,
+    Parada,
 }
 
 [Serializable]
@@ -109,6 +119,10 @@ public class ClassData : ScriptableObject
     [Tooltip("Efecto visual de la habilidad (destello del drenaje, de la égida).")]
     public GameObject skillEffect;
     [TextArea] public string passive;
+
+    [Header("Esquiva (Shift)")]
+    [Tooltip("true: voltereta hacia donde se mueve (cuerpo a cuerpo). false: salto hacia atrás (distancia).")]
+    public bool rollDodge;
 
     [Header("Habilidades cortas: Q y E")]
     public MiniSkillData quick = new();

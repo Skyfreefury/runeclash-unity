@@ -710,6 +710,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: bf2d2d49a9576d2418d2b15ebb6f3b63, type: 2}
   - {fileID: 11400000, guid: b101ab34d3354174188c4c1cc81ce14a, type: 2}
   - {fileID: 11400000, guid: 2077c89d663530649802608cce5d3719, type: 2}
+  - {fileID: 11400000, guid: f5906c617b902024c8bbf8f432d0e0df, type: 2}
   isBot: 1
   body: {fileID: 3302724680903136061}
   bodyRenderer: {fileID: 2228400204352872890}

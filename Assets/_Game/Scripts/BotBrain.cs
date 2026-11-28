@@ -55,6 +55,7 @@ public class BotBrain : HeroInput
         QuickPressed = false;
         ExtraPressed = false;
         ForgePressed = false;
+        DodgePressed = false;
         ClassPressed = requestedClass;
         requestedClass = -1;
         AttackHeld = false;
@@ -188,9 +189,18 @@ public class BotBrain : HeroInput
             Vector2 side = new Vector2(-to.y, to.x).normalized * strafeSign * 0.8f;
             Move = SafeDirection(pos, (radial + side).normalized, nav);
             AttackHeld = canShoot && dist < 11f;
+            // Arcos: de cerca suelta a media carga; de lejos espera a la carga completa.
+            if (AttackHeld && weapon != null && weapon.chargeTime > 0f && hero.Weapon.Charge01 >= (dist < 6f ? 0.5f : 0.95f))
+                AttackHeld = false;
         }
 
         UseSkill(hero, pos, to, dist, lowHealth, melee);
+        // Esquiva: los de distancia saltan atrás si los tienen encima; los de cuerpo a cuerpo ruedan para acercarse.
+        if (reactionTimer <= 0f && hero.DodgeCooldownLeft <= 0f)
+        {
+            if (hero.Class.rollDodge) DodgePressed = dist > 3f && dist < 5.5f && Move.sqrMagnitude > 0.01f && Random.value < 0.05f;
+            else DodgePressed = dist < 2.2f || (lowHealth && Random.value < 0.03f);
+        }
         if (reactionTimer <= 0f)
         {
             if (hero.QuickCooldownLeft <= 0f && WantsMini(hero, hero.Class.quick.kind, dist, lowHealth)) QuickPressed = true;
@@ -201,7 +211,13 @@ public class BotBrain : HeroInput
     /// Cuándo usa un bot cada habilidad corta, según la distancia al rival y su vida.
     static bool WantsMini(HeroController hero, MiniSkill kind, float dist, bool lowHealth) => kind switch
     {
-        MiniSkill.Carga => dist > 1.2f && dist < 4.5f,
+        MiniSkill.Carga => dist > 1.5f && dist < 5.5f,
+        MiniSkill.DisparoLetal => dist > 4.5f && dist < 12f,
+        MiniSkill.BolaFuego => dist < 9f,
+        MiniSkill.Congelacion => dist < 5.5f,
+        MiniSkill.Diablillos => dist < 7f,
+        MiniSkill.Iaido => dist > 1.2f && dist < 3.8f,
+        MiniSkill.Parada => dist < 2f || (lowHealth && dist < 6f),
         MiniSkill.Juicio => dist < 3.5f,
         MiniSkill.GritoDeGuerra => dist < 6f || lowHealth,
         MiniSkill.NovaEscarcha => dist < 2.3f,
@@ -243,6 +259,12 @@ public class BotBrain : HeroInput
                 break;
             case ClassSkill.Consagracion:
                 if (dist < 2.5f || lowHealth) SkillPressed = true;
+                break;
+            case ClassSkill.MartilloSagrado:
+                if (dist < 2.6f) SkillPressed = true;
+                break;
+            case ClassSkill.TormentaAcero:
+                if (dist < 1.6f) SkillPressed = true;
                 break;
             case ClassSkill.Sombra:
                 if ((dist < 8f && dist > 2f) || lowHealth) SkillPressed = true;

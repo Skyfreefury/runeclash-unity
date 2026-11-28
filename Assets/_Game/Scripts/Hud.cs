@@ -125,7 +125,7 @@ public class Hud : MonoBehaviour
         // Los controles solo se ven los primeros 15 s de la partida.
         if (match != null && match.Elapsed < 15f)
             GUI.Label(new Rect(0, Screen.height * 0.7f, Screen.width, 24),
-                "Clic izq. atacar   Q y E habilidades   Clic der./Espacio habilidad principal   B forja   Tab tabla   1-8 clase", center);
+                "Clic izq. atacar   Q y E habilidades   Clic der./Espacio principal   Shift esquivar   B forja   Tab tabla   1-9 clase", center);
 
         if (hero.ToastLeft > 0f && !string.IsNullOrEmpty(hero.Toast))
             GUI.Label(new Rect(0, Screen.height * 0.18f, Screen.width, 30), hero.Toast, center);
@@ -163,7 +163,7 @@ public class Hud : MonoBehaviour
 
         // Casillas: el arma actual (la mejor desbloqueada), las habilidades Q y E y la principal.
         const float slot = 44, gap = 8;
-        float total = slot * 4 + gap * 3 + 10;
+        float total = slot * 5 + gap * 4 + 10;
         float sx = Screen.width / 2f - total / 2f, sy = Screen.height - slot - 14;
         var wr = new Rect(sx, sy, slot, slot);
         SlotFrame(wr, false);
@@ -178,6 +178,17 @@ public class Hud : MonoBehaviour
         MiniSlot(new Rect(x0, sy, slot, slot), "Q", hero.QuickCooldownLeft, false, cls.quick != null ? $"skill_{cls.quick.kind}" : null);
         MiniSlot(new Rect(x0 + slot + gap, sy, slot, slot), "E", hero.ExtraCooldownLeft, false, cls.extra != null ? $"skill_{cls.extra.kind}" : null);
         MiniSlot(new Rect(x0 + (slot + gap) * 2, sy, slot, slot), "Esp", hero.SkillCooldownLeft, hero.SkillActive, $"skill_{cls.skill}");
+        MiniSlot(new Rect(x0 + (slot + gap) * 3, sy, slot, slot), "Shift", hero.DodgeCooldownLeft, hero.Dodging, cls.rollDodge ? "skill_Rodar" : "skill_SaltoAtras");
+
+        // Barra de carga del arco y del Disparo letal sobre las casillas.
+        float charge = Mathf.Max(hero.BowCharge01, hero.LethalCharge01);
+        if (charge > 0f)
+        {
+            bool lethal = hero.LethalCharge01 > 0f;
+            var cr = new Rect(Screen.width / 2f - 80, sy - 22, 160, 10);
+            ThinBar(cr, Mathf.RoundToInt(charge * 20f), 20, lethal ? new Color(0.95f, 0.25f, 0.2f) : RuneColor, null);
+            GUI.Label(new Rect(cr.x, cr.y - 18, cr.width, 18), lethal ? "Disparo letal" : charge >= 1f ? "Carga completa" : "Cargando", tinyCenter);
+        }
 
         // Forja: solo cuando se puede forjar.
         var forge = hero.ForgeWeapon;
@@ -185,7 +196,7 @@ public class Hud : MonoBehaviour
         {
             var old = GUI.color;
             GUI.color = RuneColor;
-            GUI.Label(new Rect(0, sy - 26, Screen.width, 22), $"B: forjar {forge.weapon.displayName}", small.Centered());
+            GUI.Label(new Rect(0, sy - 56, Screen.width, 22), $"B: forjar {forge.weapon.displayName}", small.Centered());
             GUI.color = old;
         }
     }

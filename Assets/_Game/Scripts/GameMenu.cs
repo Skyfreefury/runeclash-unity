@@ -358,8 +358,9 @@ public class GameMenu : MonoBehaviour
                 ("Clic izquierdo", "Atacar con el arma"),
                 ("Q  y  E", "Habilidades cortas de tu clase"),
                 ("Clic der. / Espacio", "Habilidad principal de tu clase"),
+                ("Shift", "Esquivar: voltereta (cuerpo a cuerpo) o salto atrás (distancia); las balas te atraviesan"),
                 ("1, 2, 3", "Elegir mejora al subir de nivel"),
-                ("1 a 8", "Cambiar de clase durante la partida"),
+                ("1 a 9", "Cambiar de clase durante la partida"),
                 ("B", "Forjar el arma legendaria"),
                 ("Tab", "Tabla de puntos, mejoras y habilidades"),
             }, 240); break;
@@ -388,18 +389,19 @@ public class GameMenu : MonoBehaviour
         }
     }
 
-    /// Las 8 clases, una por fila: nombre y rol, y los iconos de Q, E y la habilidad principal con su nombre.
+    /// Las clases, una por fila: nombre y rol, y los iconos de Q, E y la habilidad principal con su nombre.
     void HelpClasses(Rect r)
     {
         var classes = HeroClasses();
         if (classes == null) return;
-        float rowH = Mathf.Min(54f, r.height / 8f), col = (r.width - 180f) / 3f;
-        for (int i = 0; i < classes.Length && i < 8; i++)
+        int n = Mathf.Min(classes.Length, 9);
+        float rowH = Mathf.Min(54f, (r.height + 30f) / n), col = (r.width - 180f) / 3f;
+        for (int i = 0; i < n; i++)
         {
             var c = classes[i];
-            float y = r.y - 8 + i * rowH;
+            float y = r.y - 14 + i * rowH;
             GUI.Label(new Rect(r.x, y, 180, 26), $"{i + 1}. {c.displayName}", heading);
-            GUI.Label(new Rect(r.x + 4, y + 24, 180, 22), c.role, small);
+            GUI.Label(new Rect(r.x + 4, y + 21, 180, 22), c.role, small);
             float ix = r.x + 180;
             foreach (var (key, icon, name) in new[]
                      {
@@ -408,7 +410,7 @@ public class GameMenu : MonoBehaviour
                          ("Esp", $"skill_{c.skill}", c.skillName),
                      })
             {
-                var ir = new Rect(ix, y + 4, 36, 36);
+                var ir = new Rect(ix, y + 4, 34, 34);
                 if (icon == null || !UiSkin.Icon(ir, icon)) UiSkin.Fill(ir, new Color(0f, 0f, 0f, 0.4f));
                 GUI.Label(new Rect(ix + 42, y + 10, col - 44, 26), $"{key}  {name}", small);
                 ix += col;

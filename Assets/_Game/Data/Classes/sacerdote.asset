@@ -67,6 +67,7 @@ MonoBehaviour:
   skillPrefab: {fileID: 0}
   skillEffect: {fileID: 5828892507262405091, guid: f4569d155e892c84f9a266398cd1c483, type: 3}
   passive: 'Fe: cura 1 cada vez que su equipo hace una baja.'
+  rollDodge: 0
   quick:
     kind: 13
     name: Luz sanadora
