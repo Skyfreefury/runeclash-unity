@@ -817,7 +817,8 @@ public static partial class PrototypeSetup
         shieldSr.sprite = shieldSprite;
         shieldSr.sortingOrder = HeroOrder + 2;
 
-        root.AddComponent<NetworkObject>();
+        // Al desconectarse el jugador su héroe sigue vivo para que un bot ocupe su puesto (RF-54).
+        root.AddComponent<NetworkObject>().DontDestroyWithOwner = true;
         // Movimiento con autoridad del dueño: solo posición X e Y.
         var nt = root.AddComponent<NetworkTransform>();
         ConfigureTransform(nt, NetworkTransform.AuthorityModes.Owner);

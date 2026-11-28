@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 /// Un mapa de la escena (ERS 5.4). Todos los mapas están en la misma escena, separados en el espacio;
 /// el modo de la partida decide cuál se activa en todos los ordenadores.
@@ -54,4 +55,38 @@ public class MapDefinition : MonoBehaviour
     }
 
     public bool Contains(Transform t) => t.IsChildOf(transform);
+
+    Texture2D minimap;
+    BoundsInt cellBounds;
+
+    /// Casillas que ocupa el mapa, en coordenadas locales.
+    public BoundsInt CellBounds { get { BuildMinimap(); return cellBounds; } }
+
+    /// Textura de 1 píxel por casilla: muros claros, suelo oscuro y fuera del mapa transparente.
+    public Texture2D Minimap { get { BuildMinimap(); return minimap; } }
+
+    void BuildMinimap()
+    {
+        if (minimap != null) return;
+        Tilemap walls = null, floor = null;
+        foreach (var t in GetComponentsInChildren<Tilemap>(true))
+        {
+            if (t.name == "Walls") walls = t;
+            else if (t.name == "Floor") floor = t;
+        }
+        if (walls == null) return;
+        walls.CompressBounds();
+        cellBounds = walls.cellBounds;
+        minimap = new Texture2D(cellBounds.size.x, cellBounds.size.y, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+        var wallColor = new Color(0.75f, 0.72f, 0.85f, 1f);
+        var floorColor = new Color(0.2f, 0.18f, 0.27f, 0.9f);
+        for (int x = 0; x < cellBounds.size.x; x++)
+        for (int y = 0; y < cellBounds.size.y; y++)
+        {
+            var cell = new Vector3Int(cellBounds.xMin + x, cellBounds.yMin + y, 0);
+            Color c = walls.HasTile(cell) ? wallColor : floor != null && floor.HasTile(cell) ? floorColor : Color.clear;
+            minimap.SetPixel(x, y, c);
+        }
+        minimap.Apply();
+    }
 }

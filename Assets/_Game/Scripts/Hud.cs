@@ -54,6 +54,7 @@ public class Hud : MonoBehaviour
 
     void OnKill(HeroController killer, HeroController victim)
     {
+        if (killer != null && killer == HeroController.Local) Sfx.Play("kill", 0.9f, 0f);
         string text = killer != null && killer != victim ? $"{killer.DisplayName} eliminó a {victim.DisplayName}" : $"{victim.DisplayName} ha caído";
         feed.Add((text, Time.unscaledTime));
         if (feed.Count > 5) feed.RemoveAt(0);
@@ -88,6 +89,7 @@ public class Hud : MonoBehaviour
             return;
         }
         DrawWorldBars();
+        DrawDamageNumbers();
         DrawFeed();
         if (hero == null || hero.Class == null)
         {
@@ -106,13 +108,16 @@ public class Hud : MonoBehaviour
             if (match.IsTeamMode) DrawTeamScore(54);
         }
         DrawChoices();
+        DrawMinimap();
+        if (match != null && match.CentralChestSoon && !alertPlayed) { alertPlayed = true; Sfx.Play("alert", 1f, 0f); }
+        if (match != null && !match.CentralChestSoon && !match.CentralChestJustOpened) alertPlayed = false;
         if (match != null && match.CentralChestSoon)
             GUI.Label(new Rect(0, Screen.height * 0.24f, Screen.width, 30), $"El cofre del centro se abre en {match.CentralChestAt - match.Elapsed:0} s", center);
         else if (match != null && match.CentralChestJustOpened)
             GUI.Label(new Rect(0, Screen.height * 0.24f, Screen.width, 30), "¡El cofre del centro está abierto!", center);
         if (banner != null && Time.unscaledTime < bannerUntil)
             GUI.Label(new Rect(0, Screen.height * 0.28f, Screen.width, 40), banner, big);
-        GUI.Label(new Rect(Screen.width - 110, Screen.height - 28, 100, 24), $"{fps:0} FPS", small);
+        GUI.Label(new Rect(Screen.width - 110, Screen.height - 52, 100, 24), $"{fps:0} FPS", small);
         GUI.Label(new Rect(12, Screen.height - 28, 1200, 24),
             "Clic izq. atacar (mantén para cargar arcos)   Clic der./Espacio habilidad   Q cambiar arma   B forja   Tab tabla   1-8 clase   1-3 mejora", small);
 
@@ -186,6 +191,66 @@ public class Hud : MonoBehaviour
     }
 
     static readonly Color ShardColor = new(0.3f, 0.45f, 0.85f);
+    bool alertPlayed;
+    GUIStyle number;
+
+    /// Minimapa (ERS RF-35): muros, cofres, compañeros, el propio héroe y los rivales marcados por la Cazadora.
+    void DrawMinimap()
+    {
+        var map = MapDefinition.Active;
+        if (map == null || map.Minimap == null) return;
+        const float size = 170f;
+        var b = map.CellBounds;
+        float scale = size / Mathf.Max(b.size.x, b.size.y);
+        var r = new Rect(Screen.width - size - 12, 70, b.size.x * scale, b.size.y * scale);
+        Box(new Rect(r.x - 4, r.y - 4, r.width + 8, r.height + 8), PanelColor);
+        GUI.DrawTexture(r, map.Minimap, ScaleMode.StretchToFill);
+        Vector2 ToMini(Vector2 world)
+        {
+            Vector2 local = world - (Vector2)map.transform.position;
+            return new Vector2(r.x + (local.x - b.xMin) * scale, r.yMax - (local.y - b.yMin) * scale);
+        }
+        void Dot(Vector2 world, Color c, float s)
+        {
+            Vector2 p = ToMini(world);
+            Box(new Rect(p.x - s / 2f, p.y - s / 2f, s, s), c);
+        }
+        foreach (var c in Chest.All)
+            if (!c.IsOpen) Dot(c.transform.position, c.Central ? new Color(1f, 0.55f, 0.2f) : new Color(1f, 0.85f, 0.3f), c.Central ? 7f : 4f);
+        var m = MatchManager.Instance;
+        bool teams = m != null && m.IsTeamMode;
+        bool tracker = hero.Class != null && hero.Class.skill == ClassSkill.Cepo;
+        foreach (var h in HeroController.All)
+        {
+            if (h == hero || !h.IsAlive) continue;
+            if (teams && h.Team == hero.Team) Dot(h.transform.position, MatchManager.TeamColors[Mathf.Clamp(h.Team, 0, 1)], 5f);
+            else if (tracker && h.Tracked) Dot(h.transform.position, new Color(1f, 0.25f, 0.25f), 5f);
+        }
+        if (hero.IsAlive) Dot(hero.transform.position, new Color(1f, 0.95f, 0.5f), 6f);
+    }
+
+    /// Números de daño (blancos), daño recibido (rojos) y curas (verdes) que suben y se desvanecen en 0,8 s.
+    void DrawDamageNumbers()
+    {
+        if (cam == null) return;
+        number ??= new GUIStyle(GUI.skin.label) { fontSize = 16, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+        var list = DamageNumbers.Live;
+        for (int i = list.Count - 1; i >= 0; i--)
+        {
+            var e = list[i];
+            float age = Time.time - e.Born;
+            if (age > 0.8f) { list.RemoveAt(i); continue; }
+            Vector3 p = cam.WorldToScreenPoint(e.Position + new Vector2(0f, age * 0.9f));
+            var color = e.Heal ? new Color(0.45f, 1f, 0.5f) : e.OnLocal ? new Color(1f, 0.4f, 0.4f) : Color.white;
+            color.a = 1f - Mathf.Clamp01((age - 0.5f) / 0.3f);
+            var old = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, color.a * 0.8f);
+            GUI.Label(new Rect(p.x - 29, Screen.height - p.y - 11, 60, 24), (e.Heal ? "+" : "") + e.Amount, number);
+            GUI.color = color;
+            GUI.Label(new Rect(p.x - 30, Screen.height - p.y - 12, 60, 24), (e.Heal ? "+" : "") + e.Amount, number);
+            GUI.color = old;
+        }
+    }
 
     string UpgradeList()
     {

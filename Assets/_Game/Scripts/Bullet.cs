@@ -73,6 +73,7 @@ public class Bullet : MonoBehaviour
     public void Deflect()
     {
         if (hitEffect != null) Instantiate(hitEffect, transform.position, Quaternion.identity);
+        Sfx.Play("deflect", transform.position, 0.8f);
         Destroy(gameObject);
     }
 
@@ -141,6 +142,7 @@ public class Bullet : MonoBehaviour
     void End(Vector2 at, bool impact)
     {
         if (hitEffect != null) Instantiate(hitEffect, at, Quaternion.identity);
+        if (impact) Sfx.Play("hit", at, 0.5f);
         if (impact && explosionRadius > 0f) Explode(at);
         if (impact && spec.ZoneOnHit != null && !cosmetic) SkillZone.SpawnServer(spec.ZoneOnHit, at, attacker);
         Destroy(gameObject);
@@ -177,6 +179,7 @@ public class Bullet : MonoBehaviour
     void Explode(Vector2 at)
     {
         if (explosionEffect != null) Instantiate(explosionEffect, at, Quaternion.identity);
+        Sfx.Play("explosion", at, 0.9f);
         if (cosmetic) return;
         Area(at, explosionRadius, HitPayload.From(null, explosionDamage), attacker);
     }

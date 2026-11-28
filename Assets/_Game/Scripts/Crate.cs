@@ -37,7 +37,7 @@ public class Crate : NetworkBehaviour, IDamageable
 
     void Update()
     {
-        if (netHits.Value != lastHits) { lastHits = netHits.Value; flash = 0.1f; }
+        if (netHits.Value != lastHits) { lastHits = netHits.Value; flash = 0.1f; Sfx.Play("hit", transform.position, 0.4f); }
         flash -= Time.deltaTime;
         if (sprite != null) sprite.color = flash > 0f ? new Color(1f, 0.7f, 0.7f) : Color.white;
     }

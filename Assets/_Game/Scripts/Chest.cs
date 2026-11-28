@@ -22,6 +22,16 @@ public class Chest : NetworkBehaviour
     float refillTimer;
     bool centralDone;
 
+    public override void OnNetworkSpawn()
+    {
+        netOpen.OnValueChanged += (_, open) =>
+        {
+            if (!open) return;
+            Sfx.Play("chest", transform.position);
+            if (central) Sfx.Play("explosion", transform.position, 0.6f);
+        };
+    }
+
     public bool Central => central;
     public bool IsOpen => netOpen.Value;
     public PropSpawner Spawner { get; set; }

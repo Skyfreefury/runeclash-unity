@@ -221,9 +221,13 @@ public class MatchManager : NetworkBehaviour
     {
         for (int i = 0; i < lobby.Count; i++)
             if (lobby[i].ClientId == clientId) { lobby.RemoveAt(i); break; }
-        // Su héroe desaparece con él (el bot de relevo, RF-54, queda para después).
+        // RF-54: en mitad de la partida un bot ocupa su puesto y conserva sus puntos. En la sala o al final, su héroe desaparece.
         foreach (var h in HeroController.All.ToArray())
-            if (!h.IsBot && h.OwnerClientId == clientId && h.IsSpawned) h.NetworkObject.Despawn();
+        {
+            if (h.IsBot || h.HumanClientId != clientId || !h.IsSpawned) continue;
+            if (Playing) ReplaceWithBot(h);
+            h.NetworkObject.Despawn();
+        }
     }
 
     void ClampBots() => botCount.Value = Mathf.Clamp(botCount.Value, 0, MaxPlayers - lobby.Count);
@@ -345,6 +349,17 @@ public class MatchManager : NetworkBehaviour
         state.Value = MatchState.Jugando;
     }
 
+    void ReplaceWithBot(HeroController human)
+    {
+        var go = Instantiate(botPrefab, human.transform.position, Quaternion.identity);
+        var bot = go.GetComponent<HeroController>();
+        string name = human.DisplayName.Length > 24 ? human.DisplayName.Substring(0, 24) : human.DisplayName;
+        bot.ServerSetup($"{name} (bot)", human.Team, Mathf.Max(0, Array.IndexOf(human.Classes, human.Class)));
+        if (go.TryGetComponent(out BotBrain brain)) brain.SetDifficulty(Difficulty);
+        go.GetComponent<NetworkObject>().Spawn(true);
+        bot.TakeOverFrom(human);
+    }
+
     void SpawnHero(GameObject prefab, string heroName, int team, int classIndex, ulong? owner, int order)
     {
         var go = Instantiate(prefab, SpawnPoint.ForStart(team, order), Quaternion.identity);
@@ -352,6 +367,7 @@ public class MatchManager : NetworkBehaviour
         hero.ServerSetup(heroName, team, classIndex >= 0 ? classIndex : UnityEngine.Random.Range(0, hero.Classes.Length));
         if (go.TryGetComponent(out BotBrain brain)) brain.SetDifficulty(Difficulty);
         var net = go.GetComponent<NetworkObject>();
+        if (owner.HasValue) hero.HumanClientId = owner.Value;
         if (owner.HasValue) net.SpawnWithOwnership(owner.Value, true);
         else net.Spawn(true);
     }

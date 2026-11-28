@@ -1,6 +1,6 @@
 # Genera el prototipo, compila la build y lanza 2 instancias en este PC: anfitrión y cliente.
 # Cada una juega con su héroe manejado por un bot y escribe la tabla final en su log.
-param([int]$MatchSeconds = 60, [int]$Bots = 2, [int]$Mode = 0, [int]$Map = 0, [switch]$SkipBuild)
+param([int]$MatchSeconds = 60, [int]$Bots = 2, [int]$Mode = 0, [int]$Map = 0, [float]$LeaveAfter = -1, [switch]$SkipBuild)
 $t = "D:\Progamas de Windows\Unity\temp"; $env:TEMP = $t; $env:TMP = $t
 $u = "D:\Progamas de Windows\Unity\Editores\6000.3.29f1\Editor\Unity.exe"
 $proj = "D:\Proyectos\runeclash-unity"
@@ -17,7 +17,7 @@ Remove-Item "$shot*.png" -ErrorAction SilentlyContinue
 $hostLog = "$proj\Builds\net_host.log"; $clientLog = "$proj\Builds\net_client.log"
 $h = Start-Process $exe -ArgumentList '-autotest','-role','host','-waitclients','1','-bots',"$Bots",'-mode',"$Mode",'-map',"$Map",'-matchseconds',"$MatchSeconds",'-shot',"`"$shot`"",'-logFile',"`"$hostLog`"",'-screen-width','960','-screen-height','540' -PassThru
 Start-Sleep -Seconds 3
-$c = Start-Process $exe -ArgumentList '-autotest','-role','client','-shot',"`"$shot`"",'-logFile',"`"$clientLog`"",'-screen-width','960','-screen-height','540' -PassThru
+$c = Start-Process $exe -ArgumentList '-autotest','-role','client','-leaveafter',"$LeaveAfter",'-shot',"`"$shot`"",'-logFile',"`"$clientLog`"",'-screen-width','960','-screen-height','540' -PassThru
 $h.WaitForExit(); $c.WaitForExit()
 foreach ($f in $hostLog, $clientLog) {
   Select-String -Path $f -Pattern "\[AutoTest\]|Exception|NullReference|\[Netcode\].*(Error|error)" | ForEach-Object { $_.Line } | Select-Object -Unique -First 40

@@ -44,6 +44,8 @@ public static class Combat
                 damage *= 1.5f;
         }
         target.TakeHit(RoundRandom(damage), direction, attacker);
+        // Pasiva de la Cazadora (Rastro).
+        if (victim != null && attacker != null && attacker.Class != null && attacker.Class.skill == ClassSkill.Cepo) victim.MarkTracked(3f);
 
         if (victim != null && victim.Status != null && !victim.Health.Invulnerable)
         {

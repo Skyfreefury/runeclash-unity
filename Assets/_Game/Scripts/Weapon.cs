@@ -112,6 +112,7 @@ public class Weapon : MonoBehaviour
                       && (shotCount + 1) % Mathf.Max(1, Data.specialEvery) == 0;
             Shoot(owner, attacker, usedAngle, special, damage, true);
         }
+        Sfx.Play(Sfx.ForWeapon(Data), transform.position, 0.7f);
         Attacked?.Invoke(Data.shake);
         return true;
     }
@@ -122,6 +123,7 @@ public class Weapon : MonoBehaviour
         if (Data == null) return;
         if (Data.melee) Swing(owner, attacker, usedAngle, false);
         else Shoot(owner, attacker, usedAngle, special, damage, false);
+        Sfx.Play(Sfx.ForWeapon(Data), transform.position, 0.7f);
         Attacked?.Invoke(Data.shake);
     }
 

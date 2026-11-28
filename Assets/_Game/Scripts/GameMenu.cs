@@ -168,7 +168,7 @@ public class GameMenu : MonoBehaviour
     void DrawMainMenu()
     {
         float w = 420, x = Screen.width / 2f - w / 2f, y = Screen.height * 0.18f;
-        Panel(new Rect(x - 20, y - 20, w + 40, 470));
+        Panel(new Rect(x - 20, y - 20, w + 40, 560));
         GUI.Label(new Rect(x, y, w, 50), "RUNECLASH", title);
         y += 70;
         GUI.Label(new Rect(x, y, 120, 30), "Nombre", label);
@@ -184,6 +184,15 @@ public class GameMenu : MonoBehaviour
         y += 50;
         if (GUI.Button(new Rect(x, y, w, 40), "Práctica contra bots", button)) Host(true);
         y += 50;
+        // Opciones (RF-07): volumen y pantalla completa, guardados en las preferencias.
+        GUI.Label(new Rect(x, y + 2, 120, 30), "Volumen", label);
+        float vol = GUI.HorizontalSlider(new Rect(x + 120, y + 10, w - 190, 20), Sfx.Volume, 0f, 1f);
+        GUI.Label(new Rect(x + w - 60, y + 2, 60, 30), $"{vol * 100f:0}%", label);
+        if (Mathf.Abs(vol - Sfx.Volume) > 0.001f) Sfx.Volume = vol;
+        y += 40;
+        bool full = GUI.Toggle(new Rect(x, y, w, 30), Screen.fullScreen, "  Pantalla completa", label);
+        if (full != Screen.fullScreen) Screen.fullScreen = full;
+        y += 44;
         if (GUI.Button(new Rect(x, y, w, 40), "Salir", button)) Application.Quit();
         y += 56;
         if (message != null) GUI.Label(new Rect(x, y, w, 60), message, small);

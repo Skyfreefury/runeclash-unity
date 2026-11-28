@@ -63,6 +63,8 @@ public class HeroController : NetworkBehaviour
     readonly NetworkVariable<int> netChoices = new();
     /// Velocidad final (mejoras, muralla, aturdido o cepo). La lee el dueño al moverse.
     readonly NetworkVariable<float> netMoveScale = new(1f);
+    /// Pasiva Rastro de la Cazadora: el rival dañado sale en su minimapa 3 s.
+    readonly NetworkVariable<bool> netTracked = new();
     // Escribe el dueño.
     readonly NetworkVariable<Vector2> netAim = new(writePerm: NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<bool> netAttackHeld = new(writePerm: NetworkVariableWritePermission.Owner);
@@ -90,6 +92,9 @@ public class HeroController : NetworkBehaviour
     public bool SkillActive => netSkillActive.Value;
     public float RespawnLeft => netRespawnLeft.Value;
     public StatusEffects Status { get; private set; }
+    public bool Tracked => netTracked.Value;
+    /// Servidor: cliente del jugador humano que lleva este héroe (para el relevo por bot, RF-54).
+    public ulong HumanClientId { get; set; } = ulong.MaxValue;
     public UpgradeSet Upgrades => new(netUpgrades.Value);
     public int Shards => netShards.Value;
     /// Nivel (ERS RF-22): 1 más cada 5 esquirlas, hasta 6.
@@ -125,6 +130,9 @@ public class HeroController : NetworkBehaviour
     float stealthStrikeUntil;
     int pendingLevels;
     int levelsGranted;
+    float trackedTimer;
+    int lastTotal = -1;
+    bool lastDead;
     Vector2 lastPos;
 
     void Awake()
@@ -186,12 +194,21 @@ public class HeroController : NetworkBehaviour
             netUnlockedMask.OnValueChanged += (_, _) => RebuildUnlockedFromNet();
             netActiveWeapon.OnValueChanged += (_, _) => RebuildUnlockedFromNet();
         }
-        netDead.OnValueChanged += (_, dead) => SetVisible(!dead);
+        netDead.OnValueChanged += (_, dead) =>
+        {
+            SetVisible(!dead);
+            if (dead) Sfx.Play("death", transform.position);
+        };
+        netChoices.OnValueChanged += (_, v) =>
+        {
+            if (this == Local && (v & (1 << 12)) != 0) Sfx.Play("levelup", 0.9f, 0f);
+        };
         netHealth.OnValueChanged += (oldV, newV) =>
         {
             if (newV >= oldV) return;
             ShakeIfLocal(0.12f);
             hurtTimer = 0.25f;
+            if (this == Local) Sfx.Play("hurt", 0.8f);
         };
         SetVisible(!netDead.Value);
 
@@ -432,6 +449,44 @@ public class HeroController : NetworkBehaviour
         UpdateShieldVisual();
         UpdateTeamRing();
         AnimateBody();
+        TrackDamageNumbers();
+    }
+
+    /// Números de daño y cura: salen de la suma de vida y escudo, en todos los ordenadores.
+    void TrackDamageNumbers()
+    {
+        int total = netHealth.Value + netShield.Value;
+        bool dead = netDead.Value;
+        if (lastTotal >= 0 && !dead && !lastDead && total != lastTotal && !HiddenFromLocal)
+            DamageNumbers.Add(transform.position, Mathf.Abs(total - lastTotal), total > lastTotal, this == Local);
+        lastTotal = total;
+        lastDead = dead;
+    }
+
+    /// Servidor: marca al rival para el minimapa de la Cazadora.
+    public void MarkTracked(float seconds) => trackedTimer = Mathf.Max(trackedTimer, seconds);
+
+    /// Relevo por bot (ERS RF-54): el bot que sustituye a un jugador desconectado se queda con sus puntos,
+    /// runas, armas, esquirlas y mejoras, y aparece donde estaba.
+    public void TakeOverFrom(HeroController old)
+    {
+        netKills.Value = old.Kills;
+        netDeaths.Value = old.Deaths;
+        netRunes.Value = old.Runes;
+        netShards.Value = old.Shards;
+        netUpgrades.Value = old.netUpgrades.Value;
+        levelsGranted = old.levelsGranted;
+        pendingLevels = old.pendingLevels;
+        if (pendingLevels > 0) OfferChoices();
+        foreach (var w in old.Unlocked)
+            if (!Unlocked.Contains(w)) Unlocked.Add(w);
+        Unlocked.Sort((a, b) => ClassWeaponIndex(a).CompareTo(ClassWeaponIndex(b)));
+        ActiveIndex = Unlocked.Count - 1;
+        weapon.Equip(ActiveWeapon);
+        SyncWeaponsToNet();
+        ApplyUpgradeStats();
+        Health.ResetFull();
+        if (old.IsAlive) MoveTo(old.transform.position);
     }
 
     void SendOwnerActions()
@@ -481,6 +536,8 @@ public class HeroController : NetworkBehaviour
             HealInBase();
             UpdateAura();
         }
+        if (trackedTimer > 0f) trackedTimer -= Time.deltaTime;
+        netTracked.Value = trackedTimer > 0f;
         float move = Upgrades.SpeedScale;
         if (!Status.CanMove) move = 0f;
         else if (skillTimer > 0f && Class.skill == ClassSkill.MurallaDeEscudo) move *= 1f - Class.skillValue;
@@ -583,6 +640,8 @@ public class HeroController : NetworkBehaviour
 
     void UseSkill()
     {
+        Sfx.Play("skill", transform.position, 0.8f);
+        SkillSoundRpc();
         switch (Class.skill)
         {
             case ClassSkill.MurallaDeEscudo:
@@ -879,6 +938,9 @@ public class HeroController : NetworkBehaviour
     [Rpc(SendTo.Server)] void ForgeRpc() => proxy.QueueForge();
     [Rpc(SendTo.Server)] void ClassRpc(int index) => proxy.QueueClass(index);
     [Rpc(SendTo.Server)] void ChoiceRpc(int index) => proxy.QueueChoice(index);
+
+    [Rpc(SendTo.NotServer)]
+    void SkillSoundRpc() => Sfx.Play("skill", transform.position, 0.8f);
 
     [Rpc(SendTo.NotServer)]
     void SkillFxRpc(Vector2 at)

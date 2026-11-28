@@ -22,7 +22,12 @@ public class Rune : MonoBehaviour
     public bool CanBePicked => !collected && age >= pickupDelay;
 
     void OnEnable() => All.Add(this);
-    void OnDisable() => All.Remove(this);
+    void OnDisable()
+    {
+        All.Remove(this);
+        var local = HeroController.Local;
+        if (local != null && local.IsAlive && Vector2.Distance(local.transform.position, transform.position) < 1.6f) Sfx.Play("rune", 0.8f);
+    }
 
     void Awake() => phase = Random.value * 10f;
 

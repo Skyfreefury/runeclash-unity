@@ -18,6 +18,7 @@ public class AutoTest : MonoBehaviour
     int bots = 2;
     MatchMode mode = MatchMode.TodosContraTodos;
     int map;
+    float leaveAfter = -1f;
     int friendlyKills;
     int baseIntrusionFrames;
     int baseHealthChecks;
@@ -42,6 +43,7 @@ public class AutoTest : MonoBehaviour
         test.bots = int.Parse(Arg(args, "-bots", "2"));
         test.mode = (MatchMode)int.Parse(Arg(args, "-mode", "0"));
         test.map = int.Parse(Arg(args, "-map", "0"));
+        test.leaveAfter = float.Parse(Arg(args, "-leaveafter", "-1"), System.Globalization.CultureInfo.InvariantCulture);
     }
 
     static string Arg(string[] args, string key, string fallback)
@@ -110,6 +112,17 @@ public class AutoTest : MonoBehaviour
         frames++;
         var m = MatchManager.Instance;
         if (m == null || m.State == MatchState.Sala) return;
+
+        // Prueba de RF-54: el cliente se va en mitad de la partida y un bot ocupa su puesto.
+        if (leaveAfter > 0f && m.Playing && m.Elapsed > leaveAfter && role == "client")
+        {
+            var me = HeroController.Local;
+            if (me != null) Debug.Log($"[AutoTest] client: se desconecta con bajas={me.Kills} runas={me.Runes} nivel={me.Level}");
+            NetworkManager.Singleton.Shutdown();
+            Application.Quit();
+            leaveAfter = -1f;
+            return;
+        }
 
         // Nadie debería estar dentro de la base rival (ERS RF-32).
         if (m.Playing)
