@@ -41,7 +41,7 @@ MonoBehaviour:
   maxShield: 4
   maxEnergy: 180
   energyRegenPerSecond: 2
-  moveSpeed: 5.5
+  moveSpeed: 5.8
   weapons:
   - weapon: {fileID: 11400000, guid: 70684f34702fc8f44ab1698c634274c4, type: 2}
     kills: 0
@@ -71,7 +71,7 @@ MonoBehaviour:
   quick:
     kind: 17
     name: Disparo letal
-    description: Carga 1,5 s andando a media velocidad. Mata si el rival tiene la
+    description: Carga 1,2 s andando a media velocidad. Mata si el rival tiene la
       mitad de vida o menos; si no, lo deja con 1 y sin escudo.
     cooldown: 20
     prefab: {fileID: 7455806388104076892, guid: dcf258bad82ef6c45b85024637a471c9, type: 3}

@@ -120,7 +120,7 @@ public class ClassData : ScriptableObject
     public GameObject skillEffect;
     [TextArea] public string passive;
 
-    [Header("Esquiva (Shift)")]
+    [Header("Esquiva (Espacio)")]
     [Tooltip("true: voltereta hacia donde se mueve (cuerpo a cuerpo). false: salto hacia atrás (distancia).")]
     public bool rollDodge;
 

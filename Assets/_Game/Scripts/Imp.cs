@@ -8,7 +8,7 @@ public class Imp : NetworkBehaviour
     [SerializeField] float speed = 6f;
     [SerializeField] float sightRange = 8f;
     [SerializeField] float biteRange = 0.7f;
-    [SerializeField] float biteInterval = 0.8f;
+    [SerializeField] float biteInterval = 1f;
     [SerializeField] int damage = 1;
     [SerializeField] SpriteRenderer visual;
     [SerializeField] GameObject biteEffect;

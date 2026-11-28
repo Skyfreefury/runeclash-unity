@@ -17,7 +17,7 @@ MonoBehaviour:
   holdDistance: 0.45
   melee: 1
   damage: 2
-  attacksPerSecond: 3
+  attacksPerSecond: 3.5
   energyCost: 0
   shake: 0.05
   chargeTime: 0
@@ -33,8 +33,8 @@ MonoBehaviour:
   chainRange: 4
   homingDegrees: 0
   zoneOnHit: {fileID: 0}
-  meleeRange: 1.4
-  meleeArcDegrees: 120
+  meleeRange: 1.45
+  meleeArcDegrees: 130
   slashEffect: {fileID: 1837800024305590986, guid: ac577894ba913db42babaf75d6746c5e, type: 3}
   poisonDamage: 0
   poisonSeconds: 2

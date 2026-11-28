@@ -61,7 +61,7 @@ MonoBehaviour:
     runeCost: 15
   skill: 0
   skillName: Muralla de escudo
-  skillCooldown: 10
+  skillCooldown: 12
   skillDuration: 3
   skillValue: 0.15
   skillPrefab: {fileID: 0}
@@ -72,7 +72,7 @@ MonoBehaviour:
     kind: 1
     name: Carga
     description: "Corre hasta el rival m\xE1s cercano a la mira (hasta 6 casillas):
-      1 de da\xF1o y 1 s aturdido."
+      1 de da\xF1o y 0,7 s aturdido."
     cooldown: 12
     prefab: {fileID: 0}
     effect: {fileID: 1837800024305590986, guid: ac577894ba913db42babaf75d6746c5e, type: 3}

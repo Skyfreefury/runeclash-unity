@@ -61,7 +61,7 @@ MonoBehaviour:
     runeCost: 15
   skill: 8
   skillName: Martillo sagrado
-  skillCooldown: 14
+  skillCooldown: 16
   skillDuration: 0
   skillValue: 3
   skillPrefab: {fileID: 0}
@@ -78,8 +78,8 @@ MonoBehaviour:
   extra:
     kind: 6
     name: "Bendici\xF3n"
-    description: Cura 2 y hace inmunes a los golpes 1,5 s a ella y a los aliados
-      a 4 casillas.
+    description: Cura 2 y hace inmunes a los golpes 1 s a ella y a los aliados a
+      4 casillas.
     cooldown: 14
     prefab: {fileID: 0}
     effect: {fileID: 5828892507262405091, guid: f4569d155e892c84f9a266398cd1c483, type: 3}

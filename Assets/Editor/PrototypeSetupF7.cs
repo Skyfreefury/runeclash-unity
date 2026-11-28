@@ -369,7 +369,7 @@ public static partial class PrototypeSetup
             c.maxHealth = 8; c.maxShield = 5; c.maxEnergy = 150; c.moveSpeed = 5.3f;
             c.rollDodge = true;
             c.weapons = Unlocks(p1, p2, p3, p4);
-            c.skill = ClassSkill.MartilloSagrado; c.skillName = "Martillo sagrado"; c.skillCooldown = 14f; c.skillDuration = 0f;
+            c.skill = ClassSkill.MartilloSagrado; c.skillName = "Martillo sagrado"; c.skillCooldown = 16f; c.skillDuration = 0f;
             c.skillValue = 3f; c.skillPrefab = null; c.skillEffect = f9.HolyFx;
             c.passive = "Aura: los aliados cercanos recargan escudo un 50% antes.";
         });
@@ -414,8 +414,8 @@ public static partial class PrototypeSetup
         var h1 = MakeWeapon("arco_corto", w =>
         {
             w.displayName = "Arco corto"; w.sprite = Art("Weapons/arco_corto", bowS); w.holdDistance = 0.35f;
-            w.damage = 4; w.chargeTime = 1.2f; w.chargeMinDamage = 1; w.attacksPerSecond = 3f; w.energyCost = 1;
-            w.projectile = arrow; w.projectileSpeed = 16f; w.spreadDegrees = 1f; w.recoil = 0.05f; w.shake = 0.04f;
+            w.damage = 4; w.chargeTime = 1f; w.chargeMinDamage = 2; w.attacksPerSecond = 3f; w.energyCost = 1;
+            w.projectile = arrow; w.projectileSpeed = 20f; w.spreadDegrees = 1f; w.recoil = 0.05f; w.shake = 0.04f;
         });
         var h2 = MakeWeapon("ballesta", w =>
         {
@@ -426,20 +426,20 @@ public static partial class PrototypeSetup
         var h3 = MakeWeapon("arco_largo", w =>
         {
             w.displayName = "Arco largo"; w.sprite = Art("Weapons/arco_largo", longbowS); w.holdDistance = 0.35f;
-            w.damage = 7; w.chargeTime = 2f; w.chargeMinDamage = 2; w.attacksPerSecond = 2f; w.energyCost = 2;
+            w.damage = 7; w.chargeTime = 2f; w.chargeMinDamage = 3; w.attacksPerSecond = 2f; w.energyCost = 2;
             w.projectile = arrow; w.projectileSpeed = 21f; w.spreadDegrees = 0.5f; w.recoil = 0.06f; w.shake = 0.06f;
         });
         var h4 = MakeWeapon("arco_halcon", w =>
         {
             w.displayName = "Arco del Halcón"; w.sprite = Art("Weapons/arco_halcon", hawkBowS); w.holdDistance = 0.35f;
-            w.damage = 5; w.chargeTime = 1.2f; w.chargeMinDamage = 2; w.attacksPerSecond = 3f; w.energyCost = 2;
+            w.damage = 5; w.chargeTime = 1.2f; w.chargeMinDamage = 3; w.attacksPerSecond = 3f; w.energyCost = 2;
             w.chainCount = 1; w.chainRange = 5f;
             w.projectile = arrow; w.projectileSpeed = 18f; w.spreadDegrees = 1f; w.recoil = 0.05f; w.shake = 0.05f;
         });
         var huntress = MakeClass("cazadora", c =>
         {
             c.displayName = "Cazadora"; c.role = "Daño a distancia"; ApplyClassArt(c, "huntress", huntressBody);
-            c.maxHealth = 6; c.maxShield = 4; c.maxEnergy = 180; c.moveSpeed = 5.5f;
+            c.maxHealth = 6; c.maxShield = 4; c.maxEnergy = 180; c.moveSpeed = 5.8f;
             c.weapons = Unlocks(h1, h2, h3, h4);
             c.skill = ClassSkill.Cepo; c.skillName = "Cepo"; c.skillCooldown = 10f;
             c.skillPrefab = trap;
@@ -557,23 +557,23 @@ public static partial class PrototypeSetup
         var knightC = AssetDatabase.LoadAssetAtPath<ClassData>($"{ClassDir}/caballero.asset");
         var mageC = AssetDatabase.LoadAssetAtPath<ClassData>($"{ClassDir}/mago.asset");
         Minis(knightC,
-            Mini(MiniSkill.Carga, "Carga", 12f, "Corre hasta el rival más cercano a la mira (hasta 6 casillas): 1 de daño y 1 s aturdido.", slash),
+            Mini(MiniSkill.Carga, "Carga", 12f, "Corre hasta el rival más cercano a la mira (hasta 6 casillas): 1 de daño y 0,7 s aturdido.", slash),
             Mini(MiniSkill.GritoDeGuerra, "Grito de guerra", 14f, "Él y los aliados a 4 casillas ganan 2 de escudo extra y un 25% de velocidad 3 s.", aegisFx));
         Minis(mageC,
-            Mini(MiniSkill.BolaFuego, "Bola de fuego", 8f, "Explota al chocar: 3 de daño en 1,5 casillas y quema 2 en 2 s.", null, f9.Fireball.gameObject),
+            Mini(MiniSkill.BolaFuego, "Bola de fuego", 7f, "Explota al chocar: 3 de daño en 1,5 casillas y quema 2 en 2 s.", null, f9.Fireball.gameObject),
             Mini(MiniSkill.Congelacion, "Congelación", 12f, "Los rivales en 2,5 casillas alrededor de la mira (hasta 6) quedan inmovilizados 1,5 s.", f9.FreezeFx));
         Minis(paladin,
             Mini(MiniSkill.Juicio, "Juicio", 8f, "Salta 3 casillas; al caer hace 2 y aturde 0,5 s en 1,6 casillas.", blast),
-            Mini(MiniSkill.Bendicion, "Bendición", 14f, "Cura 2 y hace inmunes a los golpes 1,5 s a ella y a los aliados a 4 casillas.", aegisFx));
+            Mini(MiniSkill.Bendicion, "Bendición", 14f, "Cura 2 y hace inmunes a los golpes 1 s a ella y a los aliados a 4 casillas.", aegisFx));
         Minis(rogue,
             Mini(MiniSkill.PasoSombrio, "Paso sombrío", 6f, "Salta 3,5 casillas hacia la mira.", null),
             Mini(MiniSkill.HojaEnvenenada, "Hoja envenenada", 12f, "Sus 3 golpes siguientes envenenan 3 en 3 s.", drainFx));
         Minis(huntress,
-            Mini(MiniSkill.DisparoLetal, "Disparo letal", 20f, "Carga 1,5 s andando a media velocidad. Mata si el rival tiene la mitad de vida o menos; si no, lo deja con 1 y sin escudo.", null, f9.LethalArrow.gameObject),
+            Mini(MiniSkill.DisparoLetal, "Disparo letal", 20f, "Carga 1,2 s andando a media velocidad. Mata si el rival tiene la mitad de vida o menos; si no, lo deja con 1 y sin escudo.", null, f9.LethalArrow.gameObject),
             Mini(MiniSkill.LluviaFlechas, "Lluvia de flechas", 14f, "Zona de 2 casillas en la mira (hasta 6) que hace 1 por segundo durante 3 s.", null, arrowRain));
         Minis(witch,
             Mini(MiniSkill.CharcoPlaga, "Charco de plaga", 10f, "Nube de veneno en la mira, hasta 5 casillas.", null, plagueCloud),
-            Mini(MiniSkill.Diablillos, "Diablillos", 16f, "Invoca 3 diablillos durante 8 s que persiguen al rival más cercano y muerden 1.", null, f9.Imp));
+            Mini(MiniSkill.Diablillos, "Diablillos", 16f, "Invoca 2 diablillos durante 6 s que persiguen al rival más cercano y muerden 1 cada segundo.", null, f9.Imp));
         Minis(priest,
             Mini(MiniSkill.LuzSanadora, "Luz sanadora", 7f, "Cura 3 al aliado herido más cercano a la mira, o a sí misma.", aegisFx),
             Mini(MiniSkill.Destello, "Destello", 14f, "Aturde 0,8 s a los rivales a 2,5 casillas.", spark));

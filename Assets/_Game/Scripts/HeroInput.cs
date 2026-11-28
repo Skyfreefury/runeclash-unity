@@ -13,7 +13,7 @@ public abstract class HeroInput : MonoBehaviour
     /// Habilidad corta de la tecla E.
     public bool ExtraPressed { get; protected set; }
     public bool ForgePressed { get; protected set; }
-    /// Esquiva de la tecla Shift.
+    /// Esquiva de la tecla Espacio.
     public bool DodgePressed { get; protected set; }
     /// Índice de clase pedido con las teclas de prueba 1, 2... o -1.
     public int ClassPressed { get; protected set; } = -1;

@@ -125,7 +125,7 @@ public class Hud : MonoBehaviour
         // Los controles solo se ven los primeros 15 s de la partida.
         if (match != null && match.Elapsed < 15f)
             GUI.Label(new Rect(0, Screen.height * 0.7f, Screen.width, 24),
-                "Clic izq. atacar   Q y E habilidades   Clic der./Espacio principal   Shift esquivar   B forja   Tab tabla   1-9 clase", center);
+                "Clic izq. atacar   Q y E habilidades   Clic der. principal   Espacio esquivar   B forja   Tab tabla   1-9 clase", center);
 
         if (hero.ToastLeft > 0f && !string.IsNullOrEmpty(hero.Toast))
             GUI.Label(new Rect(0, Screen.height * 0.18f, Screen.width, 30), hero.Toast, center);
@@ -177,8 +177,8 @@ public class Hud : MonoBehaviour
         var cls = hero.Class;
         MiniSlot(new Rect(x0, sy, slot, slot), "Q", hero.QuickCooldownLeft, false, cls.quick != null ? $"skill_{cls.quick.kind}" : null);
         MiniSlot(new Rect(x0 + slot + gap, sy, slot, slot), "E", hero.ExtraCooldownLeft, false, cls.extra != null ? $"skill_{cls.extra.kind}" : null);
-        MiniSlot(new Rect(x0 + (slot + gap) * 2, sy, slot, slot), "Esp", hero.SkillCooldownLeft, hero.SkillActive, $"skill_{cls.skill}");
-        MiniSlot(new Rect(x0 + (slot + gap) * 3, sy, slot, slot), "Shift", hero.DodgeCooldownLeft, hero.Dodging, cls.rollDodge ? "skill_Rodar" : "skill_SaltoAtras");
+        MiniSlot(new Rect(x0 + (slot + gap) * 2, sy, slot, slot), "Clic D", hero.SkillCooldownLeft, hero.SkillActive, $"skill_{cls.skill}");
+        MiniSlot(new Rect(x0 + (slot + gap) * 3, sy, slot, slot), "Esp", hero.DodgeCooldownLeft, hero.Dodging, cls.rollDodge ? "skill_Rodar" : "skill_SaltoAtras");
 
         // Barra de carga del arco y del Disparo letal sobre las casillas.
         float charge = Mathf.Max(hero.BowCharge01, hero.LethalCharge01);
@@ -381,7 +381,7 @@ public class Hud : MonoBehaviour
         r.y += 20;
         GUI.Label(r, $"E {c.extra.name}: {c.extra.description}", small.Centered());
         r.y += 20;
-        GUI.Label(r, $"Espacio {c.skillName}", small.Centered());
+        GUI.Label(r, $"Clic der. {c.skillName}", small.Centered());
         foreach (var u in c.weapons)
         {
             if (u.weapon == null || hero.Unlocked.Contains(u.weapon)) continue;

@@ -211,6 +211,11 @@ public class GameMenu : MonoBehaviour
         float vol = GUI.HorizontalSlider(new Rect(x + 120, y + 10, w - 190, 20), Sfx.Volume, 0f, 1f);
         GUI.Label(new Rect(x + w - 60, y + 2, 60, 30), $"{vol * 100f:0}%", label);
         if (Mathf.Abs(vol - Sfx.Volume) > 0.001f) Sfx.Volume = vol;
+        y += 36;
+        GUI.Label(new Rect(x, y + 2, 120, 30), "Música", label);
+        float mus = GUI.HorizontalSlider(new Rect(x + 120, y + 10, w - 190, 20), MusicPlayer.Volume, 0f, 1f);
+        GUI.Label(new Rect(x + w - 60, y + 2, 60, 30), $"{mus * 100f:0}%", label);
+        if (Mathf.Abs(mus - MusicPlayer.Volume) > 0.001f) MusicPlayer.Volume = mus;
         y += 40;
         bool full = GUI.Toggle(new Rect(x, y, w, 34), Screen.fullScreen, Screen.fullScreen ? "Pantalla completa: sí" : "Pantalla completa: no", button);
         if (full != Screen.fullScreen) Screen.fullScreen = full;
@@ -357,8 +362,8 @@ public class GameMenu : MonoBehaviour
                 ("Ratón", "Apuntar"),
                 ("Clic izquierdo", "Atacar con el arma"),
                 ("Q  y  E", "Habilidades cortas de tu clase"),
-                ("Clic der. / Espacio", "Habilidad principal de tu clase"),
-                ("Shift", "Esquivar: voltereta (cuerpo a cuerpo) o salto atrás (distancia); las balas te atraviesan"),
+                ("Clic derecho", "Habilidad principal de tu clase"),
+                ("Espacio", "Esquivar: voltereta (cuerpo a cuerpo) o salto atrás (distancia); las balas te atraviesan"),
                 ("1, 2, 3", "Elegir mejora al subir de nivel"),
                 ("1 a 9", "Cambiar de clase durante la partida"),
                 ("B", "Forjar el arma legendaria"),
@@ -407,7 +412,7 @@ public class GameMenu : MonoBehaviour
                      {
                          ("Q", c.quick != null ? $"skill_{c.quick.kind}" : null, c.quick != null ? c.quick.name : "-"),
                          ("E", c.extra != null ? $"skill_{c.extra.kind}" : null, c.extra != null ? c.extra.name : "-"),
-                         ("Esp", $"skill_{c.skill}", c.skillName),
+                         ("Clic D", $"skill_{c.skill}", c.skillName),
                      })
             {
                 var ir = new Rect(ix, y + 4, 34, 34);

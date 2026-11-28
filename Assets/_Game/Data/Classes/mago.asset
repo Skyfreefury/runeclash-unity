@@ -73,7 +73,7 @@ MonoBehaviour:
     name: Bola de fuego
     description: "Explota al chocar: 3 de da\xF1o en 1,5 casillas y quema 2 en 2
       s."
-    cooldown: 8
+    cooldown: 7
     prefab: {fileID: 3106834703782530047, guid: 3e1cb290b142252479672995fd02f91a, type: 3}
     effect: {fileID: 0}
   extra:

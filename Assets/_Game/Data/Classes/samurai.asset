@@ -20,7 +20,7 @@ MonoBehaviour:
   hurtFrames: []
   deathFrames: []
   portrait: {fileID: 0}
-  maxHealth: 6
+  maxHealth: 7
   maxShield: 4
   maxEnergy: 150
   energyRegenPerSecond: 2
@@ -45,8 +45,8 @@ MonoBehaviour:
   skill: 9
   skillName: Tormenta de acero
   skillCooldown: 14
-  skillDuration: 1
-  skillValue: 1.8
+  skillDuration: 1.2
+  skillValue: 2.2
   skillPrefab: {fileID: 0}
   skillEffect: {fileID: 1837800024305590986, guid: ac577894ba913db42babaf75d6746c5e, type: 3}
   passive: 'Bushido: cada baja le devuelve el Iaido.'
@@ -54,8 +54,8 @@ MonoBehaviour:
   quick:
     kind: 21
     name: Iaido
-    description: "Se prepara 0,4 s y sale disparado 4 casillas en l\xEDnea; hace
-      3 a todos los que cruza."
+    description: "Se prepara 0,3 s y sale disparado 4 casillas en l\xEDnea; hace
+      4 a todos los que cruza."
     cooldown: 8
     prefab: {fileID: 0}
     effect: {fileID: 1837800024305590986, guid: ac577894ba913db42babaf75d6746c5e, type: 3}

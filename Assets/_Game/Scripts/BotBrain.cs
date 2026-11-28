@@ -162,9 +162,12 @@ public class BotBrain : HeroInput
 
         // Apunta con adelanto según la velocidad del rival y un error que depende de la dificultad.
         Vector2 aimPoint = targetPos;
-        if (!melee && weapon != null && weapon.projectileSpeed > 0f)
-            aimPoint += target.Velocity * (dist / weapon.projectileSpeed) * 0.8f;
-        float error = AimErrorDegrees * aimNoise.x;
+        // Cargando el Disparo letal: la flecha va a 30 casillas por segundo y apunta con más cuidado.
+        bool lethal = hero.LethalCharge01 > 0f;
+        float shotSpeed = lethal ? 30f : weapon != null ? weapon.projectileSpeed : 0f;
+        if ((lethal || !melee) && shotSpeed > 0f)
+            aimPoint += target.Velocity * (dist / shotSpeed) * 0.8f;
+        float error = AimErrorDegrees * aimNoise.x * (lethal ? 0.3f : 1f);
         Vector2 aimDir = Quaternion.Euler(0f, 0f, error) * (aimPoint - pos);
         AimWorld = pos + aimDir;
 
@@ -190,7 +193,7 @@ public class BotBrain : HeroInput
             Move = SafeDirection(pos, (radial + side).normalized, nav);
             AttackHeld = canShoot && dist < 11f;
             // Arcos: de cerca suelta a media carga; de lejos espera a la carga completa.
-            if (AttackHeld && weapon != null && weapon.chargeTime > 0f && hero.Weapon.Charge01 >= (dist < 6f ? 0.5f : 0.95f))
+            if (AttackHeld && weapon != null && weapon.chargeTime > 0f && hero.Weapon.Charge01 >= (dist < 6f ? 0.6f : 0.95f))
                 AttackHeld = false;
         }
 

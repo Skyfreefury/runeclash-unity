@@ -426,7 +426,7 @@ public static partial class PrototypeSetup
             c.rollDodge = true;
             c.weapons = Unlocks(longsword, heavy, warAxe, dawnOath);
             c.skill = ClassSkill.MurallaDeEscudo; c.skillName = "Muralla de escudo";
-            c.skillCooldown = 10f; c.skillDuration = 3f; c.skillValue = 0.15f;
+            c.skillCooldown = 12f; c.skillDuration = 3f; c.skillValue = 0.15f;
         });
         var mageClass = MakeClass("mago", c =>
         {

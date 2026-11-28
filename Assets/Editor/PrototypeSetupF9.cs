@@ -86,7 +86,7 @@ public static partial class PrototypeSetup
         var k1 = MakeWeapon("katana", w =>
         {
             w.displayName = "Katana"; w.sprite = Art("Weapons/katana", katanaS); w.holdDistance = 0.45f;
-            w.melee = true; w.damage = 2; w.attacksPerSecond = 3f; w.meleeRange = 1.4f; w.meleeArcDegrees = 120f;
+            w.melee = true; w.damage = 2; w.attacksPerSecond = 3.5f; w.meleeRange = 1.45f; w.meleeArcDegrees = 130f;
             w.slashEffect = slash; w.shake = 0.05f;
         });
         var k2 = MakeWeapon("nodachi", w =>
@@ -111,15 +111,15 @@ public static partial class PrototypeSetup
         var samurai = MakeClass("samurai", c =>
         {
             c.displayName = "Samurái"; c.role = "Daño cuerpo a cuerpo"; ApplyClassArt(c, "samurai", body);
-            c.maxHealth = 6; c.maxShield = 4; c.maxEnergy = 150; c.moveSpeed = 5.8f;
+            c.maxHealth = 7; c.maxShield = 4; c.maxEnergy = 150; c.moveSpeed = 5.8f;
             c.rollDodge = true;
             c.weapons = Unlocks(k1, k2, k3, k4);
             c.skill = ClassSkill.TormentaAcero; c.skillName = "Tormenta de acero"; c.skillCooldown = 14f;
-            c.skillDuration = 1f; c.skillValue = 1.8f; c.skillEffect = slash; c.skillPrefab = null;
+            c.skillDuration = 1.2f; c.skillValue = 2.2f; c.skillEffect = slash; c.skillPrefab = null;
             c.passive = "Bushido: cada baja le devuelve el Iaido.";
         });
         Minis(samurai,
-            Mini(MiniSkill.Iaido, "Iaido", 8f, "Se prepara 0,4 s y sale disparado 4 casillas en línea; hace 3 a todos los que cruza.", slash),
+            Mini(MiniSkill.Iaido, "Iaido", 8f, "Se prepara 0,3 s y sale disparado 4 casillas en línea; hace 4 a todos los que cruza.", slash),
             Mini(MiniSkill.Parada, "Parada", 10f, "Postura de 0,5 s: no recibe daño y contraataca con 3 al primero que le golpee.", spark));
         return samurai;
     }

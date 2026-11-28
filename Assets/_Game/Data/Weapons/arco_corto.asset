@@ -20,10 +20,10 @@ MonoBehaviour:
   attacksPerSecond: 3
   energyCost: 1
   shake: 0.04
-  chargeTime: 1.2
-  chargeMinDamage: 1
+  chargeTime: 1
+  chargeMinDamage: 2
   projectile: {fileID: 1581766530289263534, guid: d91a6295052777146bd79d46d79c0293, type: 3}
-  projectileSpeed: 16
+  projectileSpeed: 20
   projectileCount: 1
   spreadDegrees: 1
   recoil: 0.05

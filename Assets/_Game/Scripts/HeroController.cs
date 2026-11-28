@@ -174,8 +174,8 @@ public class HeroController : NetworkBehaviour
     bool parryCountered;
     int stormTicks;
     float stormTimer;
-    const float LethalChargeTime = 1.5f;
-    const float IaidoWindup = 0.4f;
+    const float LethalChargeTime = 1.2f;
+    const float IaidoWindup = 0.3f;
     /// Cargando el Disparo letal o preparando el Iaido: no ataca con el arma.
     bool Busy => lethalTimer > 0f || iaidoTimer > 0f;
     int pendingLevels;
@@ -739,14 +739,14 @@ public class HeroController : NetworkBehaviour
                 CastAegis();
                 break;
             case ClassSkill.MartilloSagrado:
-                Bullet.Area(transform.position, Class.skillValue, new HitPayload { Damage = 3, StunSeconds = 0.6f, Scaled = true }, this);
+                Bullet.Area(transform.position, Class.skillValue, new HitPayload { Damage = 2, StunSeconds = 0.5f, Scaled = true }, this);
                 if (Class.skillEffect != null) Instantiate(Class.skillEffect, transform.position, Quaternion.identity);
                 SkillFxRpc(transform.position);
                 ShakeIfLocal(0.2f);
                 break;
             case ClassSkill.TormentaAcero:
                 skillTimer = Class.skillDuration;
-                stormTicks = 5;
+                stormTicks = 6;
                 stormTimer = 0f;
                 break;
             case ClassSkill.Torreta:
@@ -900,7 +900,7 @@ public class HeroController : NetworkBehaviour
             Vector2 p = h.transform.position;
             float t = seg.sqrMagnitude > 0.001f ? Mathf.Clamp01(Vector2.Dot(p - from, seg) / seg.sqrMagnitude) : 0f;
             if (Vector2.Distance(p, from + seg * t) > 0.9f) continue;
-            Combat.Hit(h.GetComponent<Collider2D>(), new HitPayload { Damage = 3, Scaled = true }, seg.normalized, this);
+            Combat.Hit(h.GetComponent<Collider2D>(), new HitPayload { Damage = 4, Scaled = true }, seg.normalized, this);
         }
         var m = MiniOf(MiniSkill.Iaido);
         if (m != null && m.effect != null)
@@ -973,7 +973,7 @@ public class HeroController : NetworkBehaviour
                 float dist = Vector2.Distance(target.transform.position, pos);
                 Vector2 to = Dash(dir, Mathf.Max(0f, dist - 0.7f));
                 if (Vector2.Distance(to, target.transform.position) < 1.4f)
-                    Combat.Hit(target.GetComponent<Collider2D>(), new HitPayload { Damage = 1, StunSeconds = 1f, Scaled = true }, dir, this);
+                    Combat.Hit(target.GetComponent<Collider2D>(), new HitPayload { Damage = 1, StunSeconds = 0.7f, Scaled = true }, dir, this);
                 fxAt = to;
                 break;
             }
@@ -999,7 +999,7 @@ public class HeroController : NetworkBehaviour
                 break;
             }
             case MiniSkill.Bendicion:
-                ForAlliesNear(pos, 4f, h => { h.Health.Heal(2); h.Health.SetImmune(1.5f); });
+                ForAlliesNear(pos, 4f, h => { h.Health.Heal(2); h.Health.SetImmune(1f); });
                 break;
             case MiniSkill.PasoSombrio:
                 fxAt = Dash(AimDir, 3.5f);
@@ -1063,12 +1063,12 @@ public class HeroController : NetworkBehaviour
             }
             case MiniSkill.Diablillos:
                 if (m.prefab != null && m.prefab.TryGetComponent(out Imp imp))
-                    for (int i = 0; i < 3; i++)
+                    for (int i = 0; i < 2; i++)
                     {
-                        float a = i * 120f * Mathf.Deg2Rad;
+                        float a = i * 180f * Mathf.Deg2Rad;
                         Vector2 at = pos + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 0.8f;
                         if (GridNav.Instance != null && !GridNav.Instance.IsWalkable(at)) at = pos;
-                        Imp.SpawnServer(imp, at, this, 8f);
+                        Imp.SpawnServer(imp, at, this, 6f);
                     }
                 break;
             case MiniSkill.Iaido:

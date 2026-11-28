@@ -21,7 +21,7 @@ MonoBehaviour:
   energyCost: 2
   shake: 0.05
   chargeTime: 1.2
-  chargeMinDamage: 2
+  chargeMinDamage: 3
   projectile: {fileID: 1581766530289263534, guid: d91a6295052777146bd79d46d79c0293, type: 3}
   projectileSpeed: 18
   projectileCount: 1

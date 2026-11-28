@@ -268,7 +268,7 @@ MonoBehaviour:
   speed: 6
   sightRange: 8
   biteRange: 0.7
-  biteInterval: 0.8
+  biteInterval: 1
   damage: 1
   visual: {fileID: 6828108362682336089}
   biteEffect: {fileID: 4859891316775447299, guid: 690b6ee84ffe73a439c26a737e75a9eb, type: 3}

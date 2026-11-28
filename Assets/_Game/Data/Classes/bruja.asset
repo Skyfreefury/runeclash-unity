@@ -78,8 +78,8 @@ MonoBehaviour:
   extra:
     kind: 20
     name: Diablillos
-    description: "Invoca 3 diablillos durante 8 s que persiguen al rival m\xE1s cercano
-      y muerden 1."
+    description: "Invoca 2 diablillos durante 6 s que persiguen al rival m\xE1s cercano
+      y muerden 1 cada segundo."
     cooldown: 16
     prefab: {fileID: 7924629747654260930, guid: 1b0580f7abcbf0f48b8de0e16b0630a3, type: 3}
     effect: {fileID: 0}
