@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: arco_largo
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Arco largo
-  sprite: {fileID: -5313826246875584402, guid: 7af8db9b1dc534f4182d352043bda718, type: 3}
-  holdDistance: 0.35
+  sprite: {fileID: 9177099738244739533, guid: 3fbaeef51fdc0db4cb02d17f9a20c177, type: 3}
+  holdDistance: 0.037499994
   melee: 0
   damage: 5
   attacksPerSecond: 2

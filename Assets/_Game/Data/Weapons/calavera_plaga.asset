@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: calavera_plaga
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Calavera de plaga
-  sprite: {fileID: 4751592971830666110, guid: 143524541b63a7741bafdaeb8a5307ad, type: 3}
-  holdDistance: 0.35
+  sprite: {fileID: -6988555453548410959, guid: 4a60fc69f165b2149a5a53444e46f066, type: 3}
+  holdDistance: 0.13125
   melee: 0
   damage: 1
   attacksPerSecond: 1.5

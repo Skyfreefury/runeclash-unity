@@ -7,6 +7,8 @@ public class Crate : NetworkBehaviour, IDamageable
 {
     [SerializeField] int hits = 3;
     [SerializeField] SpriteRenderer sprite;
+    /// Se pone cuando le queda un golpe.
+    [SerializeField] Sprite crackedSprite;
 
     public static readonly System.Collections.Generic.List<Crate> All = new();
 
@@ -39,6 +41,8 @@ public class Crate : NetworkBehaviour, IDamageable
     {
         if (netHits.Value != lastHits) { lastHits = netHits.Value; flash = 0.1f; Sfx.Play("hit", transform.position, 0.4f); }
         flash -= Time.deltaTime;
-        if (sprite != null) sprite.color = flash > 0f ? new Color(1f, 0.7f, 0.7f) : Color.white;
+        if (sprite == null) return;
+        sprite.color = flash > 0f ? new Color(1f, 0.7f, 0.7f) : Color.white;
+        if (crackedSprite != null && netHits.Value == 1) sprite.sprite = crackedSprite;
     }
 }

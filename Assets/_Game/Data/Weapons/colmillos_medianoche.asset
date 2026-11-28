@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: colmillos_medianoche
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Colmillos de Medianoche
-  sprite: {fileID: -3267228144834792351, guid: 112b09ffbbaf1a247a0d027dce4d26d4, type: 3}
-  holdDistance: 0.4
+  sprite: {fileID: -3968254868816645290, guid: 55821c958c2bf964e945f92c1bb003f3, type: 3}
+  holdDistance: 0.35
   melee: 1
   damage: 2
   attacksPerSecond: 5

@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: maza_bendita
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Maza bendita
-  sprite: {fileID: -4519581290376263607, guid: 7025325d65110c34793fad6ec833668d, type: 3}
-  holdDistance: 0.5
+  sprite: {fileID: -1829007226586725092, guid: b90310a2cd7919f47a99ed102727c7fb, type: 3}
+  holdDistance: 0.475
   melee: 1
   damage: 3
   attacksPerSecond: 2

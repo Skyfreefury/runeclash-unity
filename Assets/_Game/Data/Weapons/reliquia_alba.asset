@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: reliquia_alba
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Reliquia del Alba
-  sprite: {fileID: -186304518871641837, guid: 632287ae009ac504db773a1b7764b04d, type: 3}
-  holdDistance: 0.4
+  sprite: {fileID: 4110318701980131303, guid: e1098177ba088e44a89276a05ca2230a, type: 3}
+  holdDistance: 0.225
   melee: 0
   damage: 2
   attacksPerSecond: 3

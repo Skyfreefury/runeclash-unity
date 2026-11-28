@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: escopeta
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Escopeta
-  sprite: {fileID: 1275589539659018210, guid: 0edf40ffcd50c854d8b5d93a74011712, type: 3}
-  holdDistance: 0.45
+  sprite: {fileID: 1732575787653606771, guid: 95f4126a0ee5683488c9f66abcb25ef9, type: 3}
+  holdDistance: 0.475
   melee: 0
   damage: 1
   attacksPerSecond: 1.6

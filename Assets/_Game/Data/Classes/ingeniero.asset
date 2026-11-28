@@ -14,12 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClassData
   displayName: Ingeniero
   role: "Da\xF1o a distancia"
-  body: {fileID: -3295834007632854175, guid: a4f30bcf442f5c04c942f1baa3289e9d, type: 3}
-  idleFrames: []
-  walkFrames: []
-  hurtFrames: []
-  deathFrames: []
-  portrait: {fileID: 0}
+  body: {fileID: -7451426116336585031, guid: 9ddf5eff24ad4dc439a3b1d964984275, type: 3}
+  idleFrames:
+  - {fileID: -7451426116336585031, guid: 9ddf5eff24ad4dc439a3b1d964984275, type: 3}
+  - {fileID: -4753702385071775785, guid: e3188738105b98040a4de4064fc4cf47, type: 3}
+  - {fileID: -4357705645274307756, guid: 7ed16120169b3ac41b78c1d41736f929, type: 3}
+  - {fileID: 2244847242733787956, guid: d58045ef8c754e84eabfc1a7feffa5db, type: 3}
+  walkFrames:
+  - {fileID: -5416954771106403007, guid: 73f14456eb654e547840c2b0a6c6ba49, type: 3}
+  - {fileID: 8681008312180965034, guid: d7837892f117ed54381961f5aaf4ecd3, type: 3}
+  - {fileID: 2863959778521798171, guid: 4ce86fec98c9423459a1eb1ca7f1b630, type: 3}
+  - {fileID: -6693976738416901944, guid: ee8a5f697b11f4d43a578dba5d5c2f18, type: 3}
+  - {fileID: 6270988069128106912, guid: 2407f934d5913964a972e2df9abad949, type: 3}
+  - {fileID: -7521193429440156453, guid: 363efbc8f4627a949ade547eed0782c7, type: 3}
+  hurtFrames:
+  - {fileID: -8061942938292623867, guid: 239adfaf23e10cb42a76f10f3289b91b, type: 3}
+  - {fileID: -7133009951968811308, guid: f78189b6c8ae4d5409cf5688006b074c, type: 3}
+  deathFrames:
+  - {fileID: 1108435101014577502, guid: d1e70a3145f85a240a0cfb136d142f83, type: 3}
+  - {fileID: -3567616763659658638, guid: 7624698586c9b9643af090d1581773bc, type: 3}
+  - {fileID: 4862867669580126175, guid: ee55f618afd27c44280779accd75892d, type: 3}
+  - {fileID: -883647884032685806, guid: fd65d8aed680a7147a580519c388a0e3, type: 3}
+  - {fileID: -5114315898061033704, guid: ac55f8c131b3d854ba00e56c789b4acf, type: 3}
+  portrait: {fileID: 6034796704566824609, guid: b5a84782437e09749b5a8f3d13994497, type: 3}
   maxHealth: 6
   maxShield: 4
   maxEnergy: 200

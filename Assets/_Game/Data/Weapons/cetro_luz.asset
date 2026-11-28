@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: cetro_luz
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Cetro de luz
-  sprite: {fileID: 2886222450823125739, guid: 96131960bf8864043a8d00287e21df97, type: 3}
-  holdDistance: 0.4
+  sprite: {fileID: -1404005073359210982, guid: 8da296d0690fcb941927cca06d61c4af, type: 3}
+  holdDistance: 0.4125
   melee: 0
   damage: 2
   attacksPerSecond: 2.6

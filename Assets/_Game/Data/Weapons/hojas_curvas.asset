@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: hojas_curvas
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Hojas curvas
-  sprite: {fileID: 6642529208365724166, guid: 558a9ba8aeabdf54c963c5cc12a5dc4f, type: 3}
-  holdDistance: 0.4
+  sprite: {fileID: 2138909691781839188, guid: b063530946e91004abad647f3a79c172, type: 3}
+  holdDistance: 0.35
   melee: 1
   damage: 2
   attacksPerSecond: 4

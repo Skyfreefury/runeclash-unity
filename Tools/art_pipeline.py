@@ -225,7 +225,7 @@ def downsample(a: np.ndarray, mask: np.ndarray, box, size: float) -> Image.Image
     return out
 
 
-def downsample_mode(a: np.ndarray, mask: np.ndarray, box, w: int, h: int) -> Image.Image:
+def downsample_mode(a: np.ndarray, mask: np.ndarray, box, w: int, h: int, cover: float = 0.3) -> Image.Image:
     """Reduce a w x h tomando en cada bloque el color más repetido (cuantizado a 16 niveles).
     Transparente si menos del 30% del bloque es dibujo. Conserva líneas finas mejor que el centro."""
     x0, y0, x1, y1 = box[:4]
@@ -238,14 +238,20 @@ def downsample_mode(a: np.ndarray, mask: np.ndarray, box, w: int, h: int) -> Ima
             bx0, bx1 = int(x0 + i * sx), max(int(x0 + i * sx) + 1, int(x0 + (i + 1) * sx))
             by0, by1 = int(y0 + j * sy), max(int(y0 + j * sy) + 1, int(y0 + (j + 1) * sy))
             m = mask[by0:by1, bx0:bx1]
-            if m.mean() < 0.3:
+            if m.mean() < cover:
                 continue
             cols = a[by0:by1, bx0:bx1][m][:, :3]
             q = (cols // 16).astype(np.int32)
             keys = q[:, 0] * 256 + q[:, 1] * 16 + q[:, 2]
             vals, counts = np.unique(keys, return_counts=True)
-            top = vals[np.argmax(counts)]
+            order = np.argsort(-counts)
+            top = vals[order[0]]
             c = cols[keys == top].mean(axis=0)
+            # En armas finas el contorno gana casi siempre: si el segundo color es claro y abundante, va él.
+            if c.mean() < 55 and len(order) > 1 and counts[order[1]] >= 0.6 * counts[order[0]]:
+                c2 = cols[keys == vals[order[1]]].mean(axis=0)
+                if c2.mean() > 70:
+                    c = c2
             px[i, j] = (int(c[0]), int(c[1]), int(c[2]), 255)
     return out
 
@@ -312,9 +318,53 @@ def prepare(path: Path, grid_lines: bool):
     bg = magenta_mask(a)
     opaque = ~bg
     if grid_lines:
+        r, g, b = a[..., 0], a[..., 1], a[..., 2]
         lum = a[..., :3].mean(axis=2)
-        opaque = remove_grid_lines(opaque, opaque & (lum < 70))
+        # La cuadrícula es morada oscura y se funde con el magenta: casi sin verde.
+        purple = (g < 0.4 * np.minimum(r, b)) & (r > 12)
+        opaque &= ~(purple & (r > 100) & (b > 100))
+        line = opaque & ((lum < 70) | purple)
+        opaque = remove_grid_lines(opaque, line)
+        # Lo que queda pegado a la línea (1 o 2 píxeles de borde fundido) también se va.
+        opaque = remove_grid_lines(opaque, opaque & purple, min_run=120)
     return a, opaque
+
+
+def grid_cells(a: np.ndarray, opaque: np.ndarray, margin: int = 14):
+    """Hojas con cuadrícula dibujada: cada celda limitada por líneas oscuras es un fotograma.
+    Devuelve filas de cajas con el dibujo de cada celda (sin celdas vacías) y lo que queda debajo
+    de la última línea (el retrato)."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    lum = a[..., :3].mean(axis=2)
+    line = (lum < 90) & (g < 0.45 * np.minimum(r, b) + 4)
+    h, w = line.shape
+    def longest(v):
+        best = run = 0
+        for x in v:
+            run = run + 1 if x else 0
+            best = max(best, run)
+        return best
+    # Una línea de la cuadrícula es una racha seguida de más de 500 píxeles; las botas no llegan.
+    hlines = bands(np.array([longest(row) > 500 for row in line]), min_gap=8, min_size=2)
+    out = []
+    for (_, y0), (y1, _) in zip(hlines, hlines[1:]):
+        if y1 - y0 < 60:
+            continue
+        vl = bands(line[y0:y1].mean(axis=0) > 0.85, min_gap=8, min_size=2)
+        row = []
+        for (_, x0), (x1, _) in zip(vl, vl[1:]):
+            cx0, cx1, cy0, cy1 = x0 + margin, x1 - margin, y0 + margin, y1 - margin
+            sub = opaque[cy0:cy1, cx0:cx1] & ~line[cy0:cy1, cx0:cx1]
+            if sub.sum() < 200:
+                continue
+            ys, xs = np.nonzero(sub)
+            row.append((cx0 + xs.min(), cy0 + ys.min(), cx0 + xs.max() + 1, cy0 + ys.max() + 1))
+        out.append(row)
+    below = opaque.copy()
+    below[:hlines[-1][1] + margin] = False
+    ys, xs = np.nonzero(below)
+    portrait = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1) if len(ys) else None
+    return out, portrait
 
 
 def place_on_canvas(frames, canvas_w, canvas_h, baseline):
@@ -329,13 +379,18 @@ def place_on_canvas(frames, canvas_w, canvas_h, baseline):
     return out
 
 
-def character(name: str, rows_spec: dict[str, int], body_height: int = 24, portrait_size: int = 32):
+def character(name: str, rows_spec: dict[str, int], body_height: int = 24, portrait_size: int = 32,
+              grid_lines: bool = False):
     """Hoja de personaje: filas reposo, andar, daño, muerte y retrato.
     La escala se elige para que el personaje de pie mida body_height píxeles de arte."""
     src = RAW / f"{name}_sheet.png"
-    a, opaque = prepare(src, grid_lines=False)
+    a, opaque = prepare(src, grid_lines=grid_lines)
     names = list(rows_spec)
-    _, rows = frame_boxes(opaque, list(rows_spec.values()))
+    if grid_lines:
+        rows, portrait = grid_cells(a, opaque)
+        rows = rows[:len(names) - 1] + [[portrait]]
+    else:
+        _, rows = frame_boxes(opaque, list(rows_spec.values()))
     idle_h = np.median([b[3] - b[1] for b in rows[0]])
     size = idle_h / body_height
     print(f"{name}: filas={[len(r) for r in rows]} esperado={list(rows_spec.values())} escala={size:.2f}px por píxel de arte")
@@ -368,39 +423,56 @@ def character(name: str, rows_spec: dict[str, int], body_height: int = 24, portr
 
 
 def weapons(sheet: str, targets: dict[str, int], crops: list[tuple[int, int, int, int]] | None = None,
-            erase: list[tuple[int, int, int, int]] = ()):
+            erase: list[tuple[int, int, int, int]] = (), grid_lines: bool = False,
+            rotate: dict[str, float] | None = None, flip: tuple[str, ...] = (), pink: bool = True,
+            cover: float = 0.3):
     """Hoja de armas. Sin crops, cada arma es una mancha conectada (ordenadas por filas).
-    Con crops, cada arma es el dibujo dentro de su recorte (para hojas con cuadrícula).
-    targets: nombre del arma y su longitud en píxeles de arte."""
+    Con crops, cada arma es el dibujo dentro de su recorte (para hojas con cuadrícula o con restos).
+    targets: nombre del arma y la longitud de su lado mayor en píxeles de arte.
+    rotate: grados en sentido antihorario para armas dibujadas en diagonal (giro antes de reducir).
+    flip: armas dibujadas mirando a la izquierda."""
+    rotate = rotate or {}
     src = RAW / f"{sheet}.png"
-    a, opaque = prepare(src, grid_lines=False)
+    a, opaque = prepare(src, grid_lines=grid_lines)
     for x0, y0, x1, y1 in erase:
         opaque[y0:y1, x0:x1] = False
+    if pink:
+        # Brillos fundidos con el fondo: rosas con más azul que verde.
+        r, g, b = a[..., 0], a[..., 1], a[..., 2]
+        opaque &= ~((r > 180) & (b > 120) & (b > g + 40))
     if crops is None:
         boxes = merge_close(components(opaque, min_pixels=600), gap=24)
         boxes = sorted(boxes, key=lambda b: -b[4])[:len(targets)]
-        ordered = [b for r in group_rows(boxes, tolerance=90) for b in r]
-    else:
-        ordered = []
-        lum = a[..., :3].mean(axis=2)
-        for x0, y0, x1, y1 in crops:
-            sub = opaque[y0:y1, x0:x1]
-            # Columnas de cuadrícula: casi enteras opacas y oscuras de arriba abajo del recorte.
-            dark = sub & (lum[y0:y1, x0:x1] < 70)
-            for cx in np.nonzero(dark.mean(axis=0) > 0.55)[0]:
-                sub[dark[:, cx], cx] = False
-            ys, xs = np.nonzero(sub)
-            ordered.append((x0 + xs.min(), y0 + ys.min(), x0 + xs.max() + 1, y0 + ys.max() + 1))
-    print(f"{sheet}: armas={len(ordered)}")
+        crops = [b[:4] for r in group_rows(boxes, tolerance=90) for b in r]
+    print(f"{sheet}: armas={len(crops)}")
     folder = OUT / "Weapons"
     folder.mkdir(parents=True, exist_ok=True)
+    lum = a[..., :3].mean(axis=2)
     result = {}
-    for (n, length), b in zip(targets.items(), ordered):
+    for (n, length), (x0, y0, x1, y1) in zip(targets.items(), crops):
+        sa = a[y0:y1, x0:x1].copy()
+        sub = opaque[y0:y1, x0:x1].copy()
+        # Columnas de cuadrícula: casi enteras opacas y oscuras de arriba abajo del recorte.
+        dark = sub & (lum[y0:y1, x0:x1] < 70)
+        for cx in np.nonzero(dark.mean(axis=0) > 0.55)[0]:
+            sub[dark[:, cx], cx] = False
+        if n in rotate:
+            rgba = sa.clip(0, 255).astype(np.uint8)
+            rgba[..., 3] = np.where(sub, 255, 0)
+            im = Image.fromarray(rgba).rotate(rotate[n], resample=Image.NEAREST, expand=True)
+            sa = np.array(im).astype(np.int16)
+            sub = sa[..., 3] > 0
+        ys, xs = np.nonzero(sub)
+        b = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
         bw, bh = b[2] - b[0], b[3] - b[1]
-        w = length
-        h = max(1, round(bh * length / bw))
-        img = downsample_mode(a, opaque, b, w, h)
+        if bw >= bh:
+            w, h = length, max(1, round(bh * length / bw))
+        else:
+            w, h = max(1, round(bw * length / bh)), length
+        img = downsample_mode(sa, sub, b, w, h, cover)
         img = fix_magenta_fringe(remove_specks(heal_gaps(remove_grid_remains(img))))
+        if n in flip:
+            img = img.transpose(Image.FLIP_LEFT_RIGHT)
         bbox = img.getbbox()
         if bbox:
             img = img.crop(bbox)
@@ -409,6 +481,130 @@ def weapons(sheet: str, targets: dict[str, int], crops: list[tuple[int, int, int
         print(f"  {n}: {img.size}")
     if DEBUG:
         preview(sheet, result)
+
+
+def sprites(sheet: str, items: dict[str, tuple[tuple[int, int, int, int], int]], cover: float = 0.3):
+    """Objetos sueltos de una hoja (efectos, objetos del mapa). items: nombre, recorte y lado mayor en
+    píxeles de arte. Se guardan en Art/Fx."""
+    a, opaque = prepare(RAW / f"{sheet}.png", grid_lines=False)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    # Brillos y halos fundidos con el magenta, claros u oscuros.
+    opaque &= ~((r > 180) & (b > 120) & (b > g + 40))
+    opaque &= ~((g < 0.5 * np.minimum(r, b)) & (r > 90) & (b > 90))
+    folder = OUT / "Fx"
+    folder.mkdir(parents=True, exist_ok=True)
+    result = {}
+    for n, ((x0, y0, x1, y1), length) in items.items():
+        sub = opaque[y0:y1, x0:x1]
+        ys, xs = np.nonzero(sub)
+        box = (x0 + xs.min(), y0 + ys.min(), x0 + xs.max() + 1, y0 + ys.max() + 1)
+        bw, bh = box[2] - box[0], box[3] - box[1]
+        w, h = (length, max(1, round(bh * length / bw))) if bw >= bh else (max(1, round(bw * length / bh)), length)
+        img = fix_magenta_fringe(remove_specks(downsample_mode(a, opaque, box, w, h, cover)))
+        bbox = img.getbbox()
+        if bbox:
+            img = img.crop(bbox)
+        img.save(folder / f"{n}.png")
+        result[n] = [img]
+        print(f"  {n}: {img.size}")
+    if DEBUG:
+        preview(sheet, result)
+    return result
+
+
+def darken(name: str, new: str, factor: float = 0.6):
+    """Copia oscurecida de un sprite de Fx (cofre abierto y vacío mientras no haya dibujo propio)."""
+    img = Image.open(OUT / "Fx" / f"{name}.png").convert("RGBA")
+    a = np.array(img).astype(np.float32)
+    a[..., :3] *= factor
+    Image.fromarray(a.clip(0, 255).astype(np.uint8)).save(OUT / "Fx" / f"{new}.png")
+
+
+def tint(name: str, color: tuple[int, int, int], alpha: float = 1.0):
+    """Pasa un sprite de Fx a un solo tono conservando la luz (zonas con halo rosado) y baja su opacidad."""
+    path = OUT / "Fx" / f"{name}.png"
+    a = np.array(Image.open(path).convert("RGBA")).astype(np.float32)
+    lum = a[..., :3].mean(axis=2, keepdims=True) / 255.0
+    a[..., :3] = np.clip(lum * 1.3, 0, 1) * np.array(color, dtype=np.float32)
+    a[..., 3] *= alpha
+    Image.fromarray(a.clip(0, 255).astype(np.uint8)).save(path)
+
+
+def fx_f7():
+    """Proyectiles, zonas y objetos del mapa de F7 (effects2.png y ui2-props.png, 2048x2048)."""
+    sprites("effects2", {
+        "arrow": ((80, 170, 610, 290), 12),
+        "bolt": ((760, 180, 1250, 280), 10),
+        "poison_orb": ((1520, 70, 1840, 400), 8),
+        "shadow_orb": ((170, 520, 520, 870), 10),
+        "bullet": ((860, 620, 1170, 760), 5),
+        "poison_cloud": ((1550, 575, 1795, 825), 32),
+        "consecration": ((95, 1060, 585, 1345), 40),
+        "aegis": ((1455, 1515, 1895, 1955), 18),
+        "heal": ((175, 1575, 505, 1905), 9),
+    }, cover=0.25)
+    sprites("ui2-props", {
+        "trap": ((145, 200, 395, 340), 12),
+        "turret": ((650, 110, 950, 410), 14),
+        "crate": ((1120, 140, 1370, 390), 14),
+        "crate_cracked": ((1400, 140, 1650, 390), 14),
+        "chest": ((120, 580, 420, 860), 16),
+        "central_chest": ((590, 550, 1010, 880), 24),
+        "shard": ((1300, 570, 1460, 830), 8),
+        "health_orb": ((1710, 580, 1850, 720), 7),
+        "energy_orb": ((1630, 720, 1770, 860), 7),
+    })
+    tint("consecration", (255, 214, 110), 0.6)
+    tint("poison_cloud", (130, 235, 90), 0.75)
+    darken("chest", "chest_open")
+    # Hojas de F2 (effects.png y ui.png): lo que se usa como sprite fijo.
+    sprites("effects", {
+        "arcane_orb": ((330, 34, 490, 190), 7),
+        "hit_spark": ((540, 890, 670, 1020), 7),
+        "shield": ((530, 1520, 670, 1680), 12),
+        "rune": ((540, 1690, 660, 1834), 9),
+    })
+    sprites("ui", {"crosshair": ((890, 1190, 1160, 1460), 11)})
+    darken("central_chest", "central_chest_open")
+
+
+def tiles(sheet: str, items: dict[str, tuple[tuple[int, int, int, int], float]], size: int = 16,
+          shade: dict[str, float] | None = None):
+    """Casillas de 16x16. Cada recorte se encoge por dentro (inset, fracción por lado) para quitar el
+    contorno y los bordes irregulares, así la casilla repite sin costuras visibles. Se guardan en Art/Tiles."""
+    a = load_rgba(RAW / f"{sheet}.png")
+    folder = OUT / "Tiles"
+    folder.mkdir(parents=True, exist_ok=True)
+    for n, ((x0, y0, x1, y1), inset) in items.items():
+        dx, dy = int((x1 - x0) * inset), int((y1 - y0) * inset)
+        box = (x0 + dx, y0 + dy, x1 - dx, y1 - dy)
+        mask = np.ones(a.shape[:2], dtype=bool)
+        img = downsample_mode(a, mask, box, size, size, 0.0)
+        # Suelos claros se oscurecen para que los héroes destaquen.
+        if shade and n in shade:
+            arr = np.array(img).astype(np.float32)
+            arr[..., :3] *= shade[n]
+            img = Image.fromarray(arr.clip(0, 255).astype(np.uint8))
+        img.save(folder / f"{n}.png")
+        print(f"  {n}: {img.size}")
+
+
+def tiles_maps():
+    """Suelos y muros de la Fortaleza y del Coliseo (2048x2048)."""
+    tiles("tiles_fortress", {
+        "floor_a": ((120, 80, 376, 364), 0.08),
+        "floor_b": ((444, 80, 704, 364), 0.08),
+        "floor_blue": ((120, 406, 376, 660), 0.08),
+        "floor_red": ((1054, 406, 1312, 660), 0.08),
+        "wall": ((120, 694, 376, 940), 0.03),
+    }, shade={"floor_a": 0.6, "floor_b": 0.6, "floor_blue": 0.7, "floor_red": 0.7})
+    tiles("tiles_coliseum", {
+        "floor_forest": ((90, 80, 400, 380), 0.14),
+        "floor_mine": ((90, 424, 400, 724), 0.14),
+        "floor_swamp": ((90, 780, 400, 1070), 0.14),
+        "floor_snow": ((90, 1156, 400, 1444), 0.14),
+        "floor_sand": ((90, 1540, 400, 1840), 0.14),
+    }, shade={"floor_forest": 0.75, "floor_mine": 0.8, "floor_swamp": 0.85, "floor_snow": 0.62, "floor_sand": 0.68})
 
 
 def preview(name: str, frames: dict):
@@ -428,12 +624,41 @@ def preview(name: str, frames: dict):
 
 ANIMS = {"idle": 4, "walk": 6, "hurt": 2, "death": 5, "portrait": 1}
 
+def weapons_f7():
+    """Armas de las 6 clases de F7. Recortes medidos sobre las hojas de 2048x2048."""
+    weapons("paladin_weapons", {"martillo_hierro": 18, "martillo_guerra": 20, "maza_bendita": 20, "martillo_ocaso": 22},
+            crops=[(80, 170, 750, 505), (1020, 70, 1795, 585), (85, 850, 830, 1140), (1030, 950, 1840, 1225)],
+            erase=[(745, 850, 1010, 935), (1060, 840, 1460, 960)], grid_lines=True)
+    weapons("rogue_weapons", {"dagas_gemelas": 12, "dagas_venenosas": 12, "hojas_curvas": 16, "colmillos_medianoche": 16},
+            crops=[(110, 100, 925, 340), (1130, 100, 1940, 340), (80, 1080, 945, 1430), (1100, 1080, 1975, 1420)])
+    weapons("huntress_weapons", {"arco_corto": 20, "ballesta": 18, "arco_largo": 26, "arco_halcon": 26},
+            crops=[(390, 50, 655, 770), (1070, 115, 2015, 635), (170, 880, 865, 1990), (1125, 865, 1900, 1940)],
+            rotate={"arco_largo": 30, "arco_halcon": 33}, cover=0.12)
+    weapons("witch_weapons", {"varita_maldita": 14, "cetro_sombras": 18, "calavera_plaga": 12, "grimorio_vacio": 12},
+            crops=[(100, 110, 935, 935), (1100, 120, 1930, 945), (220, 1090, 865, 1980), (1110, 1200, 1980, 1900)],
+            rotate={"varita_maldita": -45, "cetro_sombras": -45})
+    weapons("priest_weapons", {"cetro_luz": 18, "baculo_plata": 20, "incensario": 14, "reliquia_alba": 12},
+            crops=[(100, 110, 925, 945), (1100, 130, 1920, 945), (300, 1100, 730, 1940), (1100, 1175, 1960, 1920)],
+            rotate={"cetro_luz": -45, "baculo_plata": -45})
+    weapons("engineer_weapons", {"pistola": 13, "escopeta": 20, "subfusil": 15, "canon_rebote": 18},
+            crops=[(140, 280, 900, 780), (1060, 380, 1995, 650), (130, 1275, 895, 1775), (1070, 1280, 2005, 1765)],
+            erase=[(100, 560, 470, 940), (1580, 130, 1920, 395), (1100, 620, 1440, 660)],
+            flip=("pistola", "escopeta", "subfusil"))
+
+
 if __name__ == "__main__":
     character("knight", ANIMS)
     character("mage", ANIMS)
-    weapons("knight_weapons", {"espada_larga": 20, "mandoble": 24, "hacha_guerra": 18, "juramento_alba": 24})
+    # Las hojas de F7 traen cuadrícula oscura entre fotogramas.
+    for cls in ("paladin", "rogue", "huntress", "witch", "engineer"):
+        if (RAW / f"{cls}_sheet.png").exists():
+            character(cls, ANIMS, grid_lines=True)
+    weapons("knight_weapons", {"espada_larga": 20, "mandoble": 24, "hacha_guerra": 18, "juramento_alba": 24}, pink=False)
     # La hoja del mago trae cuadrícula, un caballero tumbado bajo el bastón de meteoros y una nube suelta:
     # cada arma se recorta a mano y se borran los restos.
     weapons("mage_weapons", {"baston_arcano": 30, "baston_escarcha": 30, "varita_rayo": 18, "baston_meteoros": 32},
             crops=[(130, 100, 1265, 312), (130, 480, 1265, 700), (130, 840, 870, 1050), (130, 1195, 1600, 1550)],
-            erase=[(455, 1428, 790, 1530)])
+            erase=[(455, 1428, 790, 1530)], pink=False)
+    weapons_f7()
+    fx_f7()
+    tiles_maps()

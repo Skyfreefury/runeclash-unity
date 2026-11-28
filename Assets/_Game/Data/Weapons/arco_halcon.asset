@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: arco_halcon
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Arco del Halc\xF3n"
-  sprite: {fileID: -1961122865461338712, guid: 35c33a38f4ee8284193b53c11033e452, type: 3}
-  holdDistance: 0.35
+  sprite: {fileID: 3671900160099554349, guid: 22516d2cd80ac38468726a1530f96afb, type: 3}
+  holdDistance: 0.037499994
   melee: 0
   damage: 4
   attacksPerSecond: 3

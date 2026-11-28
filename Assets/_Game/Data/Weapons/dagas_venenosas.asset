@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: dagas_venenosas
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Dagas venenosas
-  sprite: {fileID: 1614860934970821444, guid: 22dae9d967b9f7941b4fbdab11d721be, type: 3}
-  holdDistance: 0.35
+  sprite: {fileID: 3962498935626828837, guid: 49923d3df5a1c6b418346c130791990a, type: 3}
+  holdDistance: 0.225
   melee: 1
   damage: 1
   attacksPerSecond: 5

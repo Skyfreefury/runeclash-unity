@@ -74,8 +74,8 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1, y: 0.6875}
-    newSize: {x: 1, y: 0.6875}
+    oldSize: {x: 1, y: 0.9375}
+    newSize: {x: 1, y: 0.9375}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -131,12 +131,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 80887322275887844, guid: 621cf369fa2d581488a8e754e789041b, type: 3}
+  m_Sprite: {fileID: -6834524911116659543, guid: 84844c9f838d63a4aa202f6ab1e0659a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 0.6875}
+  m_Size: {x: 1, y: 0.9375}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -237,5 +237,5 @@ MonoBehaviour:
   refill: 60
   openRadius: 1.15
   sprite: {fileID: 7809926821575845328}
-  closedSprite: {fileID: 80887322275887844, guid: 621cf369fa2d581488a8e754e789041b, type: 3}
-  openSprite: {fileID: -7420185212081706498, guid: cadcc4d6a8ee0384f8d56aa745e6c08c, type: 3}
+  closedSprite: {fileID: -6834524911116659543, guid: 84844c9f838d63a4aa202f6ab1e0659a, type: 3}
+  openSprite: {fileID: -7420185212081706498, guid: fec8676afd594c44d8df2c76eea4e593, type: 3}

@@ -73,8 +73,8 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 0.875, y: 0.875}
-    newSize: {x: 0.875, y: 0.875}
+    oldSize: {x: 0.8125, y: 0.875}
+    newSize: {x: 0.8125, y: 0.875}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -130,12 +130,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1163504838602118676, guid: f9c18c5fece925a4fba844768de0f1ce, type: 3}
+  m_Sprite: {fileID: -1163504838602118676, guid: 115eb7d497b347a428e26071f01042e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 0.875, y: 0.875}
+  m_Size: {x: 0.8125, y: 0.875}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -182,3 +182,4 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   hits: 3
   sprite: {fileID: 2957899361206665108}
+  crackedSprite: {fileID: -7397662377816033838, guid: 64c3216e1c67961438069cd0d74a8eab, type: 3}

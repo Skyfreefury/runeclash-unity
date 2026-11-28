@@ -305,8 +305,8 @@ public static partial class PrototypeSetup
         SetFloat(bulletSmall, "lifetime", 1f);
         var pellet = MakeBullet("Perdigon", SpriteFromRows("pellet", PelletRows), spark, new Color(1f, 0.8f, 0.4f));
         SetFloat(pellet, "lifetime", 0.45f);
-        var poisonOrb = MakeBullet("OrbeVeneno", Recolor("poison_orb", ArcaneOrbRows, "MP", "Zz"), spark, new Color(0.5f, 1f, 0.4f));
-        var shadowOrb = MakeBullet("OrbeSombra", Recolor("shadow_orb", MeteorRows, "NnY", "MDP"), spark, new Color(0.6f, 0.3f, 1f));
+        var poisonOrb = MakeBullet("OrbeVeneno", Art("Fx/poison_orb", Recolor("poison_orb", ArcaneOrbRows, "MP", "Zz")), spark, new Color(0.5f, 1f, 0.4f));
+        var shadowOrb = MakeBullet("OrbeSombra", Art("Fx/shadow_orb", Recolor("shadow_orb", MeteorRows, "NnY", "MDP")), spark, new Color(0.6f, 0.3f, 1f));
         SetFloat(shadowOrb, "lifetime", 2.2f);
         var lightBolt = MakeBullet("RayoLuz", Recolor("light_bolt", BoltRows, "Y", "W"), spark, new Color(1f, 1f, 0.8f));
         SetFloat(lightBolt, "lifetime", 0.9f);
@@ -314,23 +314,24 @@ public static partial class PrototypeSetup
         SetFloat(bounceBall, "lifetime", 2.2f);
 
         // Objetos de red de las habilidades
-        var consecration = MakeZonePrefab("ZonaConsagracion", Disk(80, new Color32(255, 224, 120, 90)), 2.5f, 3f, 1, 1, 0);
-        var plagueCloud = MakeZonePrefab("NubeVeneno", Disk(52, new Color32(120, 230, 90, 90)), 1.6f, 3f, 0, 0, 2);
-        var trap = MakeTrapPrefab(SpriteFromRows("trap", TrapRows));
-        var turret = MakeEngineerTurretPrefab(turretSprite, bulletSmall);
+        var consecration = MakeZonePrefab("ZonaConsagracion", Disk(80, new Color32(255, 224, 120, 90)), 2.5f, 3f, 1, 1, 0, "Fx/consecration");
+        var plagueCloud = MakeZonePrefab("NubeVeneno", Disk(52, new Color32(120, 230, 90, 90)), 1.6f, 3f, 0, 0, 2, "Fx/poison_cloud");
+        var trap = MakeTrapPrefab(Art("Fx/trap", SpriteFromRows("trap", TrapRows)));
+        var turret = MakeEngineerTurretPrefab(Art("Fx/turret", turretSprite), bulletSmall);
         var drainFx = MakeEffect("DrenarFx", Recolor("drain_fx", SparkRows, "YWN", "ZZz"), 0.2f, new Color(0.5f, 1f, 0.4f), 1f, 1.2f);
-        var aegisFx = MakeEffect("EgidaFx", SpriteFromTexture("aegis_ring", RingTexture(24, 8f, 11f, Palette['Y'])), 0.35f, new Color(1f, 0.9f, 0.5f), 1.2f, 1.8f);
+        var aegisFx = MakeEffect("EgidaFx", Art("Fx/aegis", SpriteFromTexture("aegis_ring", RingTexture(24, 8f, 11f, Palette['Y']))), 0.35f, new Color(1f, 0.9f, 0.5f), 1.2f, 1.8f);
 
         // Cajas, cofres, esquirlas y orbes
-        MakeCratePrefab(SpriteFromRows("crate", CrateRows));
-        var chestClosed = SpriteFromRows("chest_closed", ChestClosedRows);
-        var chestOpen = SpriteFromRows("chest_open", ChestOpenRows);
+        var crateS = SpriteFromRows("crate", CrateRows);
+        MakeCratePrefab(Art("Fx/crate", crateS), Art("Fx/crate_cracked", crateS));
+        var chestClosed = Art("Fx/chest", SpriteFromRows("chest_closed", ChestClosedRows));
+        var chestOpen = Art("Fx/chest_open", SpriteFromRows("chest_open", ChestOpenRows));
         MakeChestPrefab("Chest", chestClosed, chestOpen, false);
-        MakeChestPrefab("CentralChest", Recolor("central_chest_closed", ChestClosedRows, "Xx", "Aa"),
-            Recolor("central_chest_open", ChestOpenRows, "Xx", "Aa"), true);
-        MakePickupPrefab("Shard", SpriteFromRows("shard", ShardRows), PickupKind.Esquirla, new Color(0.5f, 0.85f, 1f));
-        MakePickupPrefab("HealthOrb", SpriteFromRows("health_orb", OrbRows), PickupKind.OrbeVida, new Color(1f, 0.35f, 0.35f));
-        MakePickupPrefab("EnergyOrb", Recolor("energy_orb", OrbRows, "Rb", "Cc"), PickupKind.OrbeEnergia, new Color(0.4f, 0.7f, 1f));
+        MakeChestPrefab("CentralChest", Art("Fx/central_chest", Recolor("central_chest_closed", ChestClosedRows, "Xx", "Aa")),
+            Art("Fx/central_chest_open", Recolor("central_chest_open", ChestOpenRows, "Xx", "Aa")), true);
+        MakePickupPrefab("Shard", Art("Fx/shard", SpriteFromRows("shard", ShardRows)), PickupKind.Esquirla, new Color(0.5f, 0.85f, 1f));
+        MakePickupPrefab("HealthOrb", Art("Fx/health_orb", SpriteFromRows("health_orb", OrbRows)), PickupKind.OrbeVida, new Color(1f, 0.35f, 0.35f));
+        MakePickupPrefab("EnergyOrb", Art("Fx/energy_orb", Recolor("energy_orb", OrbRows, "Rb", "Cc")), PickupKind.OrbeEnergia, new Color(0.4f, 0.7f, 1f));
 
         // ---------- Paladina ----------
         var p1 = MakeWeapon("martillo_hierro", w =>
@@ -550,10 +551,14 @@ public static partial class PrototypeSetup
 
     // ---------- Prefabs de red de F7 ----------
 
-    static GameObject MakeZonePrefab(string name, Texture2D tex, float radius, float duration, int heal, int damage, int poison)
+    static GameObject MakeZonePrefab(string name, Texture2D tex, float radius, float duration, int heal, int damage, int poison,
+        string art = null)
     {
         int texWidth = tex.width;
         var sprite = SpriteFromTexture(name.ToLowerInvariant(), tex);
+        // Con dibujo propio se usa ese sprite y su ancho.
+        var artSprite = art != null ? Art(art, null) : null;
+        if (artSprite != null) { sprite = artSprite; texWidth = (int)artSprite.rect.width; }
         var root = new GameObject(name);
         var sr = root.AddComponent<SpriteRenderer>();
         sr.sprite = sprite;
@@ -601,7 +606,7 @@ public static partial class PrototypeSetup
         return SavePrefab(root, "EngineerTurret");
     }
 
-    static void MakeCratePrefab(Sprite sprite)
+    static void MakeCratePrefab(Sprite sprite, Sprite cracked)
     {
         var root = new GameObject("Crate");
         var box = root.AddComponent<BoxCollider2D>();
@@ -610,7 +615,9 @@ public static partial class PrototypeSetup
         sr.sprite = sprite;
         sr.sortingOrder = HeroOrder - 2;
         root.AddComponent<NetworkObject>();
-        Set(root.AddComponent<Crate>(), "sprite", sr);
+        var crate = root.AddComponent<Crate>();
+        Set(crate, "sprite", sr);
+        Set(crate, "crackedSprite", cracked);
         SavePrefab(root, "Crate");
     }
 
@@ -732,7 +739,7 @@ public static partial class PrototypeSetup
             MakeFloorTile("floor_swamp", 71, new Color32(44, 66, 70, 255)),
             MakeFloorTile("floor_snow", 73, new Color32(112, 120, 140, 255)),
         };
-        var arena = AssetDatabase.LoadAssetAtPath<Tile>($"{TileDir}/floor_a.asset");
+        var arena = MakeFloorTile("floor_sand", 79, new Color32(120, 104, 80, 255));
         for (int x = -half; x < half; x++)
         for (int y = -half; y < half; y++)
         {
@@ -806,7 +813,7 @@ public static partial class PrototypeSetup
 
     static Tile MakeFloorTile(string name, int seed, Color32 color)
     {
-        MakeTile(name, SpriteFromTexture(name, FloorTexture(seed, color)), Tile.ColliderType.None);
+        MakeTile(name, Art($"Tiles/{name}", SpriteFromTexture(name, FloorTexture(seed, color))), Tile.ColliderType.None);
         return AssetDatabase.LoadAssetAtPath<Tile>($"{TileDir}/{name}.asset");
     }
 

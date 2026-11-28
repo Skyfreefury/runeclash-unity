@@ -14,12 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClassData
   displayName: Cazadora
   role: "Da\xF1o a distancia"
-  body: {fileID: -474347607228675958, guid: 6a11524e036bf2247a63fec095d6134d, type: 3}
-  idleFrames: []
-  walkFrames: []
-  hurtFrames: []
-  deathFrames: []
-  portrait: {fileID: 0}
+  body: {fileID: -7451426116336585031, guid: 83392f0431cb13246b8a93c2f8d0a5f6, type: 3}
+  idleFrames:
+  - {fileID: -7451426116336585031, guid: 83392f0431cb13246b8a93c2f8d0a5f6, type: 3}
+  - {fileID: -4753702385071775785, guid: d716387ec671b2e4aa5ae62c9896630e, type: 3}
+  - {fileID: -4357705645274307756, guid: 42cb1cf7b0e96904a8cd1885fd227f71, type: 3}
+  - {fileID: 2244847242733787956, guid: 735a1c0819cbf2b4d877a639b5db0170, type: 3}
+  walkFrames:
+  - {fileID: -5416954771106403007, guid: eac794b27deac9c469954cf4b87239ed, type: 3}
+  - {fileID: 8681008312180965034, guid: e238e691cf06d2e4894b11c9bec5b932, type: 3}
+  - {fileID: 2863959778521798171, guid: ed759e5b3acb709498c3352a49973130, type: 3}
+  - {fileID: -6693976738416901944, guid: 6b7a693491e907f4784b7256fdc063f6, type: 3}
+  - {fileID: 6270988069128106912, guid: 3ad3b8131ee0f5e49b79bec5577f6e02, type: 3}
+  - {fileID: -7521193429440156453, guid: ffd7934c9c3344244b3a3f9b9baf0374, type: 3}
+  hurtFrames:
+  - {fileID: -8061942938292623867, guid: 47c133aafc7274142960178a98bcb8ac, type: 3}
+  - {fileID: -7133009951968811308, guid: dee1f20d4ca812548b1017dab59aad54, type: 3}
+  deathFrames:
+  - {fileID: 1108435101014577502, guid: 7c20b7f0bb76bdd4b8351210e5d6e62f, type: 3}
+  - {fileID: -3567616763659658638, guid: 4882f6ffe30599a4ebd41898bf6855b3, type: 3}
+  - {fileID: 4862867669580126175, guid: fae7cf80458e4894f9adba7592a779a6, type: 3}
+  - {fileID: -883647884032685806, guid: d7fda154b2da6ca4b8adac4ff8f122fe, type: 3}
+  - {fileID: -5114315898061033704, guid: bf5bdd32c0017e0498c75ea2b189c916, type: 3}
+  portrait: {fileID: 6034796704566824609, guid: fa442470150bd5a438395ad2c3cd378c, type: 3}
   maxHealth: 6
   maxShield: 4
   maxEnergy: 180

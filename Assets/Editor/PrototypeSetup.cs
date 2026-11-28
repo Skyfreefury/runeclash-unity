@@ -310,13 +310,13 @@ public static partial class PrototypeSetup
         var greatsword = SpriteFromRows("greatsword", GreatswordRows);
         var arcaneStaff = SpriteFromRows("arcane_staff", ArcaneStaffRows);
         var frostStaff = SpriteFromRows("frost_staff", FrostStaffRows);
-        var arcaneOrb = SpriteFromRows("arcane_orb", ArcaneOrbRows);
+        var arcaneOrb = Art("Fx/arcane_orb", SpriteFromRows("arcane_orb", ArcaneOrbRows));
         var frostOrb = SpriteFromRows("frost_orb", FrostOrbRows);
         var turretBullet = SpriteFromRows("turret_bullet", TurretBulletRows);
-        var shield = SpriteFromRows("shield", ShieldRows);
+        var shield = Art("Fx/shield", SpriteFromRows("shield", ShieldRows));
         var flash = SpriteFromRows("muzzle_flash", FlashRows);
-        var spark = SpriteFromRows("hit_spark", SparkRows);
-        var crosshair = SpriteFromRows("crosshair", CrosshairRows);
+        var spark = Art("Fx/hit_spark", SpriteFromRows("hit_spark", SparkRows));
+        var crosshair = Art("Fx/crosshair", SpriteFromRows("crosshair", CrosshairRows));
         var dummy = SpriteFromRows("dummy", DummyRows);
         var turret = SpriteFromRows("turret", TurretRows);
         var slash = SpriteFromTexture("slash", SlashTexture());
@@ -325,11 +325,11 @@ public static partial class PrototypeSetup
         var floorB = SpriteFromTexture("floor_b", FloorTexture(29));
         var wall = SpriteFromTexture("wall", WallTexture());
 
-        MakeTile("floor_a", floorA, Tile.ColliderType.None);
-        MakeTile("floor_b", floorB, Tile.ColliderType.None);
-        MakeTile("wall", wall, Tile.ColliderType.Grid);
-        MakeTile("floor_blue", SpriteFromTexture("floor_blue", FloorTexture(41, new Color32(52, 62, 96, 255))), Tile.ColliderType.None);
-        MakeTile("floor_red", SpriteFromTexture("floor_red", FloorTexture(53, new Color32(92, 52, 62, 255))), Tile.ColliderType.None);
+        MakeTile("floor_a", Art("Tiles/floor_a", floorA), Tile.ColliderType.None);
+        MakeTile("floor_b", Art("Tiles/floor_b", floorB), Tile.ColliderType.None);
+        MakeTile("wall", Art("Tiles/wall", wall), Tile.ColliderType.Grid);
+        MakeTile("floor_blue", Art("Tiles/floor_blue", SpriteFromTexture("floor_blue", FloorTexture(41, new Color32(52, 62, 96, 255)))), Tile.ColliderType.None);
+        MakeTile("floor_red", Art("Tiles/floor_red", SpriteFromTexture("floor_red", FloorTexture(53, new Color32(92, 52, 62, 255)))), Tile.ColliderType.None);
         MakeTile("gate", SpriteFromTexture("gate", GateTexture()), Tile.ColliderType.Grid);
         SpriteFromTexture("team_ring", RingEllipse());
 
@@ -386,7 +386,7 @@ public static partial class PrototypeSetup
         });
 
         // Runas, legendarias y sus efectos (F4)
-        var runeSprite = SpriteFromRows("rune", RuneRows);
+        var runeSprite = Art("Fx/rune", SpriteFromRows("rune", RuneRows));
         var meteorSprite = SpriteFromRows("meteor", MeteorRows);
         var blast = SpriteFromTexture("explosion", RingTexture(40, 12f, 19f, Palette['N']));
         var waveSprite = SpriteFromTexture("light_wave", SlashTexture());

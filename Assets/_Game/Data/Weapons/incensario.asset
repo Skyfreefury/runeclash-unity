@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: incensario
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Incensario
-  sprite: {fileID: 3492842687125234050, guid: 6b2a0d5c1f082514ca9cdbefd94eb8cc, type: 3}
-  holdDistance: 0.4
+  sprite: {fileID: -4206321377221513491, guid: 84f8438109eb79d489d59edf20328302, type: 3}
+  holdDistance: 0.068749994
   melee: 1
   damage: 2
   attacksPerSecond: 1.5

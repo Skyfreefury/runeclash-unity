@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: varita_maldita
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Varita maldita
-  sprite: {fileID: -6932970624644372622, guid: e3aa463b079467e488e542754468a464, type: 3}
-  holdDistance: 0.35
+  sprite: {fileID: -1222810867458041007, guid: add3e9770e859764cb0f63c3aaa82f70, type: 3}
+  holdDistance: 0.25625
   melee: 0
   damage: 1
   attacksPerSecond: 3

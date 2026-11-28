@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: dagas_gemelas
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Dagas gemelas
-  sprite: {fileID: 1872732258777413398, guid: af86cf81e64d00d44af0e1c5441ac73a, type: 3}
-  holdDistance: 0.35
+  sprite: {fileID: 4770312017855239420, guid: be97b8356d2d2d245970d87209bea1f0, type: 3}
+  holdDistance: 0.225
   melee: 1
   damage: 1
   attacksPerSecond: 6

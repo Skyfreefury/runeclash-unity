@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: arco_corto
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Arco corto
-  sprite: {fileID: 3829446090001031036, guid: c5a46775d4abc334d94590b1d93c20a7, type: 3}
-  holdDistance: 0.35
+  sprite: {fileID: -7281904759238075061, guid: 57238ff56ecddff4fa7b1ac0bf1edf62, type: 3}
+  holdDistance: 0.068749994
   melee: 0
   damage: 3
   attacksPerSecond: 3

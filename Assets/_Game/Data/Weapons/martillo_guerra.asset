@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: martillo_guerra
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Martillo de guerra
-  sprite: {fileID: -4058254226774239134, guid: fd04527d291e81841bffee3895b70328, type: 3}
-  holdDistance: 0.55
+  sprite: {fileID: -1519605764916152626, guid: 8ee98f06bd0a1dd43a91206a30979570, type: 3}
+  holdDistance: 0.475
   melee: 1
   damage: 4
   attacksPerSecond: 1.5

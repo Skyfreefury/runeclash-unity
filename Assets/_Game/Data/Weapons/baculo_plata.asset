@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: baculo_plata
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "B\xE1culo de plata"
-  sprite: {fileID: 254206954267353940, guid: 1a4cdd0e63efd904e8cd43fa670667a1, type: 3}
-  holdDistance: 0.4
+  sprite: {fileID: 4124617891322207497, guid: b6c0d6a24e84fb6449e336d998935a37, type: 3}
+  holdDistance: 0.475
   melee: 0
   damage: 1
   attacksPerSecond: 8

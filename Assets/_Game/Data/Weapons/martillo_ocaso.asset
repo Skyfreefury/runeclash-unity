@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: martillo_ocaso
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Martillo del Ocaso
-  sprite: {fileID: 7206162260536872592, guid: 67a141c01548d2a4080ebc85dba07bd9, type: 3}
-  holdDistance: 0.55
+  sprite: {fileID: -6961381908805915894, guid: ab3c0ab3e3971fc488fcb9797446d9fb, type: 3}
+  holdDistance: 0.50625
   melee: 1
   damage: 4
   attacksPerSecond: 1.8
