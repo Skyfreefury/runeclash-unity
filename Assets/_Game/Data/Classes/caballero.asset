@@ -67,3 +67,19 @@ MonoBehaviour:
   skillPrefab: {fileID: 0}
   skillEffect: {fileID: 0}
   passive: 
+  quick:
+    kind: 1
+    name: Carga
+    description: Avanza 4 casillas; el rival que encuentra recibe 1 y queda aturdido
+      0,4 s.
+    cooldown: 10
+    prefab: {fileID: 0}
+    effect: {fileID: 1837800024305590986, guid: ac577894ba913db42babaf75d6746c5e, type: 3}
+  extra:
+    kind: 2
+    name: Grito de guerra
+    description: "\xC9l y los aliados a 4 casillas ganan 2 de escudo extra y un 25%
+      de velocidad 3 s."
+    cooldown: 14
+    prefab: {fileID: 0}
+    effect: {fileID: 5828892507262405091, guid: f4569d155e892c84f9a266398cd1c483, type: 3}

@@ -67,3 +67,18 @@ MonoBehaviour:
   skillPrefab: {fileID: 0}
   skillEffect: {fileID: 0}
   passive: 
+  quick:
+    kind: 3
+    name: Nova de escarcha
+    description: Los rivales a 2,5 casillas reciben 1 y quedan inmovilizados 1,2
+      s.
+    cooldown: 9
+    prefab: {fileID: 0}
+    effect: {fileID: 6313449658965589553, guid: 7cfcebfb69456ec4198728235e7d9668, type: 3}
+  extra:
+    kind: 4
+    name: "Escudo de man\xE1"
+    description: "Gasta 40 de energ\xEDa y gana 3 de escudo extra."
+    cooldown: 12
+    prefab: {fileID: 0}
+    effect: {fileID: 5828892507262405091, guid: f4569d155e892c84f9a266398cd1c483, type: 3}

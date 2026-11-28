@@ -19,6 +19,8 @@ public class Weapon : MonoBehaviour
     public WeaponData Data { get; private set; }
     /// Mejoras del héroe; las pone HeroController en todos los ordenadores.
     public UpgradeSet Mods { get; set; }
+    /// Sobrecarga del Ingeniero: multiplica la cadencia mientras dura.
+    public float RateBoost { get; set; } = 1f;
     /// Carga actual de 0 a 1 (arcos), para la interfaz.
     public float Charge01 => Data != null && Data.chargeTime > 0f ? Mathf.Clamp01(chargeTime / Data.chargeTime) : 0f;
 
@@ -39,7 +41,14 @@ public class Weapon : MonoBehaviour
     Vector2 aimDir = Vector2.right;
     readonly HashSet<IDamageable> struck = new();
 
-    void Awake() => flash.enabled = false;
+    void Awake() => SetFlash(false);
+
+    /// El fogonazo lleva una luz en el mismo objeto: se apaga el objeto entero, no solo el sprite,
+    /// o la luz se queda encendida y delata al héroe (Sombra de la Pícara).
+    void SetFlash(bool on)
+    {
+        if (flash.gameObject.activeSelf != on) flash.gameObject.SetActive(on);
+    }
 
     public void Equip(WeaponData data)
     {
@@ -59,7 +68,7 @@ public class Weapon : MonoBehaviour
     public void SetHidden(bool hidden)
     {
         sprite.enabled = !hidden;
-        if (hidden) flash.enabled = false;
+        if (hidden) SetFlash(false);
     }
 
     public void Aim(Vector2 direction)
@@ -99,7 +108,7 @@ public class Weapon : MonoBehaviour
 
         if (Data.energyCost > 0 && (energy == null || !energy.TrySpend(Data.energyCost))) return false;
 
-        cooldown = 1f / (Data.attacksPerSecond * Mods.RateScale);
+        cooldown = 1f / (Data.attacksPerSecond * Mods.RateScale * RateBoost);
         if (Data.melee)
         {
             Swing(owner, attacker, angle, true);
@@ -166,7 +175,7 @@ public class Weapon : MonoBehaviour
         shotCount++;
         kick = 1f;
         flashTimer = flashTime;
-        flash.enabled = true;
+        SetFlash(true);
     }
 
     /// Golpea una vez a cada objetivo dentro del alcance y del arco, delante de la mira.
@@ -249,7 +258,7 @@ public class Weapon : MonoBehaviour
         if (flashTimer > 0f)
         {
             flashTimer -= Time.deltaTime;
-            if (flashTimer <= 0f) flash.enabled = false;
+            if (flashTimer <= 0f) SetFlash(false);
         }
     }
 }

@@ -7,7 +7,7 @@ public class PlayerHeroInput : HeroInput
     const int MaxClassKeys = 9;
 
     InputActionMap map;
-    InputAction move, attack, skill, swap, forge;
+    InputAction move, attack, skill, quick, extra, forge;
     readonly InputAction[] classKeys = new InputAction[MaxClassKeys];
     Camera cam;
 
@@ -25,7 +25,8 @@ public class PlayerHeroInput : HeroInput
         attack = map.AddAction("Attack", InputActionType.Button, "<Mouse>/leftButton");
         skill = map.AddAction("Skill", InputActionType.Button, "<Mouse>/rightButton");
         skill.AddBinding("<Keyboard>/space");
-        swap = map.AddAction("Swap", InputActionType.Button, "<Keyboard>/q");
+        quick = map.AddAction("Quick", InputActionType.Button, "<Keyboard>/q");
+        extra = map.AddAction("Extra", InputActionType.Button, "<Keyboard>/e");
         forge = map.AddAction("Forge", InputActionType.Button, "<Keyboard>/b");
         for (int i = 0; i < MaxClassKeys; i++)
             classKeys[i] = map.AddAction($"Class{i + 1}", InputActionType.Button, $"<Keyboard>/{i + 1}");
@@ -43,8 +44,8 @@ public class PlayerHeroInput : HeroInput
             AimWorld = cam.ScreenToWorldPoint(Mouse.current.position.ReadValue());
         AttackHeld = attack.IsPressed();
         SkillPressed = skill.WasPressedThisFrame();
-        float scroll = Mouse.current != null ? Mouse.current.scroll.ReadValue().y : 0f;
-        SwapPressed = swap.WasPressedThisFrame() || Mathf.Abs(scroll) > 0.01f;
+        QuickPressed = quick.WasPressedThisFrame();
+        ExtraPressed = extra.WasPressedThisFrame();
         ForgePressed = forge.WasPressedThisFrame();
         ClassPressed = -1;
         ChoicePressed = -1;

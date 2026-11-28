@@ -47,6 +47,12 @@ public static class Combat
         // Pasiva de la Cazadora (Rastro).
         if (victim != null && attacker != null && attacker.Class != null && attacker.Class.skill == ClassSkill.Cepo) victim.MarkTracked(3f);
 
+        // Hoja envenenada de la Pícara: sus siguientes golpes envenenan.
+        if (hit.Scaled && victim != null && attacker != null && attacker.ConsumePoisonCharge())
+        {
+            hit.PoisonDamage += 3;
+            hit.PoisonSeconds = Mathf.Max(hit.PoisonSeconds, 3f);
+        }
         if (victim != null && victim.Status != null && !victim.Health.Invulnerable)
         {
             if (hit.PoisonDamage > 0) victim.Status.Poison(hit.PoisonDamage, hit.PoisonSeconds, attacker);

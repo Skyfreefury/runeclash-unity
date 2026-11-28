@@ -316,6 +316,7 @@ public static partial class PrototypeSetup
         // Objetos de red de las habilidades
         var consecration = MakeZonePrefab("ZonaConsagracion", Disk(80, new Color32(255, 224, 120, 90)), 2.5f, 3f, 1, 1, 0, "Fx/consecration");
         var plagueCloud = MakeZonePrefab("NubeVeneno", Disk(52, new Color32(120, 230, 90, 90)), 1.6f, 3f, 0, 0, 2, "Fx/poison_cloud");
+        var arrowRain = MakeZonePrefab("LluviaFlechas", Disk(64, new Color32(220, 210, 190, 80)), 2f, 3f, 0, 1, 0);
         var trap = MakeTrapPrefab(Art("Fx/trap", SpriteFromRows("trap", TrapRows)));
         var turret = MakeEngineerTurretPrefab(Art("Fx/turret", turretSprite), bulletSmall);
         var drainFx = MakeEffect("DrenarFx", Recolor("drain_fx", SparkRows, "YWN", "ZZz"), 0.2f, new Color(0.5f, 1f, 0.4f), 1f, 1.2f);
@@ -400,7 +401,7 @@ public static partial class PrototypeSetup
             c.displayName = "Pícara"; c.role = "Daño cuerpo a cuerpo"; ApplyClassArt(c, "rogue", rogueBody);
             c.maxHealth = 6; c.maxShield = 4; c.maxEnergy = 150; c.moveSpeed = 6f;
             c.weapons = Unlocks(r1, r2, r3, r4);
-            c.skill = ClassSkill.Sombra; c.skillName = "Sombra"; c.skillCooldown = 12f; c.skillDuration = 3f;
+            c.skill = ClassSkill.Sombra; c.skillName = "Sombra"; c.skillCooldown = 12f; c.skillDuration = 5f;
             c.passive = "Puñalada: +50% de daño por la espalda.";
         });
 
@@ -444,8 +445,8 @@ public static partial class PrototypeSetup
         var b1 = MakeWeapon("varita_maldita", w =>
         {
             w.displayName = "Varita maldita"; w.sprite = Art("Weapons/varita_maldita", cursedWandS); w.holdDistance = 0.35f;
-            w.damage = 1; w.attacksPerSecond = 3f; w.energyCost = 3; w.poisonDamage = 3; w.poisonSeconds = 3f;
-            w.projectile = poisonOrb; w.projectileSpeed = 11f; w.spreadDegrees = 2f; w.recoil = 0.05f; w.shake = 0.03f;
+            w.damage = 2; w.attacksPerSecond = 3f; w.energyCost = 2; w.poisonDamage = 1; w.poisonSeconds = 2f;
+            w.projectile = poisonOrb; w.projectileSpeed = 14f; w.spreadDegrees = 2f; w.recoil = 0.05f; w.shake = 0.03f;
         });
         var b2 = MakeWeapon("cetro_sombras", w =>
         {
@@ -546,7 +547,47 @@ public static partial class PrototypeSetup
             c.passive = "Chatarrero: los orbes de energía le dan el doble.";
         });
 
+        // Habilidades cortas Q y E de las 8 clases (docs/CLASES.md, sección 9).
+        var puff = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabDir}/BlinkPuff.prefab");
+        var knightC = AssetDatabase.LoadAssetAtPath<ClassData>($"{ClassDir}/caballero.asset");
+        var mageC = AssetDatabase.LoadAssetAtPath<ClassData>($"{ClassDir}/mago.asset");
+        Minis(knightC,
+            Mini(MiniSkill.Carga, "Carga", 10f, "Avanza 4 casillas; el rival que encuentra recibe 1 y queda aturdido 0,4 s.", slash),
+            Mini(MiniSkill.GritoDeGuerra, "Grito de guerra", 14f, "Él y los aliados a 4 casillas ganan 2 de escudo extra y un 25% de velocidad 3 s.", aegisFx));
+        Minis(mageC,
+            Mini(MiniSkill.NovaEscarcha, "Nova de escarcha", 9f, "Los rivales a 2,5 casillas reciben 1 y quedan inmovilizados 1,2 s.", puff),
+            Mini(MiniSkill.EscudoMana, "Escudo de maná", 12f, "Gasta 40 de energía y gana 3 de escudo extra.", aegisFx));
+        Minis(paladin,
+            Mini(MiniSkill.Juicio, "Juicio", 8f, "Salta 3 casillas; al caer hace 2 y aturde 0,5 s en 1,6 casillas.", blast),
+            Mini(MiniSkill.Bendicion, "Bendición", 14f, "Cura 2 a ella y a los aliados a 4 casillas.", aegisFx));
+        Minis(rogue,
+            Mini(MiniSkill.PasoSombrio, "Paso sombrío", 6f, "Salta 3,5 casillas hacia la mira.", null),
+            Mini(MiniSkill.HojaEnvenenada, "Hoja envenenada", 12f, "Sus 3 golpes siguientes envenenan 3 en 3 s.", drainFx));
+        Minis(huntress,
+            Mini(MiniSkill.Voltereta, "Voltereta", 6f, "Salta 3 casillas hacia atrás.", null),
+            Mini(MiniSkill.LluviaFlechas, "Lluvia de flechas", 14f, "Zona de 2 casillas en la mira (hasta 6) que hace 1 por segundo durante 3 s.", null, arrowRain));
+        Minis(witch,
+            Mini(MiniSkill.CharcoPlaga, "Charco de plaga", 10f, "Nube de veneno en la mira, hasta 5 casillas.", null, plagueCloud),
+            Mini(MiniSkill.Maldicion, "Maldición", 12f, "El rival más cercano a la mira (7 casillas) recibe 1 y va un 40% más lento 3 s.", drainFx));
+        Minis(priest,
+            Mini(MiniSkill.LuzSanadora, "Luz sanadora", 7f, "Cura 3 al aliado herido más cercano a la mira, o a sí mismo.", aegisFx),
+            Mini(MiniSkill.Destello, "Destello", 14f, "Aturde 0,8 s a los rivales a 2,5 casillas.", spark));
+        Minis(engineer,
+            Mini(MiniSkill.Granada, "Granada", 8f, "Explota en la mira (hasta 6 casillas) a los 0,5 s: 3 de daño en 1,5 casillas.", blast),
+            Mini(MiniSkill.Sobrecarga, "Sobrecarga", 15f, "Un 50% más de cadencia durante 4 s.", null));
+
         return new[] { paladin, rogue, huntress, witch, priest, engineer };
+    }
+
+    static MiniSkillData Mini(MiniSkill kind, string name, float cooldown, string description, GameObject effect, GameObject prefab = null) =>
+        new() { kind = kind, name = name, cooldown = cooldown, description = description, effect = effect, prefab = prefab };
+
+    static void Minis(ClassData c, MiniSkillData quick, MiniSkillData extra)
+    {
+        if (c == null) return;
+        c.quick = quick;
+        c.extra = extra;
+        EditorUtility.SetDirty(c);
     }
 
     // ---------- Prefabs de red de F7 ----------
@@ -664,7 +705,7 @@ public static partial class PrototypeSetup
 
     static readonly string[] F7NetworkPrefabs =
     {
-        "Crate", "Chest", "CentralChest", "Shard", "HealthOrb", "EnergyOrb", "ZonaConsagracion", "NubeVeneno", "Trap", "EngineerTurret",
+        "Crate", "Chest", "CentralChest", "Shard", "HealthOrb", "EnergyOrb", "ZonaConsagracion", "NubeVeneno", "LluviaFlechas", "Trap", "EngineerTurret",
     };
 
     // ---------- Cajas y cofres de cada mapa ----------

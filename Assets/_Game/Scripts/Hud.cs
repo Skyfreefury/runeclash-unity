@@ -125,7 +125,7 @@ public class Hud : MonoBehaviour
         // Los controles solo se ven los primeros 15 s de la partida.
         if (match != null && match.Elapsed < 15f)
             GUI.Label(new Rect(0, Screen.height * 0.7f, Screen.width, 24),
-                "Clic izq. atacar   Clic der./Espacio habilidad   Q arma   B forja   Tab tabla   1-8 clase   1-3 mejora", center);
+                "Clic izq. atacar   Q y E habilidades   Clic der./Espacio habilidad principal   B forja   Tab tabla   1-8 clase", center);
 
         if (hero.ToastLeft > 0f && !string.IsNullOrEmpty(hero.Toast))
             GUI.Label(new Rect(0, Screen.height * 0.18f, Screen.width, 30), hero.Toast, center);
@@ -161,33 +161,22 @@ public class Hud : MonoBehaviour
         ThinBar(new Rect(x, by + 50, w, 10), maxed ? 1 : inLevel, maxed ? 1 : UpgradeSet.ShardsPerLevel, ShardColor, null);
         GUI.Label(new Rect(x + w + 6, by + 45, 60, 20), $"Nv {level}", tinyLeft);
 
-        // Casillas: las 4 armas de la clase y la habilidad.
-        var weapons = hero.Class.weapons;
-        const float slot = 44, gap = 6;
-        float total = weapons.Length * (slot + gap) + slot + 12;
-        float sx = Screen.width / 2f - total / 2f, sy = Screen.height - slot - 12;
-        for (int i = 0; i < weapons.Length; i++)
-        {
-            var wpn = weapons[i].weapon;
-            if (wpn == null) continue;
-            var r = new Rect(sx + i * (slot + gap), sy, slot, slot);
-            bool open = hero.Unlocked.Contains(wpn);
-            bool active = open && hero.ActiveWeapon == wpn;
-            UiSkin.Fill(new Rect(r.x + 4, r.y + 4, r.width - 8, r.height - 8), new Color(0f, 0f, 0f, 0.55f));
-            if (!UiSkin.Icon(r, active ? "slot_on" : "slot")) UiSkin.Fill(r, active ? RuneColor : PanelColor);
-            if (wpn.sprite != null) DrawSprite(new Rect(r.x + 7, r.y + 7, r.width - 14, r.height - 14), wpn.sprite, open ? 1f : 0.3f);
-            if (!open) UiSkin.Icon(new Rect(r.xMax - 16, r.yMax - 19, 12, 16), "lock");
-        }
-        // Habilidad: icono si hay dibujo, si no el retrato; se oscurece y muestra los segundos mientras recarga.
-        var sr = new Rect(sx + weapons.Length * (slot + gap) + 12, sy, slot, slot);
-        UiSkin.Fill(new Rect(sr.x + 4, sr.y + 4, sr.width - 8, sr.height - 8), new Color(0f, 0f, 0f, 0.55f));
-        UiSkin.Icon(sr, hero.SkillActive ? "slot_on" : "slot");
-        bool ready = hero.SkillCooldownLeft <= 0f;
+        // Casillas: el arma actual (la mejor desbloqueada), las habilidades Q y E y la principal.
+        const float slot = 44, gap = 8;
+        float total = slot * 4 + gap * 3 + 10;
+        float sx = Screen.width / 2f - total / 2f, sy = Screen.height - slot - 14;
+        var wr = new Rect(sx, sy, slot, slot);
+        SlotFrame(wr, false);
+        if (hero.ActiveWeapon != null && hero.ActiveWeapon.sprite != null)
+            DrawSprite(new Rect(wr.x + 7, wr.y + 7, wr.width - 14, wr.height - 14), hero.ActiveWeapon.sprite, 1f);
+        int tier = hero.Unlocked.Count;
+        GUI.Label(new Rect(wr.x, wr.yMax - 2, wr.width, 14), $"{tier}/4", tinyCenter);
+
+        float x0 = sx + slot + gap + 10;
+        MiniSlot(new Rect(x0, sy, slot, slot), "Q", hero.QuickCooldownLeft, false, null);
+        MiniSlot(new Rect(x0 + slot + gap, sy, slot, slot), "E", hero.ExtraCooldownLeft, false, null);
         string icon = hero.Class.skill switch { ClassSkill.MurallaDeEscudo => "skill_shield", ClassSkill.Parpadeo => "skill_blink", _ => null };
-        var inner = new Rect(sr.x + 7, sr.y + 7, sr.width - 14, sr.height - 14);
-        if (icon == null || !UiSkin.Icon(inner, icon, ready ? 1f : 0.35f))
-            if (hero.Class.portrait != null) DrawSprite(inner, hero.Class.portrait, ready ? 1f : 0.35f);
-        if (!ready) GUI.Label(sr, $"{hero.SkillCooldownLeft:0}", center);
+        MiniSlot(new Rect(x0 + (slot + gap) * 2, sy, slot, slot), "Esp", hero.SkillCooldownLeft, hero.SkillActive, icon);
 
         // Forja: solo cuando se puede forjar.
         var forge = hero.ForgeWeapon;
@@ -201,6 +190,30 @@ public class Hud : MonoBehaviour
     }
 
     GUIStyle tinyLeft, tinyCenter, tinyRight;
+
+    void SlotFrame(Rect r, bool lit)
+    {
+        UiSkin.Fill(new Rect(r.x + 4, r.y + 4, r.width - 8, r.height - 8), new Color(0f, 0f, 0f, 0.55f));
+        if (!UiSkin.Icon(r, lit ? "slot_on" : "slot")) UiSkin.Fill(r, lit ? RuneColor : PanelColor);
+    }
+
+    /// Casilla de habilidad: icono (o la tecla) cuando está lista; oscurecida y con los segundos mientras recarga.
+    void MiniSlot(Rect r, string key, float cooldown, bool active, string icon)
+    {
+        SlotFrame(r, active);
+        bool ready = cooldown <= 0f;
+        var inner = new Rect(r.x + 7, r.y + 7, r.width - 14, r.height - 14);
+        bool drawn = icon != null && UiSkin.Icon(inner, icon, ready ? 1f : 0.3f);
+        var old = GUI.color;
+        if (!ready) GUI.Label(r, $"{Mathf.CeilToInt(cooldown)}", center);
+        else if (!drawn)
+        {
+            GUI.color = RuneColor;
+            GUI.Label(r, key, center);
+        }
+        GUI.color = old;
+        GUI.Label(new Rect(r.x, r.yMax - 2, r.width, 14), key, tinyCenter);
+    }
 
     void ThinBar(Rect r, float value, float max, Color color, string text)
     {
@@ -349,11 +362,20 @@ public class Hud : MonoBehaviour
         float y = Screen.height / 2f - 30 - rows.Length * 13 + 66 + rows.Length * 26 + 16;
         var r = new Rect(Screen.width / 2f - 300, y, 600, 22);
         GUI.Label(r, UpgradeList(), small.Centered());
-        foreach (var u in hero.Class.weapons)
+        // Habilidades de la clase y siguiente mejora de arma.
+        var c = hero.Class;
+        r.y += 22;
+        GUI.Label(r, $"Q {c.quick.name}: {c.quick.description}", small.Centered());
+        r.y += 20;
+        GUI.Label(r, $"E {c.extra.name}: {c.extra.description}", small.Centered());
+        r.y += 20;
+        GUI.Label(r, $"Espacio {c.skillName}", small.Centered());
+        foreach (var u in c.weapons)
         {
             if (u.weapon == null || hero.Unlocked.Contains(u.weapon)) continue;
             r.y += 20;
-            GUI.Label(r, $"{u.weapon.displayName}: {u.Requirement}", small.Centered());
+            GUI.Label(r, $"Siguiente arma: {u.weapon.displayName} ({u.Requirement})", small.Centered());
+            break;
         }
     }
 

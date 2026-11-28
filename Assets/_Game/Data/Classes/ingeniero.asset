@@ -67,3 +67,18 @@ MonoBehaviour:
   skillPrefab: {fileID: 2790877315506562819, guid: 8f0b33a673c8e99468a7dce5c6bc59b4, type: 3}
   skillEffect: {fileID: 0}
   passive: "Chatarrero: los orbes de energ\xEDa le dan el doble."
+  quick:
+    kind: 15
+    name: Granada
+    description: "Explota en la mira (hasta 6 casillas) a los 0,5 s: 3 de da\xF1o
+      en 1,5 casillas."
+    cooldown: 8
+    prefab: {fileID: 0}
+    effect: {fileID: 3912787061613930529, guid: 4fba72909db426a43ad3f200a1a17a92, type: 3}
+  extra:
+    kind: 16
+    name: Sobrecarga
+    description: "Un 50% m\xE1s de cadencia durante 4 s."
+    cooldown: 15
+    prefab: {fileID: 0}
+    effect: {fileID: 0}

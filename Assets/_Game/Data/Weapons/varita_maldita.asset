@@ -16,14 +16,14 @@ MonoBehaviour:
   sprite: {fileID: -1222810867458041007, guid: add3e9770e859764cb0f63c3aaa82f70, type: 3}
   holdDistance: 0.25625
   melee: 0
-  damage: 1
+  damage: 2
   attacksPerSecond: 3
-  energyCost: 3
+  energyCost: 2
   shake: 0.03
   chargeTime: 0
   chargeMinDamage: 1
   projectile: {fileID: 3220427465115615485, guid: 90c6075e2a59c244d8c52f37518938ff, type: 3}
-  projectileSpeed: 11
+  projectileSpeed: 14
   projectileCount: 1
   spreadDegrees: 2
   recoil: 0.05
@@ -36,8 +36,8 @@ MonoBehaviour:
   meleeRange: 1.3
   meleeArcDegrees: 110
   slashEffect: {fileID: 0}
-  poisonDamage: 3
-  poisonSeconds: 3
+  poisonDamage: 1
+  poisonSeconds: 2
   stunSeconds: 0
   healEveryHits: 0
   healAllies: 0

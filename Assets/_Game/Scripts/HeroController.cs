@@ -54,6 +54,8 @@ public class HeroController : NetworkBehaviour
     readonly NetworkVariable<bool> netInvulnerable = new();
     readonly NetworkVariable<bool> netSkillActive = new();
     readonly NetworkVariable<float> netSkillCooldown = new();
+    readonly NetworkVariable<float> netQuickCooldown = new();
+    readonly NetworkVariable<float> netExtraCooldown = new();
     readonly NetworkVariable<float> netRespawnLeft = new();
     readonly NetworkVariable<int> netUnlockedMask = new();
     readonly NetworkVariable<int> netActiveWeapon = new();
@@ -89,6 +91,8 @@ public class HeroController : NetworkBehaviour
     public WeaponUnlock ForgeWeapon => Class != null ? Array.Find(Class.weapons, w => w.IsForge && w.weapon != null) : null;
     public bool CanForge => ForgeWeapon != null && !Unlocked.Contains(ForgeWeapon.weapon) && Runes >= ForgeWeapon.runeCost;
     public float SkillCooldownLeft => netSkillCooldown.Value;
+    public float QuickCooldownLeft => netQuickCooldown.Value;
+    public float ExtraCooldownLeft => netExtraCooldown.Value;
     public bool SkillActive => netSkillActive.Value;
     public float RespawnLeft => netRespawnLeft.Value;
     public StatusEffects Status { get; private set; }
@@ -128,6 +132,12 @@ public class HeroController : NetworkBehaviour
     float baseHealTimer;
     float drainTimer;
     float stealthStrikeUntil;
+    float quickCooldown;
+    float extraCooldown;
+    float speedBuffLeft;
+    float rateBuffLeft;
+    int poisonCharges;
+    readonly List<(float time, Vector2 at)> grenades = new();
     int pendingLevels;
     int levelsGranted;
     float trackedTimer;
@@ -249,6 +259,10 @@ public class HeroController : NetworkBehaviour
         RefreshUnlocks(false);
         skillCooldown = 0f;
         skillTimer = 0f;
+        quickCooldown = extraCooldown = 0f;
+        speedBuffLeft = rateBuffLeft = 0f;
+        poisonCharges = 0;
+        grenades.Clear();
         ShowToast(data.displayName);
     }
 
@@ -292,7 +306,8 @@ public class HeroController : NetworkBehaviour
     {
         Unlocked.Add(data);
         Unlocked.Sort((a, b) => ClassWeaponIndex(a).CompareTo(ClassWeaponIndex(b)));
-        ActiveIndex = Unlocked.IndexOf(data);
+        // Un solo arma: la nueva sustituye a la anterior; se lleva siempre la mejor desbloqueada.
+        ActiveIndex = Unlocked.Count - 1;
         weapon.Equip(ActiveWeapon);
         SyncWeaponsToNet();
     }
@@ -305,14 +320,6 @@ public class HeroController : NetworkBehaviour
         foreach (var w in Unlocked) mask |= 1 << ClassWeaponIndex(w);
         netUnlockedMask.Value = mask;
         netActiveWeapon.Value = ClassWeaponIndex(ActiveWeapon);
-    }
-
-    void CycleWeapon()
-    {
-        if (Unlocked.Count < 2) return;
-        ActiveIndex = (ActiveIndex + 1) % Unlocked.Count;
-        weapon.Equip(ActiveWeapon);
-        SyncWeaponsToNet();
     }
 
     /// Forja (ERS RF-27): canjea runas por la legendaria de la clase, una vez por partida.
@@ -492,7 +499,8 @@ public class HeroController : NetworkBehaviour
     void SendOwnerActions()
     {
         if (Input.SkillPressed) SkillRpc();
-        if (Input.SwapPressed) SwapRpc();
+        if (Input.QuickPressed) QuickRpc();
+        if (Input.ExtraPressed) ExtraRpc();
         if (Input.ForgePressed) ForgeRpc();
         if (Input.ClassPressed >= 0) ClassRpc(Input.ClassPressed);
         if (Input.ChoicePressed >= 0) ChoiceRpc(Input.ChoicePressed);
@@ -526,8 +534,14 @@ public class HeroController : NetworkBehaviour
                 }
                 AttackFxRpc(used, special);
             }
-            if (Input.SwapPressed) CycleWeapon();
             skillCooldown = Mathf.Max(0f, skillCooldown - Time.deltaTime);
+            quickCooldown = Mathf.Max(0f, quickCooldown - Time.deltaTime);
+            extraCooldown = Mathf.Max(0f, extraCooldown - Time.deltaTime);
+            if (Input.QuickPressed && quickCooldown <= 0f && !Status.Stunned && UseMini(Class.quick, true))
+                quickCooldown = Class.quick.cooldown * Upgrades.CooldownScale;
+            if (Input.ExtraPressed && extraCooldown <= 0f && !Status.Stunned && UseMini(Class.extra, false))
+                extraCooldown = Class.extra.cooldown * Upgrades.CooldownScale;
+            TickMiniEffects();
             skillTimer = Mathf.Max(0f, skillTimer - Time.deltaTime);
             if (Input.SkillPressed && skillCooldown <= 0f && !Status.Stunned) UseSkill();
             if (skillTimer > 0f && Class.skill == ClassSkill.DrenarVida) DrainTick();
@@ -541,6 +555,8 @@ public class HeroController : NetworkBehaviour
         float move = Upgrades.SpeedScale;
         if (!Status.CanMove) move = 0f;
         else if (skillTimer > 0f && Class.skill == ClassSkill.MurallaDeEscudo) move *= 1f - Class.skillValue;
+        if (speedBuffLeft > 0f) move *= 1.25f;
+        move *= Status.SlowScale;
         netMoveScale.Value = move;
         SyncStateToNet();
     }
@@ -554,6 +570,8 @@ public class HeroController : NetworkBehaviour
         netEnergy.Value = Mathf.Floor(Energy.Current);
         netSkillActive.Value = skillTimer > 0f;
         netSkillCooldown.Value = Mathf.Ceil(skillCooldown * 10f) / 10f;
+        netQuickCooldown.Value = Mathf.Ceil(quickCooldown * 10f) / 10f;
+        netExtraCooldown.Value = Mathf.Ceil(extraCooldown * 10f) / 10f;
     }
 
     void FixedUpdate()
@@ -725,17 +743,21 @@ public class HeroController : NetworkBehaviour
         skillTimer > 0f && Class.skill == ClassSkill.MurallaDeEscudo && Vector2.Dot(-incomingDirection, AimDir) > 0.4f;
 
     /// Parpadeo: el servidor calcula el destino (se para antes de muros) y se lo manda al dueño.
-    void Blink(float distance)
+    void Blink(float distance) => Dash(AimDir, distance);
+
+    /// Salto instantáneo en una dirección, parándose antes de muros y cajas. Devuelve el destino.
+    Vector2 Dash(Vector2 direction, float distance)
     {
         Vector2 from = transform.position;
         float travel = distance;
-        foreach (RaycastHit2D hit in Physics2D.CircleCastAll(from, 0.3f, AimDir, distance))
+        foreach (RaycastHit2D hit in Physics2D.CircleCastAll(from, 0.3f, direction, distance))
         {
             if (hit.collider == ownCollider || hit.collider.isTrigger) continue;
+            if (hit.collider.TryGetComponent(out HeroController _)) continue;
             travel = Mathf.Max(0f, hit.distance - 0.05f);
             break;
         }
-        Vector2 to = from + AimDir * travel;
+        Vector2 to = from + direction * travel;
         if (blinkEffect != null)
         {
             Instantiate(blinkEffect, from, Quaternion.identity);
@@ -743,6 +765,197 @@ public class HeroController : NetworkBehaviour
         }
         BlinkFxRpc(from, to);
         MoveTo(to);
+        return to;
+    }
+
+    // ---------- Habilidades cortas Q y E (docs/CLASES.md, sección 9) ----------
+
+    /// Servidor: lanza una habilidad corta. Devuelve false si no se pudo (y no gasta la recarga).
+    bool UseMini(MiniSkillData m, bool isQuick)
+    {
+        if (m == null || m.kind == MiniSkill.Ninguna) return false;
+        Vector2 pos = transform.position;
+        Vector2? fxAt = pos;
+        switch (m.kind)
+        {
+            case MiniSkill.Carga:
+            {
+                Vector2 to = Dash(AimDir, 4f);
+                ForEnemiesNear(to, 1.3f, h => { Combat.Hit(h.GetComponent<Collider2D>(), new HitPayload { Damage = 1, StunSeconds = 0.4f, Scaled = true }, AimDir, this); });
+                fxAt = to;
+                break;
+            }
+            case MiniSkill.GritoDeGuerra:
+                ForAlliesNear(pos, 4f, h => { h.Health.AddOvershield(2); h.GiveSpeedBuff(3f); });
+                break;
+            case MiniSkill.NovaEscarcha:
+                ForEnemiesNear(pos, 2.5f, h =>
+                {
+                    Combat.Hit(h.GetComponent<Collider2D>(), new HitPayload { Damage = 1, Scaled = true }, (Vector2)h.transform.position - pos, this);
+                    h.Status.Root(1.2f);
+                });
+                break;
+            case MiniSkill.EscudoMana:
+                if (!Energy.TrySpend(40)) { ShowToast("Hace falta 40 de energía"); return false; }
+                Health.AddOvershield(3);
+                break;
+            case MiniSkill.Juicio:
+            {
+                Vector2 to = Dash(AimDir, 3f);
+                ForEnemiesNear(to, 1.6f, h => { Combat.Hit(h.GetComponent<Collider2D>(), new HitPayload { Damage = 2, StunSeconds = 0.5f, Scaled = true }, (Vector2)h.transform.position - to, this); });
+                fxAt = to;
+                break;
+            }
+            case MiniSkill.Bendicion:
+                ForAlliesNear(pos, 4f, h => h.Health.Heal(2));
+                break;
+            case MiniSkill.PasoSombrio:
+                fxAt = Dash(AimDir, 3.5f);
+                break;
+            case MiniSkill.HojaEnvenenada:
+                poisonCharges = 3;
+                break;
+            case MiniSkill.Voltereta:
+                fxAt = Dash(-AimDir, 3f);
+                break;
+            case MiniSkill.LluviaFlechas:
+            case MiniSkill.CharcoPlaga:
+            {
+                Vector2 at = AimPoint(m.kind == MiniSkill.LluviaFlechas ? 6f : 5f);
+                if (m.prefab != null) SkillZone.SpawnServer(m.prefab.GetComponent<SkillZone>(), at, this);
+                fxAt = null;
+                break;
+            }
+            case MiniSkill.Maldicion:
+            {
+                var target = EnemyNearAim(7f);
+                if (target == null) { ShowToast("Ningún rival a la vista"); return false; }
+                Combat.Hit(target.GetComponent<Collider2D>(), new HitPayload { Damage = 1, Scaled = true }, (Vector2)target.transform.position - pos, this);
+                target.Status.Slow(0.6f, 3f);
+                fxAt = target.transform.position;
+                break;
+            }
+            case MiniSkill.LuzSanadora:
+            {
+                var target = AllyNearAim(6f);
+                target.Health.Heal(3);
+                fxAt = target.transform.position;
+                break;
+            }
+            case MiniSkill.Destello:
+                ForEnemiesNear(pos, 2.5f, h => h.Status.Stun(0.8f));
+                break;
+            case MiniSkill.Granada:
+            {
+                Vector2 at = AimPoint(6f);
+                grenades.Add((Time.time + 0.5f, at));
+                fxAt = null;
+                break;
+            }
+            case MiniSkill.Sobrecarga:
+                rateBuffLeft = 4f;
+                break;
+        }
+        Sfx.Play("skill", pos, 0.7f);
+        SkillSoundRpc();
+        if (fxAt.HasValue && m.effect != null)
+        {
+            Instantiate(m.effect, fxAt.Value, Quaternion.identity);
+            MiniFxRpc(isQuick, fxAt.Value);
+        }
+        return true;
+    }
+
+    /// Servidor: temporizadores de las habilidades cortas (velocidad, cadencia, granadas).
+    void TickMiniEffects()
+    {
+        speedBuffLeft = Mathf.Max(0f, speedBuffLeft - Time.deltaTime);
+        rateBuffLeft = Mathf.Max(0f, rateBuffLeft - Time.deltaTime);
+        weapon.RateBoost = rateBuffLeft > 0f ? 1.5f : 1f;
+        for (int i = grenades.Count - 1; i >= 0; i--)
+        {
+            if (Time.time < grenades[i].time) continue;
+            Vector2 at = grenades[i].at;
+            grenades.RemoveAt(i);
+            Bullet.Area(at, 1.5f, new HitPayload { Damage = 3, Scaled = true }, this);
+            var fx = Class.quick.kind == MiniSkill.Granada ? Class.quick.effect : Class.extra.effect;
+            if (fx != null) Instantiate(fx, at, Quaternion.identity);
+            ExplosionFxRpc(at);
+            Sfx.Play("explosion", at);
+        }
+    }
+
+    public void GiveSpeedBuff(float seconds) => speedBuffLeft = Mathf.Max(speedBuffLeft, seconds);
+
+    /// Hoja envenenada: gasta una carga si le quedan.
+    public bool ConsumePoisonCharge()
+    {
+        if (poisonCharges <= 0) return false;
+        poisonCharges--;
+        return true;
+    }
+
+    /// Punto de la mira a como mucho 'range' casillas, parándose antes de un muro.
+    Vector2 AimPoint(float range)
+    {
+        Vector2 from = transform.position;
+        Vector2 wanted = Input != null ? Input.AimWorld : from + AimDir * range;
+        Vector2 dir = wanted - from;
+        float dist = Mathf.Min(range, dir.magnitude);
+        if (dir.sqrMagnitude < 0.001f) dir = AimDir;
+        dir.Normalize();
+        foreach (RaycastHit2D hit in Physics2D.RaycastAll(from, dir, dist))
+        {
+            if (hit.collider == ownCollider || hit.collider.isTrigger || hit.collider.TryGetComponent(out HeroController _)) continue;
+            dist = Mathf.Max(0f, hit.distance - 0.3f);
+            break;
+        }
+        return from + dir * dist;
+    }
+
+    void ForEnemiesNear(Vector2 at, float radius, Action<HeroController> act)
+    {
+        foreach (var h in All.ToArray())
+            if (IsEnemy(h) && h.IsAlive && Vector2.Distance(h.transform.position, at) <= radius) act(h);
+    }
+
+    void ForAlliesNear(Vector2 at, float radius, Action<HeroController> act)
+    {
+        foreach (var h in All.ToArray())
+            if ((h == this || h.Team == Team) && h.IsAlive && Vector2.Distance(h.transform.position, at) <= radius) act(h);
+    }
+
+    /// Rival visible más cercano a la mira dentro del alcance.
+    HeroController EnemyNearAim(float range)
+    {
+        HeroController best = null;
+        float bestScore = float.MaxValue;
+        foreach (var h in All)
+        {
+            if (!IsEnemy(h) || !h.IsAlive || h.IsHidden) continue;
+            Vector2 to = h.transform.position - transform.position;
+            if (to.magnitude > range) continue;
+            if (GridNav.Instance != null && !GridNav.Instance.HasLineOfSight(transform.position, h.transform.position)) continue;
+            float score = to.magnitude * (2f - Vector2.Dot(to.normalized, AimDir));
+            if (score < bestScore) { bestScore = score; best = h; }
+        }
+        return best;
+    }
+
+    /// Aliado herido más cercano a la mira dentro del alcance; si no hay, él mismo.
+    HeroController AllyNearAim(float range)
+    {
+        HeroController best = this;
+        Vector2 aimPoint = (Vector2)transform.position + AimDir * 3f;
+        float bestDist = 2.5f;
+        foreach (var h in All)
+        {
+            if (h == this || h.Team != Team || !h.IsAlive || h.Health.Current >= h.Health.MaxHealth) continue;
+            if (Vector2.Distance(h.transform.position, transform.position) > range) continue;
+            float d = Vector2.Distance(h.transform.position, aimPoint);
+            if (d < bestDist) { bestDist = d; best = h; }
+        }
+        return best;
     }
 
     /// Equipos: anillo azul o rojo según el equipo. Todos contra todos: dorado el propio, blanco el resto.
@@ -934,7 +1147,24 @@ public class HeroController : NetworkBehaviour
     // ---------- RPC ----------
 
     [Rpc(SendTo.Server)] void SkillRpc() => proxy.QueueSkill();
-    [Rpc(SendTo.Server)] void SwapRpc() => proxy.QueueSwap();
+    [Rpc(SendTo.Server)] void QuickRpc() => proxy.QueueQuick();
+    [Rpc(SendTo.Server)] void ExtraRpc() => proxy.QueueExtra();
+
+    [Rpc(SendTo.NotServer)]
+    void MiniFxRpc(bool isQuick, Vector2 at)
+    {
+        var m = Class == null ? null : isQuick ? Class.quick : Class.extra;
+        if (m != null && m.effect != null) Instantiate(m.effect, at, Quaternion.identity);
+    }
+
+    [Rpc(SendTo.NotServer)]
+    void ExplosionFxRpc(Vector2 at)
+    {
+        if (Class == null) return;
+        var fx = Class.quick.kind == MiniSkill.Granada ? Class.quick.effect : Class.extra.effect;
+        if (fx != null) Instantiate(fx, at, Quaternion.identity);
+        Sfx.Play("explosion", at);
+    }
     [Rpc(SendTo.Server)] void ForgeRpc() => proxy.QueueForge();
     [Rpc(SendTo.Server)] void ClassRpc(int index) => proxy.QueueClass(index);
     [Rpc(SendTo.Server)] void ChoiceRpc(int index) => proxy.QueueChoice(index);

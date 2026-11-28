@@ -67,3 +67,17 @@ MonoBehaviour:
   skillPrefab: {fileID: 1614775848949252399, guid: d0cafad9f7f49904e99fba431b38efd8, type: 3}
   skillEffect: {fileID: 0}
   passive: 'Aura: los aliados cercanos recargan escudo un 50% antes.'
+  quick:
+    kind: 5
+    name: Juicio
+    description: Salta 3 casillas; al caer hace 2 y aturde 0,5 s en 1,6 casillas.
+    cooldown: 8
+    prefab: {fileID: 0}
+    effect: {fileID: 3912787061613930529, guid: 4fba72909db426a43ad3f200a1a17a92, type: 3}
+  extra:
+    kind: 6
+    name: "Bendici\xF3n"
+    description: Cura 2 a ella y a los aliados a 4 casillas.
+    cooldown: 14
+    prefab: {fileID: 0}
+    effect: {fileID: 5828892507262405091, guid: f4569d155e892c84f9a266398cd1c483, type: 3}

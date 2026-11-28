@@ -11,20 +11,24 @@ public class StatusEffects : MonoBehaviour
     HeroController poisoner;
     float stunLeft;
     float rootLeft;
+    float slowLeft;
+    float slowScale = 1f;
 
     public bool Poisoned => poisonLeft > 0;
     public HeroController Poisoner => poisoner;
     public bool Stunned => stunLeft > 0f;
     public bool Rooted => rootLeft > 0f;
     public bool CanMove => !Stunned && !Rooted;
+    /// Maldición de la Bruja: multiplica la velocidad mientras dura.
+    public float SlowScale => slowLeft > 0f ? slowScale : 1f;
 
     void Awake() => health = GetComponent<Health>();
 
-    /// Veneno de 'damage' puntos repartidos en 'seconds'. Si ya hay uno más fuerte se queda el más fuerte.
+    /// Veneno de 'damage' puntos repartidos en 'seconds'. Se acumula con el que queda, hasta 6 puntos.
     public void Poison(int damage, float seconds, HeroController from)
     {
-        if (damage <= 0 || damage < poisonLeft) return;
-        poisonLeft = damage;
+        if (damage <= 0) return;
+        poisonLeft = Mathf.Min(poisonLeft + damage, 6);
         poisonInterval = Mathf.Max(0.2f, seconds / damage);
         poisonTimer = poisonInterval;
         poisoner = from;
@@ -33,18 +37,26 @@ public class StatusEffects : MonoBehaviour
     public void Stun(float seconds) => stunLeft = Mathf.Max(stunLeft, seconds);
     public void Root(float seconds) => rootLeft = Mathf.Max(rootLeft, seconds);
 
+    public void Slow(float scale, float seconds)
+    {
+        slowScale = scale;
+        slowLeft = Mathf.Max(slowLeft, seconds);
+    }
+
     public void Clear()
     {
         poisonLeft = 0;
         poisoner = null;
         stunLeft = 0f;
         rootLeft = 0f;
+        slowLeft = 0f;
     }
 
     void Update()
     {
         stunLeft -= Time.deltaTime;
         rootLeft -= Time.deltaTime;
+        slowLeft -= Time.deltaTime;
         if (poisonLeft <= 0 || health == null || health.IsDead) return;
         poisonTimer -= Time.deltaTime;
         if (poisonTimer > 0f) return;

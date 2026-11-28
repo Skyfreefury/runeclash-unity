@@ -1,16 +1,17 @@
 /// Entrada de un jugador remoto vista desde el servidor. La mira y el botón de ataque llegan por
-/// variables de red que escribe el dueño; habilidad, cambio de arma, forja y clase llegan por RPC
+/// variables de red que escribe el dueño; habilidades, forja y clase llegan por RPC
 /// y se consumen en el siguiente fotograma del servidor.
 public class NetworkInputProxy : HeroInput
 {
-    bool skill, swap, forge;
+    bool skill, quick, extra, forge;
     int classIndex = -1;
     int choice = -1;
 
     public void QueueChoice(int index) => choice = index;
 
     public void QueueSkill() => skill = true;
-    public void QueueSwap() => swap = true;
+    public void QueueQuick() => quick = true;
+    public void QueueExtra() => extra = true;
     public void QueueForge() => forge = true;
     public void QueueClass(int index) => classIndex = index;
 
@@ -19,12 +20,13 @@ public class NetworkInputProxy : HeroInput
         AimWorld = hero.RemoteAim;
         AttackHeld = hero.RemoteAttackHeld;
         SkillPressed = skill;
-        SwapPressed = swap;
+        QuickPressed = quick;
+        ExtraPressed = extra;
         ForgePressed = forge;
         ClassPressed = classIndex;
         ChoicePressed = choice;
         choice = -1;
-        skill = swap = forge = false;
+        skill = quick = extra = forge = false;
         classIndex = -1;
     }
 }

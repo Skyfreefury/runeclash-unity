@@ -47,7 +47,8 @@ public class BotBrain : HeroInput
     public override void Tick(HeroController hero)
     {
         SkillPressed = false;
-        SwapPressed = false;
+        QuickPressed = false;
+        ExtraPressed = false;
         ForgePressed = false;
         ClassPressed = -1;
         AttackHeld = false;
@@ -88,8 +89,12 @@ public class BotBrain : HeroInput
         BreakCrateInTheWay(pos);
 
         ForgePressed = hero.CanForge;
-        // Usa siempre la mejor arma desbloqueada (la última).
-        if (hero.ActiveIndex != hero.Unlocked.Count - 1) SwapPressed = true;
+        // Fuera de combate, el Sacerdote y la Paladina se curan con sus habilidades cortas.
+        if (target == null && hero.Health.Current < hero.Health.MaxHealth)
+        {
+            if (hero.QuickCooldownLeft <= 0f && hero.Class.quick.kind == MiniSkill.LuzSanadora) QuickPressed = true;
+            if (hero.ExtraCooldownLeft <= 0f && hero.Class.extra.kind == MiniSkill.Bendicion) ExtraPressed = true;
+        }
     }
 
     /// Sin rival a la vista, rompe la caja que tenga delante (le bloquea o le da esquirlas).
@@ -180,7 +185,34 @@ public class BotBrain : HeroInput
         }
 
         UseSkill(hero, pos, to, dist, lowHealth, melee);
+        if (reactionTimer <= 0f)
+        {
+            if (hero.QuickCooldownLeft <= 0f && WantsMini(hero, hero.Class.quick.kind, dist, lowHealth)) QuickPressed = true;
+            if (hero.ExtraCooldownLeft <= 0f && WantsMini(hero, hero.Class.extra.kind, dist, lowHealth)) ExtraPressed = true;
+        }
     }
+
+    /// Cuándo usa un bot cada habilidad corta, según la distancia al rival y su vida.
+    static bool WantsMini(HeroController hero, MiniSkill kind, float dist, bool lowHealth) => kind switch
+    {
+        MiniSkill.Carga => dist > 1.2f && dist < 4.5f,
+        MiniSkill.Juicio => dist < 3.5f,
+        MiniSkill.GritoDeGuerra => dist < 6f || lowHealth,
+        MiniSkill.NovaEscarcha => dist < 2.3f,
+        MiniSkill.EscudoMana => lowHealth || (dist < 6f && hero.Energy.Current > 80f),
+        MiniSkill.Bendicion => hero.Health.Current < hero.Health.MaxHealth,
+        MiniSkill.PasoSombrio => dist > 1.5f && dist < 4f,
+        MiniSkill.HojaEnvenenada => dist < 3f,
+        MiniSkill.Voltereta => dist < 2.5f,
+        MiniSkill.LluviaFlechas => dist < 6f,
+        MiniSkill.CharcoPlaga => dist < 5f,
+        MiniSkill.Maldicion => dist < 7f,
+        MiniSkill.LuzSanadora => hero.Health.Current < hero.Health.MaxHealth,
+        MiniSkill.Destello => dist < 2.3f,
+        MiniSkill.Granada => dist < 6f,
+        MiniSkill.Sobrecarga => dist < 8f,
+        _ => false,
+    };
 
     void UseSkill(HeroController hero, Vector2 pos, Vector2 to, float dist, bool lowHealth, bool melee)
     {

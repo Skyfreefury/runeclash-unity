@@ -50,3 +50,17 @@ MonoBehaviour:
   skillPrefab: {fileID: 0}
   skillEffect: {fileID: 5828892507262405091, guid: f4569d155e892c84f9a266398cd1c483, type: 3}
   passive: 'Fe: cura 1 cada vez que su equipo hace una baja.'
+  quick:
+    kind: 13
+    name: Luz sanadora
+    description: "Cura 3 al aliado herido m\xE1s cercano a la mira, o a s\xED mismo."
+    cooldown: 7
+    prefab: {fileID: 0}
+    effect: {fileID: 5828892507262405091, guid: f4569d155e892c84f9a266398cd1c483, type: 3}
+  extra:
+    kind: 14
+    name: Destello
+    description: Aturde 0,8 s a los rivales a 2,5 casillas.
+    cooldown: 14
+    prefab: {fileID: 0}
+    effect: {fileID: 4859891316775447299, guid: 690b6ee84ffe73a439c26a737e75a9eb, type: 3}

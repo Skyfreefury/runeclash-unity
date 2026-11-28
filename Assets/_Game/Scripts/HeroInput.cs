@@ -8,7 +8,10 @@ public abstract class HeroInput : MonoBehaviour
     public Vector2 AimWorld { get; protected set; }
     public bool AttackHeld { get; protected set; }
     public bool SkillPressed { get; protected set; }
-    public bool SwapPressed { get; protected set; }
+    /// Habilidad corta de la tecla Q.
+    public bool QuickPressed { get; protected set; }
+    /// Habilidad corta de la tecla E.
+    public bool ExtraPressed { get; protected set; }
     public bool ForgePressed { get; protected set; }
     /// Índice de clase pedido con las teclas de prueba 1, 2... o -1.
     public int ClassPressed { get; protected set; } = -1;

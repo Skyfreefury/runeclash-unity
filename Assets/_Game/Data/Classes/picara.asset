@@ -62,8 +62,22 @@ MonoBehaviour:
   skill: 3
   skillName: Sombra
   skillCooldown: 12
-  skillDuration: 3
+  skillDuration: 5
   skillValue: 0
   skillPrefab: {fileID: 0}
   skillEffect: {fileID: 0}
   passive: "Pu\xF1alada: +50% de da\xF1o por la espalda."
+  quick:
+    kind: 7
+    name: "Paso sombr\xEDo"
+    description: Salta 3,5 casillas hacia la mira.
+    cooldown: 6
+    prefab: {fileID: 0}
+    effect: {fileID: 0}
+  extra:
+    kind: 8
+    name: Hoja envenenada
+    description: Sus 3 golpes siguientes envenenan 3 en 3 s.
+    cooldown: 12
+    prefab: {fileID: 0}
+    effect: {fileID: 8475082819346167376, guid: fb65650d9c7cf424ba5fd58b3f7b6bfa, type: 3}

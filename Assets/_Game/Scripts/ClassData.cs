@@ -14,6 +14,41 @@ public enum ClassSkill
     Torreta,
 }
 
+/// Habilidades cortas de las teclas Q y E (docs/CLASES.md, sección 9).
+public enum MiniSkill
+{
+    Ninguna,
+    Carga,
+    GritoDeGuerra,
+    NovaEscarcha,
+    EscudoMana,
+    Juicio,
+    Bendicion,
+    PasoSombrio,
+    HojaEnvenenada,
+    Voltereta,
+    LluviaFlechas,
+    CharcoPlaga,
+    Maldicion,
+    LuzSanadora,
+    Destello,
+    Granada,
+    Sobrecarga,
+}
+
+[Serializable]
+public class MiniSkillData
+{
+    public MiniSkill kind;
+    public string name = "";
+    [TextArea] public string description = "";
+    public float cooldown = 8f;
+    [Tooltip("Zona que crea (Lluvia de flechas, Charco de plaga).")]
+    public GameObject prefab;
+    [Tooltip("Efecto visual donde actúa.")]
+    public GameObject effect;
+}
+
 /// Un arma de la clase y cómo se desbloquea (docs/CLASES.md, sección 2).
 /// Se desbloquea al llegar a las bajas o a los segundos de partida, lo que llegue antes.
 /// Si runeCost es mayor que 0 solo se consigue en la forja (F4).
@@ -74,4 +109,8 @@ public class ClassData : ScriptableObject
     [Tooltip("Efecto visual de la habilidad (destello del drenaje, de la égida).")]
     public GameObject skillEffect;
     [TextArea] public string passive;
+
+    [Header("Habilidades cortas: Q y E")]
+    public MiniSkillData quick = new();
+    public MiniSkillData extra = new();
 }
