@@ -95,7 +95,7 @@ public class BotBrain : HeroInput
         BreakCrateInTheWay(pos);
 
         ForgePressed = hero.CanForge;
-        // Fuera de combate, el Sacerdote y la Paladina se curan con sus habilidades cortas.
+        // Fuera de combate, la Sacerdotisa y la Paladina se curan con sus habilidades cortas.
         if (target == null && hero.Health.Current < hero.Health.MaxHealth)
         {
             if (hero.QuickCooldownLeft <= 0f && hero.Class.quick.kind == MiniSkill.LuzSanadora) QuickPressed = true;

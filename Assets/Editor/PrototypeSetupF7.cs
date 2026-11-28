@@ -476,7 +476,7 @@ public static partial class PrototypeSetup
             c.passive = "Contagio: un rival envenenado que muere envenena a los cercanos.";
         });
 
-        // ---------- Sacerdote ----------
+        // ---------- Sacerdotisa ----------
         var s1 = MakeWeapon("cetro_luz", w =>
         {
             w.displayName = "Cetro de luz"; w.sprite = Art("Weapons/cetro_luz", lightScepterS); w.holdDistance = 0.4f;
@@ -504,7 +504,7 @@ public static partial class PrototypeSetup
         });
         var priest = MakeClass("sacerdote", c =>
         {
-            c.displayName = "Sacerdote"; c.role = "Apoyo"; ApplyClassArt(c, "priest", priestBody);
+            c.displayName = "Sacerdotisa"; c.role = "Apoyo"; ApplyClassArt(c, "priest", priestBody);
             c.maxHealth = 6; c.maxShield = 5; c.maxEnergy = 240; c.energyRegenPerSecond = 2.5f; c.moveSpeed = 5.5f;
             c.weapons = Unlocks(s1, s2, s3, s4);
             c.skill = ClassSkill.Egida; c.skillName = "Égida"; c.skillCooldown = 10f; c.skillValue = 4f;
@@ -570,7 +570,7 @@ public static partial class PrototypeSetup
             Mini(MiniSkill.CharcoPlaga, "Charco de plaga", 10f, "Nube de veneno en la mira, hasta 5 casillas.", null, plagueCloud),
             Mini(MiniSkill.Maldicion, "Maldición", 12f, "El rival más cercano a la mira (7 casillas) recibe 1 y va un 40% más lento 3 s.", drainFx));
         Minis(priest,
-            Mini(MiniSkill.LuzSanadora, "Luz sanadora", 7f, "Cura 3 al aliado herido más cercano a la mira, o a sí mismo.", aegisFx),
+            Mini(MiniSkill.LuzSanadora, "Luz sanadora", 7f, "Cura 3 al aliado herido más cercano a la mira, o a sí misma.", aegisFx),
             Mini(MiniSkill.Destello, "Destello", 14f, "Aturde 0,8 s a los rivales a 2,5 casillas.", spark));
         Minis(engineer,
             Mini(MiniSkill.Granada, "Granada", 8f, "Explota en la mira (hasta 6 casillas) a los 0,5 s: 3 de daño en 1,5 casillas.", blast),

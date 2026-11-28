@@ -1014,7 +1014,7 @@ public class HeroController : NetworkBehaviour
         KillFeedRpc(killer != null ? new NetworkObjectReference(killer.NetworkObject) : default, killer != null);
     }
 
-    /// Servidor: efectos al hacer una baja (robo de vida, Colmillos de Medianoche, Fe del Sacerdote).
+    /// Servidor: efectos al hacer una baja (robo de vida, Colmillos de Medianoche, Fe dla Sacerdotisa).
     void OnKillServer()
     {
         int heal = Upgrades.HealOnKill;

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de20db8f40b02294c9bc048d2acd3d1a, type: 3}
   m_Name: sacerdote
   m_EditorClassIdentifier: Assembly-CSharp::ClassData
-  displayName: Sacerdote
+  displayName: Sacerdotisa
   role: Apoyo
   body: {fileID: -7451426116336585031, guid: 1249402faa357e24d967eb4bf862c696, type: 3}
   idleFrames:
@@ -70,7 +70,7 @@ MonoBehaviour:
   quick:
     kind: 13
     name: Luz sanadora
-    description: "Cura 3 al aliado herido m\xE1s cercano a la mira, o a s\xED mismo."
+    description: "Cura 3 al aliado herido m\xE1s cercano a la mira, o a s\xED misma."
     cooldown: 7
     prefab: {fileID: 0}
     effect: {fileID: 5828892507262405091, guid: f4569d155e892c84f9a266398cd1c483, type: 3}
