@@ -887,6 +887,17 @@ def weapons_f7():
             flip=("pistola", "escopeta", "subfusil"))
 
 
+def samurai_f9():
+    """Armas del Samurái, diablillo y bola de fuego (samurai_weapons.png, 2048x2048, con cuadrícula)."""
+    weapons("samurai_weapons", {"katana": 24, "nodachi": 28, "katanas_gemelas": 18, "filo_crepusculo": 28},
+            crops=[(106, 138, 960, 262), (106, 440, 1272, 632), (1452, 122, 1823, 456), (784, 784, 1765, 914)],
+            grid_lines=True, flip=("filo_crepusculo",), cover=0.15)
+    sprites("samurai_weapons", {
+        "imp": ((143, 1070, 345, 1267), 16),
+        "fireball": ((1044, 1468, 1277, 1585), 14),
+    }, cover=0.25)
+
+
 if __name__ == "__main__":
     character("knight", ANIMS)
     character("mage", ANIMS)
@@ -902,6 +913,7 @@ if __name__ == "__main__":
             erase=[(455, 1428, 790, 1530)], pink=False)
     weapons_f7()
     fx_f7()
+    samurai_f9()
     tiles_maps()
     ui_kit()
     decor()

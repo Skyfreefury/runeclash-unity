@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: katana
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Katana
-  sprite: {fileID: 5587124563336528128, guid: 33fb44ecf6d7ff54a9cb60e13976da2b, type: 3}
-  holdDistance: 0.45
+  sprite: {fileID: 5587124563336528128, guid: 3bb8b83754b38b9408d492aa68220701, type: 3}
+  holdDistance: 0.6
   melee: 1
   damage: 2
   attacksPerSecond: 3.5

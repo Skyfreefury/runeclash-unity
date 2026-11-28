@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: katanas_gemelas
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Katanas gemelas
-  sprite: {fileID: 4436213907673002592, guid: dabbc04ce1da04b44900ca1d2ba610c9, type: 3}
-  holdDistance: 0.4
+  sprite: {fileID: 4436213907673002592, guid: fd4459181ff792e4db6acb5a3e755c1b, type: 3}
+  holdDistance: 0.4125
   melee: 1
   damage: 2
   attacksPerSecond: 4.5

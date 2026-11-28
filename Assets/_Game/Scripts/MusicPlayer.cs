@@ -1,8 +1,9 @@
 using UnityEngine;
 
 /// Música de fondo (docs/MUSICA.md). Las pistas viven en Resources/Music y se eligen según lo que pasa:
-/// menú y sala, combate en cada mapa y último minuto. Si una pista no existe se usa la del menú.
-/// Cambia de pista con un fundido de 1,5 s y repite la pista al acabar.
+/// menú, sala, combate en cada mapa, último minuto, y victoria o derrota al acabar.
+/// Si una pista no existe se usa la del menú. Cambia de pista con un fundido de 1,5 s.
+/// Repite todas las pistas menos victoria y derrota, que suenan una vez.
 public class MusicPlayer : MonoBehaviour
 {
     const float Fade = 1.5f;
@@ -46,9 +47,22 @@ public class MusicPlayer : MonoBehaviour
     static string Wanted()
     {
         var m = MatchManager.Instance;
-        if (m == null || !m.Playing) return "musica_menu";
+        if (m == null) return "musica_menu";
+        if (m.State == MatchState.Sala) return "musica_sala";
+        if (m.Ended) return LocalWon(m) ? "musica_victoria" : "musica_derrota";
         if (m.Remaining <= 60f) return "musica_ultimo_minuto";
         return m.IsTeamMode ? "musica_fortaleza" : "musica_coliseo";
+    }
+
+    /// Equipos: gana el equipo con más puntos. Todos contra todos: gana quien tenga la puntuación más alta.
+    static bool LocalWon(MatchManager m)
+    {
+        var me = HeroController.Local;
+        if (me == null) return false;
+        if (m.IsTeamMode) return MatchManager.WinningTeam() == me.Team;
+        foreach (var h in HeroController.All)
+            if (h != me && h.Score > me.Score) return false;
+        return true;
     }
 
     void Update()
@@ -60,6 +74,7 @@ public class MusicPlayer : MonoBehaviour
             // La que suena pasa a 'b' y se apaga; la nueva entra por 'a'.
             (a, b) = (b, a);
             a.clip = clip;
+            a.loop = clip.name != "musica_victoria" && clip.name != "musica_derrota";
             a.time = 0f;
             a.Play();
             current = clip.name;
