@@ -155,11 +155,11 @@ public class GameMenu : MonoBehaviour
     void OnGUI()
     {
         UiSkin.ApplyFont();
-        title ??= new GUIStyle(GUI.skin.label) { fontSize = 40, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-        label ??= new GUIStyle(GUI.skin.label) { fontSize = 18 };
-        small ??= new GUIStyle(GUI.skin.label) { fontSize = 15, wordWrap = true };
-        button ??= new GUIStyle(GUI.skin.button) { fontSize = 18 };
-        field ??= new GUIStyle(GUI.skin.textField) { fontSize = 18 };
+        title ??= new GUIStyle(GUI.skin.label) { fontSize = 48, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+        label ??= new GUIStyle(GUI.skin.label) { fontSize = 22 };
+        small ??= new GUIStyle(GUI.skin.label) { fontSize = 19, wordWrap = true };
+        button ??= new GUIStyle(GUI.skin.button) { fontSize = 22 };
+        field ??= new GUIStyle(GUI.skin.textField) { fontSize = 22 };
 
         if (!InGame) DrawMainMenu();
         else if (MatchManager.Instance != null && MatchManager.Instance.State == MatchState.Sala) DrawLobby();

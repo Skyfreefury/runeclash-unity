@@ -77,12 +77,12 @@ public class Hud : MonoBehaviour
         if (m == null || m.State == MatchState.Sala) return;
         hero = HeroController.Local;
         UiSkin.ApplyFont();
-        label ??= new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold };
-        small ??= new GUIStyle(GUI.skin.label) { fontSize = 16 };
-        tiny ??= new GUIStyle(GUI.skin.label) { fontSize = 13, alignment = TextAnchor.MiddleCenter };
-        big ??= new GUIStyle(GUI.skin.label) { fontSize = 34, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-        center ??= new GUIStyle(GUI.skin.label) { fontSize = 18, alignment = TextAnchor.MiddleCenter };
-        tinyLeft ??= new GUIStyle(GUI.skin.label) { fontSize = 13, alignment = TextAnchor.MiddleLeft };
+        label ??= new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold };
+        small ??= new GUIStyle(GUI.skin.label) { fontSize = 20 };
+        tiny ??= new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.MiddleCenter };
+        big ??= new GUIStyle(GUI.skin.label) { fontSize = 40, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+        center ??= new GUIStyle(GUI.skin.label) { fontSize = 22, alignment = TextAnchor.MiddleCenter };
+        tinyLeft ??= new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.MiddleLeft };
         tinyCenter ??= new GUIStyle(tinyLeft) { alignment = TextAnchor.MiddleCenter };
         tinyRight ??= new GUIStyle(tinyLeft) { alignment = TextAnchor.MiddleRight };
 
@@ -268,7 +268,7 @@ public class Hud : MonoBehaviour
     void DrawDamageNumbers()
     {
         if (cam == null) return;
-        number ??= new GUIStyle(GUI.skin.label) { fontSize = 16, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+        number ??= new GUIStyle(GUI.skin.label) { fontSize = 20, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
         var list = DamageNumbers.Live;
         for (int i = list.Count - 1; i >= 0; i--)
         {

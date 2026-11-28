@@ -12,14 +12,14 @@ public static class UiSkin
     static Font font;
     static bool fontTried;
 
-    /// Fuente pixel de la interfaz (Resources/Fonts/PixelifySans, licencia OFL). Se llama al principio de cada
+    /// Fuente pixel de la interfaz (Resources/Fonts/Jersey10, licencia OFL). Se llama al principio de cada
     /// OnGUI, antes de crear estilos, para que todos la hereden de GUI.skin.
     public static void ApplyFont()
     {
         if (!fontTried)
         {
             fontTried = true;
-            font = Resources.Load<Font>("Fonts/PixelifySans");
+            font = Resources.Load<Font>("Fonts/Jersey10");
         }
         if (font != null && GUI.skin.font != font) GUI.skin.font = font;
     }
