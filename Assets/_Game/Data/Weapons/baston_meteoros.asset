@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: baston_meteoros
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Bast\xF3n de meteoros"
-  sprite: {fileID: 6367164304918860643, guid: 306b478714aaa1a42a2759f3bd50f96d, type: 3}
-  holdDistance: 0.4
+  sprite: {fileID: -6901530781203476176, guid: ed55b9d13e940f442bdf80cb3bd17413, type: 3}
+  holdDistance: 0.81875
   melee: 0
   damage: 2
   attacksPerSecond: 3.5

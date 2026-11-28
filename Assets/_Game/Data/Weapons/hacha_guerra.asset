@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: hacha_guerra
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Hacha de guerra
-  sprite: {fileID: -3910426777892388059, guid: e7450fbe0f924ab459b8a2a8e76e738a, type: 3}
-  holdDistance: 0.5
+  sprite: {fileID: 7738432153525273773, guid: a524e98461d3d3445b454cb9afbc533c, type: 3}
+  holdDistance: 0.4125
   melee: 1
   damage: 3
   attacksPerSecond: 2.2

@@ -99,6 +99,9 @@ public class HeroController : NetworkBehaviour
     float skillCooldown;
     float respawnTimer;
     float bobTime;
+    float animTime;
+    float hurtTimer;
+    float deathTimer = -1f;
     float baseHealTimer;
     Vector2 lastPos;
 
@@ -161,7 +164,12 @@ public class HeroController : NetworkBehaviour
             netActiveWeapon.OnValueChanged += (_, _) => RebuildUnlockedFromNet();
         }
         netDead.OnValueChanged += (_, dead) => SetVisible(!dead);
-        netHealth.OnValueChanged += (oldV, newV) => { if (newV < oldV) ShakeIfLocal(0.12f); };
+        netHealth.OnValueChanged += (oldV, newV) =>
+        {
+            if (newV >= oldV) return;
+            ShakeIfLocal(0.12f);
+            hurtTimer = 0.25f;
+        };
         SetVisible(!netDead.Value);
 
         if (IsOwner && !isBot)
@@ -529,9 +537,13 @@ public class HeroController : NetworkBehaviour
         if (netTransform != null && netTransform.IsSpawned) netTransform.Teleport(position, transform.rotation, transform.localScale);
     }
 
+    /// Al morir se ocultan arma, escudo y colisión; el cuerpo sigue visible para la animación de muerte
+    /// (si la clase la tiene) y se oculta al terminarla.
     void SetVisible(bool visible)
     {
-        body.gameObject.SetActive(visible);
+        bool deathAnim = !visible && Class != null && Class.deathFrames != null && Class.deathFrames.Length > 0;
+        body.gameObject.SetActive(visible || deathAnim);
+        deathTimer = visible ? -1f : 0f;
         weapon.gameObject.SetActive(visible);
         shieldVisual.enabled = false;
         ownCollider.enabled = visible;
@@ -553,6 +565,11 @@ public class HeroController : NetworkBehaviour
     void AnimateBody()
     {
         if (Class == null) return;
+        if (Class.HasFrames)
+        {
+            AnimateFrames();
+            return;
+        }
         float speed01 = Mathf.Clamp01(Velocity.magnitude / Class.moveSpeed);
         bobTime = speed01 > 0.1f ? bobTime + Time.deltaTime * 14f : 0f;
         float hop = Mathf.Abs(Mathf.Sin(bobTime));
@@ -561,6 +578,46 @@ public class HeroController : NetworkBehaviour
         body.localScale = new Vector3(2f - squash, squash, 1f);
 
         float alpha = Health.Invulnerable && Mathf.Repeat(Time.time * 12f, 1f) < 0.5f ? 0.35f : 1f;
+        bodyRenderer.color = new Color(1f, 1f, 1f, alpha);
+    }
+
+    /// Fotogramas: muerte (una vez), daño (0,25 s), andar a 10 por segundo, reposo a 5 por segundo.
+    /// Los pies se apoyan a la altura de la colisión.
+    void AnimateFrames()
+    {
+        animTime += Time.deltaTime;
+        hurtTimer -= Time.deltaTime;
+        Sprite frame;
+        if (deathTimer >= 0f)
+        {
+            deathTimer += Time.deltaTime;
+            int i = Mathf.FloorToInt(deathTimer * 9f);
+            if (i >= Class.deathFrames.Length + 3)
+            {
+                body.gameObject.SetActive(false);
+                return;
+            }
+            frame = Class.deathFrames[Mathf.Min(i, Class.deathFrames.Length - 1)];
+        }
+        else if (hurtTimer > 0f && Class.hurtFrames != null && Class.hurtFrames.Length > 0)
+        {
+            frame = Class.hurtFrames[Mathf.Min(Class.hurtFrames.Length - 1, Mathf.FloorToInt((0.25f - hurtTimer) * 8f))];
+        }
+        else if (Velocity.magnitude > 0.6f && Class.walkFrames != null && Class.walkFrames.Length > 0)
+        {
+            frame = Class.walkFrames[Mathf.FloorToInt(animTime * 10f) % Class.walkFrames.Length];
+        }
+        else
+        {
+            frame = Class.idleFrames[Mathf.FloorToInt(animTime * 5f) % Class.idleFrames.Length];
+        }
+        bodyRenderer.sprite = frame;
+        // Lienzo con los pies a 1 píxel del borde inferior: se sube para que pisen en y = -0,5.
+        float halfHeight = frame.rect.height / frame.pixelsPerUnit / 2f;
+        body.localPosition = new Vector3(0f, halfHeight - 1f / frame.pixelsPerUnit - 0.5f, 0f);
+        body.localScale = Vector3.one;
+
+        float alpha = Health.Invulnerable && deathTimer < 0f && Mathf.Repeat(Time.time * 12f, 1f) < 0.5f ? 0.35f : 1f;
         bodyRenderer.color = new Color(1f, 1f, 1f, alpha);
     }
 

@@ -301,6 +301,7 @@ public static class PrototypeSetup
     public static void Run()
     {
         foreach (var dir in new[] { ArtDir, TileDir, WeaponDir, ClassDir, PrefabDir }) EnsureFolder(dir);
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
 
         // Arte
         var knight = SpriteFromRows("knight", KnightRows);
@@ -348,38 +349,38 @@ public static class PrototypeSetup
         // Datos: armas exclusivas de cada clase (docs/CLASES.md, sección 5)
         var longsword = MakeWeapon("espada_larga", w =>
         {
-            w.displayName = "Espada larga"; w.sprite = sword; w.holdDistance = 0.45f;
+            w.displayName = "Espada larga"; w.sprite = Art("Weapons/espada_larga", sword); w.holdDistance = 0.45f;
             w.melee = true; w.damage = 2; w.attacksPerSecond = 3f; w.meleeRange = 1.3f; w.meleeArcDegrees = 110f;
             w.slashEffect = slashPrefab; w.shake = 0.05f;
         });
         var heavy = MakeWeapon("mandoble", w =>
         {
-            w.displayName = "Mandoble"; w.sprite = greatsword; w.holdDistance = 0.55f;
+            w.displayName = "Mandoble"; w.sprite = Art("Weapons/mandoble", greatsword); w.holdDistance = 0.55f;
             w.melee = true; w.damage = 4; w.attacksPerSecond = 1.6f; w.meleeRange = 1.6f; w.meleeArcDegrees = 140f;
             w.slashEffect = slashPrefab; w.shake = 0.1f;
         });
         var warAxe = MakeWeapon("hacha_guerra", w =>
         {
-            w.displayName = "Hacha de guerra"; w.sprite = axe; w.holdDistance = 0.5f;
+            w.displayName = "Hacha de guerra"; w.sprite = Art("Weapons/hacha_guerra", axe); w.holdDistance = 0.5f;
             w.melee = true; w.damage = 3; w.attacksPerSecond = 2.2f; w.meleeRange = 1.4f; w.meleeArcDegrees = 180f;
             w.slashEffect = slashPrefab; w.shake = 0.08f;
         });
         var arcane = MakeWeapon("baston_arcano", w =>
         {
-            w.displayName = "Bastón arcano"; w.sprite = arcaneStaff; w.holdDistance = 0.4f;
+            w.displayName = "Bastón arcano"; w.sprite = Art("Weapons/baston_arcano", arcaneStaff); w.holdDistance = 0.4f;
             w.damage = 2; w.attacksPerSecond = 3.5f; w.energyCost = 3; w.projectile = arcaneBullet;
             w.projectileSpeed = 11f; w.spreadDegrees = 2f; w.recoil = 0.06f; w.shake = 0.04f;
         });
         var frost = MakeWeapon("baston_escarcha", w =>
         {
-            w.displayName = "Bastón de escarcha"; w.sprite = frostStaff; w.holdDistance = 0.4f;
+            w.displayName = "Bastón de escarcha"; w.sprite = Art("Weapons/baston_escarcha", frostStaff); w.holdDistance = 0.4f;
             w.damage = 1; w.attacksPerSecond = 3f; w.energyCost = 4; w.projectile = frostBullet;
             w.projectileSpeed = 13f; w.projectileCount = 3; w.spreadDegrees = 12f; w.recoil = 0.08f; w.shake = 0.05f;
         });
         var lightning = MakeWeapon("varita_rayo", w =>
         {
             // El salto a 2 rivales llega en F7; de momento es un rayo rápido de 3 de daño.
-            w.displayName = "Varita de rayo"; w.sprite = lightningWand; w.holdDistance = 0.35f;
+            w.displayName = "Varita de rayo"; w.sprite = Art("Weapons/varita_rayo", lightningWand); w.holdDistance = 0.35f;
             w.damage = 3; w.attacksPerSecond = 2.5f; w.energyCost = 5; w.projectile = boltBullet;
             w.projectileSpeed = 18f; w.spreadDegrees = 1f; w.recoil = 0.05f; w.shake = 0.06f;
         });
@@ -403,14 +404,14 @@ public static class PrototypeSetup
 
         var dawnOath = MakeWeapon("juramento_alba", w =>
         {
-            w.displayName = "Juramento del Alba"; w.sprite = greatsword; w.holdDistance = 0.55f;
+            w.displayName = "Juramento del Alba"; w.sprite = Art("Weapons/juramento_alba", greatsword); w.holdDistance = 0.55f;
             w.melee = true; w.damage = 3; w.attacksPerSecond = 2.4f; w.meleeRange = 1.5f; w.meleeArcDegrees = 140f;
             w.slashEffect = slashPrefab; w.shake = 0.1f;
             w.special = WeaponSpecial.OndaDeLuz; w.specialProjectile = waveBullet; w.specialDamage = 2; w.specialSpeed = 12f;
         });
         var meteorStaff = MakeWeapon("baston_meteoros", w =>
         {
-            w.displayName = "Bastón de meteoros"; w.sprite = arcaneStaff; w.holdDistance = 0.4f;
+            w.displayName = "Bastón de meteoros"; w.sprite = Art("Weapons/baston_meteoros", arcaneStaff); w.holdDistance = 0.4f;
             w.damage = 2; w.attacksPerSecond = 3.5f; w.energyCost = 3; w.projectile = arcaneBullet;
             w.projectileSpeed = 11f; w.spreadDegrees = 2f; w.recoil = 0.06f; w.shake = 0.05f;
             w.special = WeaponSpecial.CadaNDisparos; w.specialProjectile = meteorBullet; w.specialDamage = 2;
@@ -420,7 +421,7 @@ public static class PrototypeSetup
         // Datos: clases (docs/CLASES.md, sección 4). Requisitos de desbloqueo de la sección 2.
         var knightClass = MakeClass("caballero", c =>
         {
-            c.displayName = "Caballero"; c.role = "Tanque"; c.body = knight;
+            c.displayName = "Caballero"; c.role = "Tanque"; ApplyClassArt(c, "knight", knight);
             c.maxHealth = 9; c.maxShield = 5; c.maxEnergy = 120; c.moveSpeed = 5f;
             c.weapons = Unlocks(longsword, heavy, warAxe, dawnOath);
             c.skill = ClassSkill.MurallaDeEscudo; c.skillName = "Muralla de escudo";
@@ -428,7 +429,7 @@ public static class PrototypeSetup
         });
         var mageClass = MakeClass("mago", c =>
         {
-            c.displayName = "Mago"; c.role = "Control y área"; c.body = mage;
+            c.displayName = "Mago"; c.role = "Control y área"; ApplyClassArt(c, "mage", mage);
             c.maxHealth = 5; c.maxShield = 4; c.maxEnergy = 240; c.energyRegenPerSecond = 3f; c.moveSpeed = 5.5f;
             c.weapons = Unlocks(arcane, frost, lightning, meteorStaff);
             c.skill = ClassSkill.Parpadeo; c.skillName = "Parpadeo";
@@ -671,7 +672,46 @@ public static class PrototypeSetup
 
     // ---------- Datos ----------
 
-    static WeaponData MakeWeapon(string file, System.Action<WeaponData> fill) => MakeData($"{WeaponDir}/{file}.asset", fill);
+    /// Con arte nuevo, la empuñadura queda en la mano: el centro del arma va a media longitud menos 0,15.
+    static WeaponData MakeWeapon(string file, System.Action<WeaponData> fill) => MakeData<WeaponData>($"{WeaponDir}/{file}.asset", w =>
+    {
+        fill(w);
+        if (IsNewArt(w.sprite)) w.holdDistance = w.sprite.bounds.extents.x - 0.15f;
+    });
+
+    const string NewArtDir = "Assets/_Game/Art";
+
+    /// Sprite procesado por Tools/art_pipeline.py si existe; si no, el arte de programador.
+    static Sprite Art(string relative, Sprite fallback)
+    {
+        var sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{NewArtDir}/{relative}.png");
+        return sprite != null ? sprite : fallback;
+    }
+
+    static bool IsNewArt(Sprite s) => s != null && !AssetDatabase.GetAssetPath(s).Contains("/Proto/");
+
+    /// Fotogramas de una animación: Chars/<clase>/<anim>_0.png, _1.png...
+    static Sprite[] Frames(string cls, string anim)
+    {
+        var list = new List<Sprite>();
+        for (int i = 0; ; i++)
+        {
+            var s = AssetDatabase.LoadAssetAtPath<Sprite>($"{NewArtDir}/Chars/{cls}/{anim}_{i}.png");
+            if (s == null) break;
+            list.Add(s);
+        }
+        return list.ToArray();
+    }
+
+    static void ApplyClassArt(ClassData c, string cls, Sprite fallback)
+    {
+        c.idleFrames = Frames(cls, "idle");
+        c.walkFrames = Frames(cls, "walk");
+        c.hurtFrames = Frames(cls, "hurt");
+        c.deathFrames = Frames(cls, "death");
+        c.portrait = AssetDatabase.LoadAssetAtPath<Sprite>($"{NewArtDir}/Chars/{cls}/portrait_0.png");
+        c.body = c.idleFrames.Length > 0 ? c.idleFrames[0] : fallback;
+    }
     static ClassData MakeClass(string file, System.Action<ClassData> fill) => MakeData($"{ClassDir}/{file}.asset", fill);
 
     /// Crea el asset o lo actualiza conservando su GUID, para no romper referencias.

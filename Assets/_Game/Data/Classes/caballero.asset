@@ -14,7 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClassData
   displayName: Caballero
   role: Tanque
-  body: {fileID: 4495478712733764576, guid: fdd7dd98b10c57045ab1ea74c5157891, type: 3}
+  body: {fileID: -7451426116336585031, guid: 8df2b4067560aea4f9950bf51c4a657f, type: 3}
+  idleFrames:
+  - {fileID: -7451426116336585031, guid: 8df2b4067560aea4f9950bf51c4a657f, type: 3}
+  - {fileID: -4753702385071775785, guid: 1402eb0b6c2cf8a4ab41a7a2d2feaa66, type: 3}
+  - {fileID: -4357705645274307756, guid: 2587f6567955e42418707261aafa668d, type: 3}
+  - {fileID: 2244847242733787956, guid: edc4b81435bed5b4aafcf6e1e86b4f65, type: 3}
+  walkFrames:
+  - {fileID: -5416954771106403007, guid: 35cdcaca4a5e90a4cbf3133ca682be89, type: 3}
+  - {fileID: 8681008312180965034, guid: ece11ef9017408544b51016973983377, type: 3}
+  - {fileID: 2863959778521798171, guid: 982647edf5b0bd644ad71dd11143ac88, type: 3}
+  - {fileID: -6693976738416901944, guid: f5026e3fe117dd344b7f27f10691f81e, type: 3}
+  - {fileID: 6270988069128106912, guid: 6eec656c68fe89d4f89586da9b9edb44, type: 3}
+  - {fileID: -7521193429440156453, guid: af085a79afdb0214597a4dab00f42ac0, type: 3}
+  hurtFrames:
+  - {fileID: -8061942938292623867, guid: 48156818044eaa343b816d1457d0f9a8, type: 3}
+  - {fileID: -7133009951968811308, guid: f02d8e166aa42d044aa1eaa526e2bcc2, type: 3}
+  deathFrames:
+  - {fileID: 1108435101014577502, guid: e5bf61a37b5470046bfa542862c360d4, type: 3}
+  - {fileID: -3567616763659658638, guid: 10d57d1c227690f4e8da6ff1763e92fd, type: 3}
+  - {fileID: 4862867669580126175, guid: f87da806e65559a4d8de3a2d8a6fe742, type: 3}
+  - {fileID: -883647884032685806, guid: ab8ced1f813903f46a958f342692d235, type: 3}
+  - {fileID: -5114315898061033704, guid: d2f0a1e67fb26e444b24fce2a3893a88, type: 3}
+  portrait: {fileID: 6034796704566824609, guid: f7a74868fbbe36c4ebf7cb5676cffce0, type: 3}
   maxHealth: 9
   maxShield: 5
   maxEnergy: 120

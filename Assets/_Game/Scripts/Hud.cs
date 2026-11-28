@@ -127,6 +127,12 @@ public class Hud : MonoBehaviour
         float height = 132 + weapons.Length * 20 + 48;
         Box(new Rect(8, 8, 420, height), PanelColor);
         GUI.Label(new Rect(18, 12, 310, 24), $"{hero.Class.displayName}  ·  {hero.Class.role}", label);
+        // Retrato de la clase en la esquina del panel.
+        if (hero.Class.portrait != null)
+        {
+            var tex = hero.Class.portrait.texture;
+            GUI.DrawTexture(new Rect(8 + 420 - 76, 12, 64, 64), tex, ScaleMode.ScaleToFit);
+        }
         GUI.Label(new Rect(18, 34, 400, 22), $"Bajas {hero.Kills}   Muertes {hero.Deaths}   Runas {hero.Runes}   Puntos {hero.Score}", small);
 
         Bar(new Rect(18, 58, 310, 18), h.Current, h.MaxHealth, HealthColor, $"Vida {h.Current}/{h.MaxHealth}");
@@ -252,7 +258,7 @@ public class Hud : MonoBehaviour
         foreach (var other in HeroController.All)
         {
             if (other == hero || !other.IsAlive || other.Class == null) continue;
-            Vector3 p = cam.WorldToScreenPoint(other.transform.position + new Vector3(0f, 0.8f, 0f));
+            Vector3 p = cam.WorldToScreenPoint(other.transform.position + new Vector3(0f, 1.15f, 0f));
             float x = p.x, y = Screen.height - p.y;
             GUI.Label(new Rect(x - 80, y - 22, 160, 18), other.Runes > 0 ? $"{other.DisplayName}  ({other.Runes} runas)" : other.DisplayName, tiny);
             Bar(new Rect(x - 24, y - 2, 48, 5), other.Health.Current, other.Health.MaxHealth, HealthColor, null);

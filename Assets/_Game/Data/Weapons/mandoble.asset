@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: mandoble
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Mandoble
-  sprite: {fileID: -9150576205834671035, guid: 716f7ce90f4f5664bb769eb605651e8b, type: 3}
-  holdDistance: 0.55
+  sprite: {fileID: -2115483829856014940, guid: aea5f33d0c157554caa539a00a3f5e14, type: 3}
+  holdDistance: 0.6
   melee: 1
   damage: 4
   attacksPerSecond: 1.6

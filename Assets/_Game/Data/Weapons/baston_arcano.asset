@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: baston_arcano
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Bast\xF3n arcano"
-  sprite: {fileID: 6367164304918860643, guid: 306b478714aaa1a42a2759f3bd50f96d, type: 3}
-  holdDistance: 0.4
+  sprite: {fileID: -4451856984990160986, guid: be8e20929c72d0d40a8cf07c4e0dd333, type: 3}
+  holdDistance: 0.7875
   melee: 0
   damage: 2
   attacksPerSecond: 3.5

@@ -38,6 +38,14 @@ public class ClassData : ScriptableObject
     public string role = "Rol";
     public Sprite body;
 
+    [Header("Animación (fotogramas de docs/ARTE.md; si faltan se usa el balanceo por código)")]
+    public Sprite[] idleFrames;
+    public Sprite[] walkFrames;
+    public Sprite[] hurtFrames;
+    public Sprite[] deathFrames;
+    public Sprite portrait;
+    public bool HasFrames => idleFrames != null && idleFrames.Length > 0;
+
     [Header("Atributos")]
     public int maxHealth = 6;
     public int maxShield = 4;

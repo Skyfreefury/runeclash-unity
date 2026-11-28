@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: espada_larga
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Espada larga
-  sprite: {fileID: -3753825769889500098, guid: 5757a2c37f9249f45b20adf785b9d6a2, type: 3}
-  holdDistance: 0.45
+  sprite: {fileID: -8202652127868469002, guid: 16074114e3124334f96c04ee21a923b6, type: 3}
+  holdDistance: 0.475
   melee: 1
   damage: 2
   attacksPerSecond: 3

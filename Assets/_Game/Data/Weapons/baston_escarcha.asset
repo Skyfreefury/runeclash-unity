@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: baston_escarcha
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Bast\xF3n de escarcha"
-  sprite: {fileID: 7322380197276116702, guid: 806380f03f421a84ab9c1c6557ecd290, type: 3}
-  holdDistance: 0.4
+  sprite: {fileID: -1358343148499882536, guid: a75c69b6f1b45bb45992991f3f30239c, type: 3}
+  holdDistance: 0.7875
   melee: 0
   damage: 1
   attacksPerSecond: 3
