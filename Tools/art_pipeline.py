@@ -483,7 +483,8 @@ def weapons(sheet: str, targets: dict[str, int], crops: list[tuple[int, int, int
         preview(sheet, result)
 
 
-def sprites(sheet: str, items: dict[str, tuple[tuple[int, int, int, int], int]], cover: float = 0.3):
+def sprites(sheet: str, items: dict[str, tuple[tuple[int, int, int, int], int]], cover: float = 0.3,
+            folder: Path | None = None, scale: int = 1):
     """Objetos sueltos de una hoja (efectos, objetos del mapa). items: nombre, recorte y lado mayor en
     píxeles de arte. Se guardan en Art/Fx."""
     a, opaque = prepare(RAW / f"{sheet}.png", grid_lines=False)
@@ -491,7 +492,7 @@ def sprites(sheet: str, items: dict[str, tuple[tuple[int, int, int, int], int]],
     # Brillos y halos fundidos con el magenta, claros u oscuros.
     opaque &= ~((r > 180) & (b > 120) & (b > g + 40))
     opaque &= ~((g < 0.5 * np.minimum(r, b)) & (r > 90) & (b > 90))
-    folder = OUT / "Fx"
+    folder = folder or OUT / "Fx"
     folder.mkdir(parents=True, exist_ok=True)
     result = {}
     for n, ((x0, y0, x1, y1), length) in items.items():
@@ -504,6 +505,8 @@ def sprites(sheet: str, items: dict[str, tuple[tuple[int, int, int, int], int]],
         bbox = img.getbbox()
         if bbox:
             img = img.crop(bbox)
+        if scale > 1:
+            img = img.resize((img.width * scale, img.height * scale), Image.NEAREST)
         img.save(folder / f"{n}.png")
         result[n] = [img]
         print(f"  {n}: {img.size}")
@@ -607,6 +610,41 @@ def tiles_maps():
     }, shade={"floor_forest": 0.75, "floor_mine": 0.8, "floor_swamp": 0.85, "floor_snow": 0.62, "floor_sand": 0.68})
 
 
+UI_OUT = ROOT / "Assets/_Game/Resources/UI"
+
+
+def ui_kit():
+    """Piezas de interfaz de ui.png para el HUD y el menú (IMGUI). Se guardan x3 en Resources/UI:
+    los bordes de 9 trozos de GUIStyle se dibujan a 1 píxel de textura por píxel de pantalla."""
+    sprites("ui", {
+        "panel": ((80, 80, 660, 670), 48),
+        "bar_frame": ((736, 80, 1436, 196), 64),
+        "skill_shield": ((1530, 90, 1730, 300), 16),
+        "skill_blink": ((1760, 90, 1960, 300), 16),
+        "rune": ((1550, 500, 1670, 680), 12),
+        "forge": ((1750, 500, 1970, 680), 16),
+        "lock": ((1530, 860, 1660, 1024), 8),
+        "slot": ((120, 820, 370, 1060), 20),
+        "slot_on": ((450, 820, 700, 1070), 20),
+        "badge_blue": ((150, 1230, 340, 1450), 12),
+        "badge_red": ((500, 1230, 690, 1450), 12),
+        "logo": ((110, 1580, 1950, 1920), 160),
+    }, folder=UI_OUT, scale=3)
+    # El marco de barra trae un poco de relleno turquesa: el interior pasa a fondo oscuro.
+    frame = np.array(Image.open(UI_OUT / "bar_frame.png").convert("RGBA"))
+    frame[6:-6, 6:-6] = (20, 16, 28, 255)
+    Image.fromarray(frame).save(UI_OUT / "bar_frame.png")
+    # Relleno de barra: el interior de la barra azul en grises, para teñirlo desde el código.
+    a = load_rgba(RAW / "ui.png")
+    img = downsample_mode(a, np.ones(a.shape[:2], dtype=bool), (760, 600, 1420, 668), 60, 4, 0.0)
+    arr = np.array(img).astype(np.float32)
+    lum = arr[..., :3].mean(axis=2)
+    lum = lum / max(1.0, lum.max())
+    arr[..., :3] = (lum[..., None] * 255).clip(0, 255)
+    img = Image.fromarray(arr.astype(np.uint8)).resize((60 * 3, 4 * 3), Image.NEAREST)
+    img.save(UI_OUT / "bar_fill.png")
+
+
 def preview(name: str, frames: dict):
     """Vista ampliada x6 de todos los fotogramas sobre gris, para revisar a ojo."""
     PREVIEW.mkdir(parents=True, exist_ok=True)
@@ -662,3 +700,4 @@ if __name__ == "__main__":
     weapons_f7()
     fx_f7()
     tiles_maps()
+    ui_kit()

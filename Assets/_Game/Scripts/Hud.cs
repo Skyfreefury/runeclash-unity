@@ -76,11 +76,15 @@ public class Hud : MonoBehaviour
         var m = MatchManager.Instance;
         if (m == null || m.State == MatchState.Sala) return;
         hero = HeroController.Local;
+        UiSkin.ApplyFont();
         label ??= new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold };
-        small ??= new GUIStyle(GUI.skin.label) { fontSize = 15 };
+        small ??= new GUIStyle(GUI.skin.label) { fontSize = 16 };
         tiny ??= new GUIStyle(GUI.skin.label) { fontSize = 13, alignment = TextAnchor.MiddleCenter };
         big ??= new GUIStyle(GUI.skin.label) { fontSize = 34, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
         center ??= new GUIStyle(GUI.skin.label) { fontSize = 18, alignment = TextAnchor.MiddleCenter };
+        tinyLeft ??= new GUIStyle(GUI.skin.label) { fontSize = 13, alignment = TextAnchor.MiddleLeft };
+        tinyCenter ??= new GUIStyle(tinyLeft) { alignment = TextAnchor.MiddleCenter };
+        tinyRight ??= new GUIStyle(tinyLeft) { alignment = TextAnchor.MiddleRight };
 
         // Al terminar solo se ve el podio, sin el resto de la interfaz encima.
         if (m.Ended)
@@ -104,7 +108,7 @@ public class Hud : MonoBehaviour
         {
             float t = match.Remaining;
             GUI.Label(new Rect(Screen.width / 2f - 150, 6, 300, 26), $"{(int)t / 60}:{(int)t % 60:00}", label.Centered());
-            GUI.Label(new Rect(Screen.width / 2f - 200, 30, 400, 22), $"Al morir pierdes el {match.CurrentLoss * 100f:0}% de tus runas", small.Centered());
+            GUI.Label(new Rect(Screen.width / 2f - 200, 30, 400, 18), $"Al morir pierdes el {match.CurrentLoss * 100f:0}% de las runas", tinyCenter);
             if (match.IsTeamMode) DrawTeamScore(54);
         }
         DrawChoices();
@@ -117,9 +121,11 @@ public class Hud : MonoBehaviour
             GUI.Label(new Rect(0, Screen.height * 0.24f, Screen.width, 30), "¡El cofre del centro está abierto!", center);
         if (banner != null && Time.unscaledTime < bannerUntil)
             GUI.Label(new Rect(0, Screen.height * 0.28f, Screen.width, 40), banner, big);
-        GUI.Label(new Rect(Screen.width - 110, Screen.height - 52, 100, 24), $"{fps:0} FPS", small);
-        GUI.Label(new Rect(12, Screen.height - 28, 1200, 24),
-            "Clic izq. atacar (mantén para cargar arcos)   Clic der./Espacio habilidad   Q cambiar arma   B forja   Tab tabla   1-8 clase   1-3 mejora", small);
+        GUI.Label(new Rect(Screen.width - 70, Screen.height - 22, 64, 20), $"{fps:0} FPS", tinyRight);
+        // Los controles solo se ven los primeros 15 s de la partida.
+        if (match != null && match.Elapsed < 15f)
+            GUI.Label(new Rect(0, Screen.height * 0.7f, Screen.width, 24),
+                "Clic izq. atacar   Clic der./Espacio habilidad   Q arma   B forja   Tab tabla   1-8 clase   1-3 mejora", center);
 
         if (hero.ToastLeft > 0f && !string.IsNullOrEmpty(hero.Toast))
             GUI.Label(new Rect(0, Screen.height * 0.18f, Screen.width, 30), hero.Toast, center);
@@ -129,65 +135,94 @@ public class Hud : MonoBehaviour
         else if (Keyboard.current != null && Keyboard.current.tabKey.isPressed) DrawScoreboard();
     }
 
+    /// HUD compacto: retrato y 4 barras finas abajo a la izquierda, armas y habilidad en casillas abajo
+    /// en el centro, una línea de marcador arriba a la izquierda. Mejoras y requisitos van en la tabla (Tab).
     void DrawPlayerPanel()
     {
         var h = hero.Health;
         var e = hero.Energy;
-        var weapons = hero.Class.weapons;
-        float height = 132 + weapons.Length * 20 + 48 + 46;
-        Box(new Rect(8, 8, 420, height), PanelColor);
-        GUI.Label(new Rect(18, 12, 310, 24), $"{hero.Class.displayName}  ·  {hero.Class.role}", label);
-        // Retrato de la clase en la esquina del panel.
-        if (hero.Class.portrait != null)
-        {
-            var tex = hero.Class.portrait.texture;
-            GUI.DrawTexture(new Rect(8 + 420 - 76, 12, 64, 64), tex, ScaleMode.ScaleToFit);
-        }
-        GUI.Label(new Rect(18, 34, 400, 22), $"Bajas {hero.Kills}   Muertes {hero.Deaths}   Runas {hero.Runes}   Puntos {hero.Score}", small);
 
-        Bar(new Rect(18, 58, 310, 18), h.Current, h.MaxHealth, HealthColor, $"Vida {h.Current}/{h.MaxHealth}");
-        Bar(new Rect(18, 80, 310, 18), h.Shield, h.MaxShield, ShieldColor, $"Escudo {h.Shield}/{h.MaxShield}");
-        Bar(new Rect(18, 102, 310, 18), e.Current, e.Max, EnergyColor, $"Energía {Mathf.FloorToInt(e.Current)}/{e.Max}");
+        // Marcador en una línea y runas debajo.
+        GUI.Label(new Rect(12, 8, 420, 22), $"{hero.Class.displayName}   Bajas {hero.Kills}   Muertes {hero.Deaths}   Puntos {hero.Score}", small);
+        UiSkin.Icon(new Rect(12, 32, 14, 18), "rune");
+        GUI.Label(new Rect(30, 30, 200, 22), $"{hero.Runes} runas", small);
 
-        // Nivel y esquirlas (ERS RF-22) y mejoras elegidas.
+        // Retrato y barras.
+        float bx = 12, by = Screen.height - 76;
+        UiSkin.Fill(new Rect(bx, by, 64, 64), new Color(0f, 0f, 0f, 0.55f));
+        if (hero.Class.portrait != null) DrawSprite(new Rect(bx + 2, by + 2, 60, 60), hero.Class.portrait, 1f);
+        float x = bx + 70, w = 150;
+        ThinBar(new Rect(x, by + 2, w, 13), h.Current, h.MaxHealth, HealthColor, $"{h.Current}/{h.MaxHealth}");
+        ThinBar(new Rect(x, by + 18, w, 13), h.Shield, h.MaxShield, ShieldColor, $"{h.Shield}/{h.MaxShield}");
+        ThinBar(new Rect(x, by + 34, w, 13), e.Current, e.Max, EnergyColor, $"{Mathf.FloorToInt(e.Current)}/{e.Max}");
         int level = hero.Level;
         int inLevel = hero.Shards - level * UpgradeSet.ShardsPerLevel;
         bool maxed = level >= UpgradeSet.MaxLevel;
-        Bar(new Rect(18, 124, 310, 18), maxed ? 1 : inLevel, maxed ? 1 : UpgradeSet.ShardsPerLevel, ShardColor,
-            maxed ? $"Nivel {level} (máximo)" : $"Nivel {level}  ·  esquirlas {inLevel}/{UpgradeSet.ShardsPerLevel}");
-        GUI.Label(new Rect(18, 144, 410, 22), UpgradeList(), small);
+        ThinBar(new Rect(x, by + 50, w, 10), maxed ? 1 : inLevel, maxed ? 1 : UpgradeSet.ShardsPerLevel, ShardColor, null);
+        GUI.Label(new Rect(x + w + 6, by + 45, 60, 20), $"Nv {level}", tinyLeft);
 
-        // Las 4 armas de la clase: las desbloqueadas con su coste, las bloqueadas con su requisito.
-        float y = 126 + 46;
-        foreach (var unlock in weapons)
+        // Casillas: las 4 armas de la clase y la habilidad.
+        var weapons = hero.Class.weapons;
+        const float slot = 44, gap = 6;
+        float total = weapons.Length * (slot + gap) + slot + 12;
+        float sx = Screen.width / 2f - total / 2f, sy = Screen.height - slot - 12;
+        for (int i = 0; i < weapons.Length; i++)
         {
-            if (unlock.weapon == null) continue;
-            bool open = hero.Unlocked.Contains(unlock.weapon);
-            bool active = open && hero.ActiveWeapon == unlock.weapon;
-            string mark = active ? "▶ " : "   ";
-            string text = open
-                ? $"{mark}{unlock.weapon.displayName}{(unlock.weapon.energyCost > 0 ? $"  ({unlock.weapon.energyCost} energía)" : "")}"
-                : $"   [bloqueada] {unlock.weapon.displayName}  ({unlock.Requirement})";
-            var old = GUI.color;
-            if (!open) GUI.color = new Color(1f, 1f, 1f, 0.5f);
-            GUI.Label(new Rect(18, y, 410, 22), text, small);
-            GUI.color = old;
-            y += 20;
+            var wpn = weapons[i].weapon;
+            if (wpn == null) continue;
+            var r = new Rect(sx + i * (slot + gap), sy, slot, slot);
+            bool open = hero.Unlocked.Contains(wpn);
+            bool active = open && hero.ActiveWeapon == wpn;
+            UiSkin.Fill(new Rect(r.x + 4, r.y + 4, r.width - 8, r.height - 8), new Color(0f, 0f, 0f, 0.55f));
+            if (!UiSkin.Icon(r, active ? "slot_on" : "slot")) UiSkin.Fill(r, active ? RuneColor : PanelColor);
+            if (wpn.sprite != null) DrawSprite(new Rect(r.x + 7, r.y + 7, r.width - 14, r.height - 14), wpn.sprite, open ? 1f : 0.3f);
+            if (!open) UiSkin.Icon(new Rect(r.xMax - 16, r.yMax - 19, 12, 16), "lock");
         }
+        // Habilidad: icono si hay dibujo, si no el retrato; se oscurece y muestra los segundos mientras recarga.
+        var sr = new Rect(sx + weapons.Length * (slot + gap) + 12, sy, slot, slot);
+        UiSkin.Fill(new Rect(sr.x + 4, sr.y + 4, sr.width - 8, sr.height - 8), new Color(0f, 0f, 0f, 0.55f));
+        UiSkin.Icon(sr, hero.SkillActive ? "slot_on" : "slot");
+        bool ready = hero.SkillCooldownLeft <= 0f;
+        string icon = hero.Class.skill switch { ClassSkill.MurallaDeEscudo => "skill_shield", ClassSkill.Parpadeo => "skill_blink", _ => null };
+        var inner = new Rect(sr.x + 7, sr.y + 7, sr.width - 14, sr.height - 14);
+        if (icon == null || !UiSkin.Icon(inner, icon, ready ? 1f : 0.35f))
+            if (hero.Class.portrait != null) DrawSprite(inner, hero.Class.portrait, ready ? 1f : 0.35f);
+        if (!ready) GUI.Label(sr, $"{hero.SkillCooldownLeft:0}", center);
 
-        string skill = hero.SkillActive ? "activa" : hero.SkillCooldownLeft > 0f ? $"{hero.SkillCooldownLeft:0.0} s" : "lista";
-        GUI.Label(new Rect(18, y + 2, 310, 22), $"{hero.Class.skillName}: {skill}", small);
-
+        // Forja: solo cuando se puede forjar.
         var forge = hero.ForgeWeapon;
-        if (forge != null && !hero.Unlocked.Contains(forge.weapon))
+        if (forge != null && hero.CanForge && !hero.Unlocked.Contains(forge.weapon))
         {
             var old = GUI.color;
-            GUI.color = hero.CanForge ? RuneColor : new Color(1f, 1f, 1f, 0.6f);
-            GUI.Label(new Rect(18, y + 24, 410, 22), hero.CanForge
-                ? $"B: forjar {forge.weapon.displayName} ({forge.runeCost} runas)"
-                : $"Forja: {forge.weapon.displayName} por {forge.runeCost} runas (tienes {hero.Runes})", small);
+            GUI.color = RuneColor;
+            GUI.Label(new Rect(0, sy - 26, Screen.width, 22), $"B: forjar {forge.weapon.displayName}", small.Centered());
             GUI.color = old;
         }
+    }
+
+    GUIStyle tinyLeft, tinyCenter, tinyRight;
+
+    void ThinBar(Rect r, float value, float max, Color color, string text)
+    {
+        float fill = max > 0f ? Mathf.Clamp01(value / max) : 0f;
+        Box(r, new Color(0f, 0f, 0f, 0.65f));
+        Box(new Rect(r.x + 1, r.y + 1, (r.width - 2) * fill, r.height - 2), color);
+        if (text != null) GUI.Label(new Rect(r.x + 4, r.y - 1, r.width, r.height + 2), text, tinyLeft);
+    }
+
+    /// Dibuja un sprite (o su trozo de textura) dentro del rectángulo conservando la proporción.
+    static void DrawSprite(Rect r, Sprite s, float alpha)
+    {
+        var tex = s.texture;
+        var tr = s.textureRect;
+        float aspect = tr.width / tr.height;
+        var fit = r;
+        if (aspect > r.width / r.height) { fit.height = r.width / aspect; fit.y += (r.height - fit.height) / 2f; }
+        else { fit.width = r.height * aspect; fit.x += (r.width - fit.width) / 2f; }
+        var old = GUI.color;
+        GUI.color = new Color(1f, 1f, 1f, alpha);
+        GUI.DrawTextureWithTexCoords(fit, tex, new Rect(tr.x / tex.width, tr.y / tex.height, tr.width / tex.width, tr.height / tex.height));
+        GUI.color = old;
     }
 
     static readonly Color ShardColor = new(0.3f, 0.45f, 0.85f);
@@ -199,11 +234,11 @@ public class Hud : MonoBehaviour
     {
         var map = MapDefinition.Active;
         if (map == null || map.Minimap == null) return;
-        const float size = 170f;
+        const float size = 120f;
         var b = map.CellBounds;
         float scale = size / Mathf.Max(b.size.x, b.size.y);
-        var r = new Rect(Screen.width - size - 12, 70, b.size.x * scale, b.size.y * scale);
-        Box(new Rect(r.x - 4, r.y - 4, r.width + 8, r.height + 8), PanelColor);
+        var r = new Rect(Screen.width - size - 10, 10, b.size.x * scale, b.size.y * scale);
+        Box(new Rect(r.x - 2, r.y - 2, r.width + 4, r.height + 4), new Color(0f, 0f, 0f, 0.7f));
         GUI.DrawTexture(r, map.Minimap, ScaleMode.StretchToFill);
         Vector2 ToMini(Vector2 world)
         {
@@ -269,7 +304,7 @@ public class Hud : MonoBehaviour
     {
         if (!hero.HasChoice) return;
         float w = 230, gap = 14, total = w * 3 + gap * 2;
-        float x = Screen.width / 2f - total / 2f, y = Screen.height - 150;
+        float x = Screen.width / 2f - total / 2f, y = Screen.height - 160;
         GUI.Label(new Rect(x, y - 28, total, 24), $"¡Nivel {hero.Level}! Elige una mejora", center);
         for (int i = 0; i < 3; i++)
         {
@@ -282,12 +317,12 @@ public class Hud : MonoBehaviour
 
     void DrawFeed()
     {
-        float y = 36;
+        float y = 140;
         for (int i = feed.Count - 1; i >= 0; i--)
         {
             if (Time.unscaledTime - feed[i].time > 5f) continue;
-            GUI.Label(new Rect(Screen.width - 380, y, 370, 22), feed[i].text, small);
-            y += 22;
+            GUI.Label(new Rect(Screen.width - 330, y, 320, 18), feed[i].text, tinyRight);
+            y += 18;
         }
     }
 
@@ -305,14 +340,29 @@ public class Hud : MonoBehaviour
         GUI.color = old;
     }
 
-    void DrawScoreboard() => DrawTable(MatchManager.Ranking(), Screen.height / 2f, "Clasificación");
+    /// Tab: clasificación y, debajo, las mejoras y los requisitos de las armas bloqueadas del héroe propio.
+    void DrawScoreboard()
+    {
+        var rows = MatchManager.Ranking();
+        DrawTable(rows, Screen.height / 2f, "Clasificación");
+        if (hero == null || hero.Class == null) return;
+        float y = Screen.height / 2f - 30 - rows.Length * 13 + 66 + rows.Length * 26 + 16;
+        var r = new Rect(Screen.width / 2f - 300, y, 600, 22);
+        GUI.Label(r, UpgradeList(), small.Centered());
+        foreach (var u in hero.Class.weapons)
+        {
+            if (u.weapon == null || hero.Unlocked.Contains(u.weapon)) continue;
+            r.y += 20;
+            GUI.Label(r, $"{u.weapon.displayName}: {u.Requirement}", small.Centered());
+        }
+    }
 
     /// ERS RF-43: podio con los 3 primeros y la tabla completa.
     void DrawPodium()
     {
         var ranking = MatchManager.Ranking();
-        var r = new Rect(Screen.width / 2f - 300, 60, 600, 190);
-        Box(r, PanelColor);
+        var r = new Rect(Screen.width / 2f - 300, 30, 600, 190);
+        UiSkin.Panel(new Rect(r.x - 10, r.y - 10, r.width + 20, r.height + 20), PanelColor);
         var m = MatchManager.Instance;
         if (m != null && m.IsTeamMode)
         {
@@ -336,13 +386,14 @@ public class Hud : MonoBehaviour
         }
         bool host = Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.IsServer;
         GUI.Label(new Rect(r.x, r.y + 158, r.width, 24), host ? "R: volver a la sala" : "Esperando al anfitrión", small.Centered());
-        DrawTable(ranking, Screen.height * 0.62f, "Tabla final");
+        // La tabla empieza debajo del podio, sin taparlo.
+        DrawTable(ranking, Mathf.Max(Screen.height * 0.62f, r.yMax + 52 + ranking.Length * 13), "Tabla final");
     }
 
     void DrawTable(HeroController[] rows, float centerY, string title)
     {
         var r = new Rect(Screen.width / 2f - 300, centerY - 30 - rows.Length * 13, 600, 66 + rows.Length * 26);
-        Box(r, PanelColor);
+        UiSkin.Panel(new Rect(r.x - 10, r.y - 10, r.width + 20, r.height + 20), PanelColor);
         GUI.Label(new Rect(r.x + 16, r.y + 6, 560, 24), title, label);
         float[] cols = { 16, 230, 350, 420, 490, 550 };
         string[] heads = { "Jugador", "Clase", "Bajas", "Muertes", "Runas", "Puntos" };
@@ -383,10 +434,15 @@ public class Hud : MonoBehaviour
 
     void Bar(Rect r, float value, float max, Color color, string text)
     {
-        Box(r, new Color(0f, 0f, 0f, 0.6f));
         float fill = max > 0f ? Mathf.Clamp01(value / max) : 0f;
-        Box(new Rect(r.x, r.y, r.width * fill, r.height), color);
-        if (text != null) GUI.Label(new Rect(r.x + 6, r.y - 2, r.width, r.height + 4), text, small);
+        // Las barras pequeñas sobre los héroes siguen siendo rectángulos lisos.
+        if (r.height < 16f)
+        {
+            Box(r, new Color(0f, 0f, 0f, 0.6f));
+            Box(new Rect(r.x, r.y, r.width * fill, r.height), color);
+        }
+        else UiSkin.Bar(r, fill, color);
+        if (text != null) GUI.Label(new Rect(r.x + 10, r.y, r.width, r.height), text, small);
     }
 
     static void Box(Rect r, Color c)

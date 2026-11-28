@@ -154,6 +154,7 @@ public class GameMenu : MonoBehaviour
 
     void OnGUI()
     {
+        UiSkin.ApplyFont();
         title ??= new GUIStyle(GUI.skin.label) { fontSize = 40, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
         label ??= new GUIStyle(GUI.skin.label) { fontSize = 18 };
         small ??= new GUIStyle(GUI.skin.label) { fontSize = 15, wordWrap = true };
@@ -169,7 +170,8 @@ public class GameMenu : MonoBehaviour
     {
         float w = 420, x = Screen.width / 2f - w / 2f, y = Screen.height * 0.18f;
         Panel(new Rect(x - 20, y - 20, w + 40, 560));
-        GUI.Label(new Rect(x, y, w, 50), "RUNECLASH", title);
+        // Logo dibujado; si falta, el título en texto.
+        if (!UiSkin.Icon(new Rect(x - 10, y - 14, w + 20, 76), "logo")) GUI.Label(new Rect(x, y, w, 50), "RUNECLASH", title);
         y += 70;
         GUI.Label(new Rect(x, y, 120, 30), "Nombre", label);
         playerName = GUI.TextField(new Rect(x + 120, y, w - 120, 32), playerName, 20, field);
@@ -320,11 +322,5 @@ public class GameMenu : MonoBehaviour
         return null;
     }
 
-    static void Panel(Rect r)
-    {
-        var old = GUI.color;
-        GUI.color = new Color(0.07f, 0.05f, 0.10f, 0.88f);
-        GUI.DrawTexture(r, Texture2D.whiteTexture);
-        GUI.color = old;
-    }
+    static void Panel(Rect r) => UiSkin.Panel(new Rect(r.x - 8, r.y - 8, r.width + 16, r.height + 16), new Color(0.07f, 0.05f, 0.10f, 0.88f));
 }
