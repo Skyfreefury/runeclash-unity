@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08413ab30fc572947afef56e5caccf32, type: 3}
+  m_Name: espada_larga
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  displayName: Espada larga
+  sprite: {fileID: -3753825769889500098, guid: 5757a2c37f9249f45b20adf785b9d6a2, type: 3}
+  holdDistance: 0.45
+  melee: 1
+  damage: 2
+  attacksPerSecond: 3
+  energyCost: 0
+  shake: 0.05
+  projectile: {fileID: 0}
+  projectileSpeed: 12
+  projectileCount: 1
+  spreadDegrees: 4
+  recoil: 0.125
+  meleeRange: 1.3
+  meleeArcDegrees: 110
+  slashEffect: {fileID: 1837800024305590986, guid: ac577894ba913db42babaf75d6746c5e, type: 3}
+  special: 0
+  specialProjectile: {fileID: 0}
+  specialDamage: 2
+  specialSpeed: 12
+  specialEvery: 5

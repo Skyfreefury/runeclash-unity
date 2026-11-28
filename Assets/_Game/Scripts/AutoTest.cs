@@ -1,0 +1,148 @@
+using System.Collections;
+using System.Linq;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+/// Prueba automática en red. Solo actúa si el ejecutable se lanza con -autotest.
+///   -role host   abre la sala, espera a -waitclients clientes, pone -bots bots y empieza.
+///   -role client se une a 127.0.0.1.
+/// En los dos, el héroe propio lo maneja un bot. Al terminar, cada proceso escribe la tabla
+/// tal como la ve; si coinciden, anfitrión y cliente están sincronizados.
+public class AutoTest : MonoBehaviour
+{
+    string role = "host";
+    string shotPath = "autotest";
+    int waitClients = 1;
+    int bots = 2;
+    MatchMode mode = MatchMode.TodosContraTodos;
+    int friendlyKills;
+    int baseIntrusionFrames;
+    int baseHealthChecks;
+    int shotsTaken;
+    float endedAt = -1f;
+    bool logged;
+    float realTime;
+    int frames;
+    int kills;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Boot()
+    {
+        var args = System.Environment.GetCommandLineArgs();
+        if (!args.Contains("-autotest")) return;
+        InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        Application.runInBackground = true;
+        var test = new GameObject("AutoTest").AddComponent<AutoTest>();
+        test.role = Arg(args, "-role", "host");
+        test.shotPath = Arg(args, "-shot", "autotest");
+        test.waitClients = int.Parse(Arg(args, "-waitclients", "1"));
+        test.bots = int.Parse(Arg(args, "-bots", "2"));
+        test.mode = (MatchMode)int.Parse(Arg(args, "-mode", "0"));
+    }
+
+    static string Arg(string[] args, string key, string fallback)
+    {
+        int i = System.Array.IndexOf(args, key);
+        return i >= 0 && i + 1 < args.Length ? args[i + 1] : fallback;
+    }
+
+    IEnumerator Start()
+    {
+        HeroController.KillHappened += (k, v) =>
+        {
+            kills++;
+            if (k != null && k != v && k.Team == v.Team) friendlyKills++;
+        };
+        yield return new WaitForSeconds(0.5f);
+        GameMenu.Instance.SetPlayerName(role == "host" ? "Anfitrión" : "Cliente");
+        if (role == "menu")
+        {
+            // Captura del menú principal y de la sala de espera, sin jugar.
+            yield return new WaitForSeconds(1f);
+            ScreenCapture.CaptureScreenshot($"{shotPath}_menu.png");
+            yield return new WaitForSeconds(0.5f);
+            GameMenu.Instance.Host(false);
+            yield return new WaitForSeconds(1.5f);
+            ScreenCapture.CaptureScreenshot($"{shotPath}_lobby.png");
+            yield return new WaitForSeconds(0.5f);
+            Application.Quit();
+            yield break;
+        }
+        if (role == "host")
+        {
+            GameMenu.Instance.Host(false);
+            float t = 0f;
+            while ((MatchManager.Instance == null || MatchManager.Instance.Lobby.Count < 1 + waitClients) && t < 30f)
+            {
+                t += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            yield return new WaitForSeconds(1f);
+            MatchManager.Instance.SetSettings(bots, 1, BotDifficulty.Normal);
+            MatchManager.Instance.SetMode(mode);
+            yield return null;
+            MatchManager.Instance.Balance();
+            yield return new WaitForSeconds(0.5f);
+            MatchManager.Instance.StartMatch();
+            Debug.Log($"[AutoTest] host: sala con {MatchManager.Instance.Lobby.Count} jugadores, empieza la partida");
+        }
+        else
+        {
+            yield return new WaitForSeconds(1f);
+            GameMenu.Instance.Join("127.0.0.1");
+        }
+
+        // El héroe propio pasa a manejarlo un bot.
+        while (HeroController.Local == null) yield return null;
+        var hero = HeroController.Local;
+        hero.SetInput(hero.gameObject.AddComponent<BotBrain>());
+        Debug.Log($"[AutoTest] {role}: héroe propio {hero.DisplayName} ({hero.Class.displayName})");
+    }
+
+    void Update()
+    {
+        realTime += Time.unscaledDeltaTime;
+        frames++;
+        var m = MatchManager.Instance;
+        if (m == null || m.State == MatchState.Sala) return;
+
+        // Nadie debería estar dentro de la base rival (ERS RF-32).
+        if (m.Playing)
+            foreach (var h in HeroController.All)
+                if (h.IsAlive && TeamBase.EnemyBaseAt(h.transform.position, h.Team) != null) baseIntrusionFrames++;
+
+        if (shotsTaken == 0 && m.Playing && m.Elapsed > m.Duration * 0.7f)
+        {
+            shotsTaken++;
+            ScreenCapture.CaptureScreenshot($"{shotPath}_{role}_1.png");
+        }
+        if (m.Ended && endedAt < 0f) endedAt = realTime;
+        if (shotsTaken == 1 && endedAt >= 0f && realTime - endedAt > 0.5f)
+        {
+            shotsTaken++;
+            ScreenCapture.CaptureScreenshot($"{shotPath}_{role}_2.png");
+        }
+
+        // Los dos escriben la tabla a 1,5 s del final, antes de que el cliente se desconecte.
+        if (!logged && endedAt >= 0f && realTime - endedAt > 1.5f)
+        {
+            logged = true;
+            var net = NetworkManager.Singleton;
+            ulong rtt = 0;
+            if (!net.IsServer && net.NetworkConfig.NetworkTransport is UnityTransport utp) rtt = utp.GetCurrentRtt(NetworkManager.ServerClientId);
+            Debug.Log($"[AutoTest] {role}: fps={frames / realTime:0} heroes={HeroController.All.Count} bajas_vistas={kills} rtt={rtt}ms");
+            Debug.Log($"[AutoTest] {role}: modo={MatchManager.ModeName(m.Mode)} mapa={MapDefinition.Active?.MapName} rejas={(MapDefinition.Active != null && MapDefinition.Active.LanesClosed)} " +
+                      $"equipos={MatchManager.TeamScore(0)}-{MatchManager.TeamScore(1)} ganador={(m.IsTeamMode ? MatchManager.WinningTeam().ToString() : "-")} " +
+                      $"bajas_aliadas={friendlyKills} fotogramas_en_base_rival={baseIntrusionFrames}");
+            foreach (var h in MatchManager.Ranking())
+                Debug.Log($"[AutoTest] {role}: TABLA {h.DisplayName}|equipo={h.Team}|{h.Class.displayName}|bajas={h.Kills}|muertes={h.Deaths}|runas={h.Runes}|puntos={h.Score}|armas={h.Unlocked.Count}");
+        }
+        if (endedAt >= 0f && realTime - endedAt > (role == "host" ? 4f : 2.5f))
+        {
+            enabled = false;
+            Application.Quit();
+        }
+    }
+}

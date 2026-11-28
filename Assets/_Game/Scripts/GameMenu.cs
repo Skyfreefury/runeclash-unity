@@ -1,0 +1,310 @@
+using System;
+using System.Collections;
+using System.Linq;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
+using UnityEngine;
+
+/// Menú principal y sala de espera provisionales (ERS 3.1).
+/// Crear partida abre el servidor en el puerto UDP 7778; Unirse conecta por IP en menos de 5 s o avisa;
+/// Práctica abre una partida local contra bots. Si se cae el anfitrión, vuelve al menú con un aviso.
+public class GameMenu : MonoBehaviour
+{
+    public const ushort Port = 7778;
+
+    [SerializeField] GameObject matchPrefab;
+
+    public static GameMenu Instance { get; private set; }
+
+    string playerName;
+    string address = "127.0.0.1";
+    string message;
+    int classIndex;
+    bool connecting;
+    bool practice;
+    GUIStyle title, label, button, field, small;
+
+    NetworkManager Net => NetworkManager.Singleton;
+    public bool InGame => Net != null && (Net.IsServer || Net.IsConnectedClient);
+
+    void Awake()
+    {
+        Instance = this;
+        playerName = PlayerPrefs.GetString("player_name", "Jugador");
+    }
+
+    void Start()
+    {
+        // Antes de conectar se ve el mapa de todos contra todos detrás del menú.
+        MapDefinition.ActivateFor(MatchMode.TodosContraTodos);
+        Net.ConnectionApprovalCallback = Approve;
+        Net.OnClientStopped += OnClientStopped;
+        Net.OnClientConnectedCallback += OnConnected;
+    }
+
+    void Update()
+    {
+        var m = MatchManager.Instance;
+        if (m != null && m.Ended && Net.IsServer && UnityEngine.InputSystem.Keyboard.current != null
+            && UnityEngine.InputSystem.Keyboard.current.rKey.wasPressedThisFrame) m.ReturnToLobby();
+    }
+
+    // ---------- Acciones ----------
+
+    public void Host(bool practiceMode)
+    {
+        practice = practiceMode;
+        SaveName();
+        var transport = (UnityTransport)Net.NetworkConfig.NetworkTransport;
+        transport.SetConnectionData("127.0.0.1", Port, practiceMode ? "127.0.0.1" : "0.0.0.0");
+        if (!Net.StartHost())
+        {
+            message = $"No se pudo abrir el puerto {Port}. ¿Hay otra partida abierta?";
+            return;
+        }
+        var match = Instantiate(matchPrefab);
+        match.GetComponent<NetworkObject>().Spawn();
+        StartCoroutine(SendInfoWhenReady());
+        if (practiceMode) StartCoroutine(StartPracticeWhenReady());
+    }
+
+    public void Join(string ip)
+    {
+        SaveName();
+        address = ip;
+        var transport = (UnityTransport)Net.NetworkConfig.NetworkTransport;
+        transport.SetConnectionData(ip, Port);
+        message = null;
+        connecting = true;
+        if (!Net.StartClient())
+        {
+            connecting = false;
+            message = "Dirección no válida.";
+            return;
+        }
+        StartCoroutine(JoinTimeout());
+    }
+
+    IEnumerator JoinTimeout()
+    {
+        float t = 0f;
+        while (t < 5f && !Net.IsConnectedClient) { t += Time.unscaledDeltaTime; yield return null; }
+        if (Net.IsConnectedClient) yield break;
+        connecting = false;
+        Net.Shutdown();
+        message = $"No se pudo conectar con {address}:{Port} en 5 s.";
+    }
+
+    void OnConnected(ulong clientId)
+    {
+        if (clientId != Net.LocalClientId) return;
+        connecting = false;
+        if (!Net.IsServer) StartCoroutine(SendInfoWhenReady());
+    }
+
+    IEnumerator SendInfoWhenReady()
+    {
+        while (MatchManager.Instance == null || !MatchManager.Instance.IsSpawned) yield return null;
+        MatchManager.Instance.SetInfoRpc(playerName, classIndex);
+    }
+
+    IEnumerator StartPracticeWhenReady()
+    {
+        while (MatchManager.Instance == null || !MatchManager.Instance.IsSpawned) yield return null;
+        yield return null;
+        MatchManager.Instance.SetSettings(3, 1, BotDifficulty.Normal);
+        MatchManager.Instance.StartMatch();
+    }
+
+    void OnClientStopped(bool wasHost)
+    {
+        connecting = false;
+        if (!wasHost && message == null) message = "Se perdió la conexión con el anfitrión.";
+    }
+
+    /// Acepta hasta 10 jugadores y solo mientras se está en la sala.
+    void Approve(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
+    {
+        var m = MatchManager.Instance;
+        bool full = m != null && m.Lobby.Count >= MatchManager.MaxPlayers;
+        bool started = m != null && m.State != MatchState.Sala;
+        bool isHost = request.ClientNetworkId == NetworkManager.ServerClientId;
+        response.Approved = isHost || (!full && !started && !practice);
+        response.Reason = full ? "La sala está llena." : started ? "La partida ya ha empezado." : null;
+        response.CreatePlayerObject = false;
+    }
+
+    public void SetPlayerName(string value) => playerName = value;
+
+    public void Leave()
+    {
+        Net.Shutdown();
+        message = null;
+    }
+
+    void SaveName()
+    {
+        playerName = string.IsNullOrWhiteSpace(playerName) ? "Jugador" : playerName.Trim();
+        if (playerName.Length > 20) playerName = playerName.Substring(0, 20);
+        // La prueba automática no guarda su nombre en las preferencias del jugador.
+        if (!System.Environment.GetCommandLineArgs().Contains("-autotest")) PlayerPrefs.SetString("player_name", playerName);
+    }
+
+    // ---------- Interfaz ----------
+
+    void OnGUI()
+    {
+        title ??= new GUIStyle(GUI.skin.label) { fontSize = 40, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+        label ??= new GUIStyle(GUI.skin.label) { fontSize = 18 };
+        small ??= new GUIStyle(GUI.skin.label) { fontSize = 15, wordWrap = true };
+        button ??= new GUIStyle(GUI.skin.button) { fontSize = 18 };
+        field ??= new GUIStyle(GUI.skin.textField) { fontSize = 18 };
+
+        if (!InGame) DrawMainMenu();
+        else if (MatchManager.Instance != null && MatchManager.Instance.State == MatchState.Sala) DrawLobby();
+        else if (MatchManager.Instance != null && MatchManager.Instance.Ended) DrawEndButtons();
+    }
+
+    void DrawMainMenu()
+    {
+        float w = 420, x = Screen.width / 2f - w / 2f, y = Screen.height * 0.18f;
+        Panel(new Rect(x - 20, y - 20, w + 40, 470));
+        GUI.Label(new Rect(x, y, w, 50), "RUNECLASH", title);
+        y += 70;
+        GUI.Label(new Rect(x, y, 120, 30), "Nombre", label);
+        playerName = GUI.TextField(new Rect(x + 120, y, w - 120, 32), playerName, 20, field);
+        y += 50;
+        if (GUI.Button(new Rect(x, y, w, 40), "Crear partida", button)) Host(false);
+        y += 50;
+        GUI.Label(new Rect(x, y + 4, 120, 30), "IP", label);
+        address = GUI.TextField(new Rect(x + 120, y, w - 230, 32), address, 40, field);
+        GUI.enabled = !connecting;
+        if (GUI.Button(new Rect(x + w - 100, y, 100, 32), connecting ? "..." : "Unirse", button)) Join(address.Trim());
+        GUI.enabled = true;
+        y += 50;
+        if (GUI.Button(new Rect(x, y, w, 40), "Práctica contra bots", button)) Host(true);
+        y += 50;
+        if (GUI.Button(new Rect(x, y, w, 40), "Salir", button)) Application.Quit();
+        y += 56;
+        if (message != null) GUI.Label(new Rect(x, y, w, 60), message, small);
+        GUI.Label(new Rect(x, y + 50, w, 44), $"Puerto UDP {Port}. El anfitrión puede necesitar abrirlo en su router.", small);
+    }
+
+    void DrawLobby()
+    {
+        var m = MatchManager.Instance;
+        var classes = HeroClasses();
+        float w = 560, x = Screen.width / 2f - w / 2f, y = Screen.height * 0.12f;
+        Panel(new Rect(x - 20, y - 20, w + 40, 640 + m.Lobby.Count * 4));
+        GUI.Label(new Rect(x, y, w, 40), "Sala de espera", title);
+        y += 56;
+        GUI.Label(new Rect(x, y, w, 26), $"Jugadores {m.Lobby.Count}/{MatchManager.MaxPlayers}   ·   Bots {m.BotCount}", label);
+        y += 32;
+        GUI.Label(new Rect(x, y, w, 26), $"Modo: {MatchManager.ModeName(m.Mode)}{(m.IsTeamMode ? "  ·  Fortaleza partida" : "  ·  Sala de pruebas")}", label);
+        y += 30;
+        foreach (var e in m.Lobby)
+        {
+            string cls = classes != null && e.ClassIndex < classes.Length ? classes[e.ClassIndex].displayName : "?";
+            string me = e.ClientId == Net.LocalClientId ? "  (tú)" : "";
+            string host = e.ClientId == NetworkManager.ServerClientId ? "  [anfitrión]" : "";
+            var old = GUI.color;
+            if (m.IsTeamMode) GUI.color = MatchManager.TeamColors[Mathf.Clamp(e.Team, 0, 1)];
+            string team = m.IsTeamMode ? $"[{MatchManager.TeamNames[Mathf.Clamp(e.Team, 0, 1)]}]  " : "";
+            GUI.Label(new Rect(x + 10, y, w, 24), $"{team}{e.Name}{me}{host}  ·  {cls}", label);
+            GUI.color = old;
+            y += 26;
+        }
+        y += 10;
+
+        if (classes != null)
+        {
+            GUI.Label(new Rect(x, y + 4, 120, 30), "Tu clase", label);
+            if (GUI.Button(new Rect(x + 130, y, 40, 32), "<", button)) ChangeClass(-1, classes.Length);
+            GUI.Label(new Rect(x + 180, y + 4, 200, 30), $"{classes[classIndex].displayName} ({classes[classIndex].role})", label);
+            if (GUI.Button(new Rect(x + 400, y, 40, 32), ">", button)) ChangeClass(1, classes.Length);
+            if (m.IsTeamMode && GUI.Button(new Rect(x + 450, y, 110, 32), "Equipo", button)) m.SwitchTeamRpc();
+            y += 46;
+        }
+
+        if (Net.IsServer)
+        {
+            int bots = m.BotCount, dur = m.DurationIndex;
+            var diff = m.Difficulty;
+            var mode = m.Mode;
+            GUI.Label(new Rect(x, y + 4, 120, 30), "Modo", label);
+            for (int i = 0; i <= (int)MatchMode.Equipos5v5; i++)
+            {
+                var mm = (MatchMode)i;
+                float bx = i == 0 ? x + 130 : x + 130 + 120 + (i - 1) * 75;
+                float bw = i == 0 ? 112 : 70;
+                if (GUI.Toggle(new Rect(bx, y, bw, 32), mode == mm, i == 0 ? "Todos" : MatchManager.ModeName(mm), button)) mode = mm;
+            }
+            if (mode != m.Mode) m.SetMode(mode);
+            y += 40;
+            if (m.IsTeamMode)
+            {
+                GUI.Label(new Rect(x, y + 4, 420, 30), $"Bots: rellenan hasta {m.TeamSize} por equipo", label);
+                if (GUI.Button(new Rect(x + 420, y, 140, 32), "Equilibrar", button)) m.Balance();
+            }
+            else
+            {
+                GUI.Label(new Rect(x, y + 4, 120, 30), "Bots", label);
+                if (GUI.Button(new Rect(x + 130, y, 40, 32), "-", button)) bots--;
+                GUI.Label(new Rect(x + 190, y + 4, 60, 30), bots.ToString(), label);
+                if (GUI.Button(new Rect(x + 240, y, 40, 32), "+", button)) bots++;
+            }
+            y += 40;
+            GUI.Label(new Rect(x, y + 4, 120, 30), "Duración", label);
+            for (int i = 0; i < MatchManager.Durations.Length; i++)
+                if (GUI.Toggle(new Rect(x + 130 + i * 90, y, 80, 32), dur == i, $"{MatchManager.Durations[i] / 60f:0} min", button)) dur = i;
+            y += 40;
+            GUI.Label(new Rect(x, y + 4, 120, 30), "Dificultad", label);
+            string[] names = { "Fácil", "Normal", "Difícil" };
+            for (int i = 0; i < 3; i++)
+                if (GUI.Toggle(new Rect(x + 130 + i * 110, y, 100, 32), (int)diff == i, names[i], button)) diff = (BotDifficulty)i;
+            y += 50;
+            if (bots != m.BotCount || dur != m.DurationIndex || diff != m.Difficulty) m.SetSettings(Mathf.Max(0, bots), dur, diff);
+            bool ok = m.CanStart(out string reason);
+            GUI.enabled = ok;
+            if (GUI.Button(new Rect(x, y, w, 44), "Empezar partida", button)) m.StartMatch();
+            GUI.enabled = true;
+            if (!ok) GUI.Label(new Rect(x, y + 46, w, 24), reason, small);
+        }
+        else
+        {
+            GUI.Label(new Rect(x, y, w, 30), "Esperando a que el anfitrión empiece la partida...", label);
+            y += 50;
+        }
+        y += 56;
+        if (GUI.Button(new Rect(x, y, 200, 36), "Salir de la sala", button)) Leave();
+    }
+
+    void DrawEndButtons()
+    {
+        if (!Net.IsServer) return;
+        float y = Screen.height - 70;
+        if (GUI.Button(new Rect(Screen.width / 2f - 150, y, 300, 40), "Volver a la sala", button)) MatchManager.Instance.ReturnToLobby();
+    }
+
+    void ChangeClass(int delta, int count)
+    {
+        classIndex = (classIndex + delta + count) % count;
+        MatchManager.Instance.SetInfoRpc(playerName, classIndex);
+    }
+
+    ClassData[] HeroClasses()
+    {
+        var prefabs = Net.NetworkConfig.Prefabs.Prefabs;
+        foreach (var p in prefabs)
+            if (p.Prefab != null && p.Prefab.TryGetComponent(out HeroController h) && !h.IsBot) return h.Classes;
+        return null;
+    }
+
+    static void Panel(Rect r)
+    {
+        var old = GUI.color;
+        GUI.color = new Color(0.07f, 0.05f, 0.10f, 0.88f);
+        GUI.DrawTexture(r, Texture2D.whiteTexture);
+        GUI.color = old;
+    }
+}

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08413ab30fc572947afef56e5caccf32, type: 3}
+  m_Name: mandoble
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  displayName: Mandoble
+  sprite: {fileID: -9150576205834671035, guid: 716f7ce90f4f5664bb769eb605651e8b, type: 3}
+  holdDistance: 0.55
+  melee: 1
+  damage: 4
+  attacksPerSecond: 1.6
+  energyCost: 0
+  shake: 0.1
+  projectile: {fileID: 0}
+  projectileSpeed: 12
+  projectileCount: 1
+  spreadDegrees: 4
+  recoil: 0.125
+  meleeRange: 1.6
+  meleeArcDegrees: 140
+  slashEffect: {fileID: 1837800024305590986, guid: ac577894ba913db42babaf75d6746c5e, type: 3}
+  special: 0
+  specialProjectile: {fileID: 0}
+  specialDamage: 2
+  specialSpeed: 12
+  specialEvery: 5
