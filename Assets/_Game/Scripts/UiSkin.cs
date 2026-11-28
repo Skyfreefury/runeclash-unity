@@ -87,6 +87,39 @@ public static class UiSkin
         return true;
     }
 
+    /// Botón de piedra de 9 trozos (Resources/UI/btn*.png). Con el estado "on" (toggles marcados) se ve dorado;
+    /// el principal es turquesa. Sin texturas devuelve el botón por defecto con ese tamaño de letra.
+    public static GUIStyle ButtonStyle(int fontSize, bool primary = false)
+    {
+        string baseName = primary ? "btn_primary" : "btn";
+        var normal = Tex(baseName);
+        if (normal == null) return new GUIStyle(GUI.skin.button) { fontSize = fontSize };
+        var s = new GUIStyle
+        {
+            fontSize = fontSize,
+            alignment = TextAnchor.MiddleCenter,
+            border = new RectOffset(12, 12, 9, 12),
+            padding = new RectOffset(10, 10, 2, 6),
+            clipping = TextClipping.Clip,
+        };
+        void State(GUIStyleState st, string tex, Color text)
+        {
+            st.background = Tex(tex) ?? normal;
+            st.textColor = text;
+        }
+        var light = new Color(0.9f, 0.88f, 0.95f);
+        State(s.normal, baseName, light);
+        State(s.hover, $"{baseName}_hover", Color.white);
+        State(s.active, $"{baseName}_hover_down", new Color(0.85f, 0.85f, 0.9f));
+        State(s.focused, baseName, light);
+        var gold = new Color(1f, 0.95f, 0.8f);
+        State(s.onNormal, "btn_on", gold);
+        State(s.onHover, "btn_on_hover", Color.white);
+        State(s.onActive, "btn_on_down", gold);
+        State(s.onFocused, "btn_on", gold);
+        return s;
+    }
+
     public static void Fill(Rect r, Color c)
     {
         var old = GUI.color;

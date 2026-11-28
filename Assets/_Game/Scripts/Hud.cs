@@ -173,10 +173,11 @@ public class Hud : MonoBehaviour
         GUI.Label(new Rect(wr.x, wr.yMax - 2, wr.width, 14), $"{tier}/4", tinyCenter);
 
         float x0 = sx + slot + gap + 10;
-        MiniSlot(new Rect(x0, sy, slot, slot), "Q", hero.QuickCooldownLeft, false, null);
-        MiniSlot(new Rect(x0 + slot + gap, sy, slot, slot), "E", hero.ExtraCooldownLeft, false, null);
-        string icon = hero.Class.skill switch { ClassSkill.MurallaDeEscudo => "skill_shield", ClassSkill.Parpadeo => "skill_blink", _ => null };
-        MiniSlot(new Rect(x0 + (slot + gap) * 2, sy, slot, slot), "Esp", hero.SkillCooldownLeft, hero.SkillActive, icon);
+        // Iconos en Resources/UI/skill_<habilidad>.png (Tools/art_pipeline.py, skill_icons).
+        var cls = hero.Class;
+        MiniSlot(new Rect(x0, sy, slot, slot), "Q", hero.QuickCooldownLeft, false, cls.quick != null ? $"skill_{cls.quick.kind}" : null);
+        MiniSlot(new Rect(x0 + slot + gap, sy, slot, slot), "E", hero.ExtraCooldownLeft, false, cls.extra != null ? $"skill_{cls.extra.kind}" : null);
+        MiniSlot(new Rect(x0 + (slot + gap) * 2, sy, slot, slot), "Esp", hero.SkillCooldownLeft, hero.SkillActive, $"skill_{cls.skill}");
 
         // Forja: solo cuando se puede forjar.
         var forge = hero.ForgeWeapon;

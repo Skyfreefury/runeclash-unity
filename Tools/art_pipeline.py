@@ -592,6 +592,26 @@ def tiles(sheet: str, items: dict[str, tuple[tuple[int, int, int, int], float]],
         print(f"  {n}: {img.size}")
 
 
+def floor_tiles(sheet: str, items: dict[str, tuple[tuple[int, int, int, int], float, float]], size: int = 16):
+    """Suelos con textura: el recorte se reduce por promedio (BOX) y se refuerza el contraste alrededor del
+    color medio, para que los suelos casi lisos (nieve, arena) no queden de un solo color.
+    items: nombre, recorte, oscurecido y refuerzo de contraste."""
+    img_all = Image.open(RAW / f"{sheet}.png").convert("RGB")
+    folder = OUT / "Tiles"
+    for n, ((x0, y0, x1, y1), shade, contrast) in items.items():
+        dx, dy = int((x1 - x0) * 0.13), int((y1 - y0) * 0.13)
+        crop = img_all.crop((x0 + dx, y0 + dy, x1 - dx, y1 - dy)).resize((size, size), Image.BOX)
+        arr = np.array(crop).astype(np.float32)
+        mean = arr.reshape(-1, 3).mean(axis=0)
+        arr = mean + (arr - mean) * contrast
+        # Ruido fijo de 1 píxel para romper las superficies lisas.
+        rng = np.random.default_rng(abs(hash(n)) % 2**32)
+        arr += rng.integers(-1, 2, size=(size, size, 1)) * 4.0
+        arr *= shade
+        Image.fromarray(np.concatenate([arr.clip(0, 255), np.full((size, size, 1), 255.0)], axis=2).astype(np.uint8)).save(folder / f"{n}.png")
+        print(f"  {n}")
+
+
 def tiles_maps():
     """Suelos y muros de la Fortaleza y del Coliseo (2048x2048)."""
     tiles("tiles_fortress", {
@@ -600,14 +620,129 @@ def tiles_maps():
         "floor_blue": ((120, 406, 376, 660), 0.08),
         "floor_red": ((1054, 406, 1312, 660), 0.08),
         "wall": ((120, 694, 376, 940), 0.03),
-    }, shade={"floor_a": 0.6, "floor_b": 0.6, "floor_blue": 0.7, "floor_red": 0.7})
+        "wall_2": ((445, 694, 708, 938), 0.03),
+        "wall_3": ((742, 694, 993, 938), 0.03),
+        "wall_4": ((1053, 694, 1314, 938), 0.03),
+        "floor_c": ((731, 85, 993, 366), 0.08),
+        "floor_moss": ((1053, 85, 1314, 366), 0.08),
+        "floor_cobble": ((1378, 85, 1641, 366), 0.08),
+    }, shade={"floor_a": 0.6, "floor_b": 0.6, "floor_c": 0.6, "floor_moss": 0.6, "floor_cobble": 0.6,
+              "floor_blue": 0.7, "floor_red": 0.7})
+    # Parte alta del muro (el remate gris del dibujo): casillas de muro con otro muro debajo.
+    # Color medio del remate con motas fijas más claras y más oscuras, sin franjas al apilarlo.
+    wall = np.array(Image.open(OUT / "Tiles/wall.png").convert("RGB")).astype(np.float32)
+    cap = wall[1:4].reshape(-1, 3).mean(axis=0) * 0.92
+    rng = np.random.default_rng(7)
+    noise = rng.choice([-10.0, 0.0, 0.0, 0.0, 6.0], size=(16, 16, 1))
+    top = np.concatenate([(cap + noise).clip(0, 255), np.full((16, 16, 1), 255.0)], axis=2)
+    Image.fromarray(top.astype(np.uint8)).save(OUT / "Tiles/wall_top.png")
+    # Bloques de cobertura de cada sector del Coliseo (casillas con colisión).
     tiles("tiles_coliseum", {
-        "floor_forest": ((90, 80, 400, 380), 0.14),
-        "floor_mine": ((90, 424, 400, 724), 0.14),
-        "floor_swamp": ((90, 780, 400, 1070), 0.14),
-        "floor_snow": ((90, 1156, 400, 1444), 0.14),
-        "floor_sand": ((90, 1540, 400, 1840), 0.14),
-    }, shade={"floor_forest": 0.75, "floor_mine": 0.8, "floor_swamp": 0.85, "floor_snow": 0.62, "floor_sand": 0.68})
+        "block_forest": ((1320, 69, 1632, 360), 0.04),
+        "block_mine": ((1320, 424, 1632, 726), 0.04),
+        "block_swamp": ((1071, 769, 1304, 1065), 0.04),
+        "block_snow": ((1320, 1145, 1632, 1447), 0.04),
+    }, shade={"block_forest": 0.85, "block_snow": 0.8})
+    cols = [(90, 400), (411, 731), (735, 1055)]
+    rows = {"forest": (80, 380, 0.75, 1.6), "mine": (424, 724, 0.8, 1.5), "swamp": (780, 1070, 0.85, 1.4),
+            "snow": (1156, 1444, 0.62, 2.6), "sand": (1540, 1840, 0.68, 3.0)}
+    items = {}
+    for name, (y0, y1, shade, contrast) in rows.items():
+        for i, (x0, x1) in enumerate(cols):
+            items[f"floor_{name}" + ("" if i == 0 else f"_{i + 1}")] = ((x0, y0, x1, y1), shade, contrast)
+    floor_tiles("tiles_coliseum", items)
+
+
+def decor():
+    """Objetos de decoración de los mapas (sin colisión salvo los que se colocan como casilla)."""
+    folder = OUT / "Decor"
+    sprites("tiles_fortress", {
+        "torch": ((519, 1155, 599, 1341), 10),
+        "banner_blue": ((138, 1399, 350, 1659), 14),
+        "banner_red": ((1076, 1399, 1283, 1659), 14),
+        "crate_stack": ((111, 1712, 376, 1977), 18),
+        "barrel": ((774, 1765, 933, 1972), 12),
+        "rubble": ((1060, 1860, 1299, 1982), 12),
+        "bones": ((1362, 1897, 1611, 1993), 12),
+    }, folder=folder)
+    sprites("tiles_coliseum", {
+        "stump": ((1664, 101, 1929, 329), 14),
+        "rails": ((1670, 424, 1929, 721), 16),
+        "crystal": ((1675, 1124, 1924, 1426), 14),
+        "column": ((1389, 1510, 1564, 1839), 18),
+        "well": ((1643, 1537, 1956, 1839), 20),
+    }, folder=folder)
+
+
+def skill_icons():
+    """Iconos de las 24 habilidades a partir de sprites ya hechos, centrados en 16x16 y guardados x3 en
+    Resources/UI como skill_<habilidad>.png. Cada uno lleva un tinte de fondo con el color del efecto."""
+    fx, wp, dc = OUT / "Fx", OUT / "Weapons", OUT / "Decor"
+    ui = Image.open(RAW / "ui2-props.png").convert("RGBA")
+
+    def framed(box):
+        # Icono enmarcado de ui2-props: se quita el marco oscuro y se reduce a 14 px.
+        return ui.crop(box).resize((14, 14), Image.BOX)
+
+    def load(path):
+        return Image.open(path).convert("RGBA")
+
+    def tinted(img, color):
+        a = np.array(img).astype(np.float32)
+        lum = a[..., :3].mean(axis=2, keepdims=True)
+        lum = lum / max(1.0, float(lum[a[..., 3] > 0].max()) if (a[..., 3] > 0).any() else 1.0)
+        a[..., :3] = np.clip(0.25 + lum * 0.9, 0, 1) * np.array(color, dtype=np.float32)
+        return Image.fromarray(a.clip(0, 255).astype(np.uint8))
+
+    def rot(img):
+        return img.rotate(45, expand=True, resample=Image.NEAREST)
+
+    def arrows():
+        arrow = load(fx / "arrow.png").rotate(-90, expand=True, resample=Image.NEAREST)
+        canvas = Image.new("RGBA", (16, 16))
+        for x, y in ((2, 0), (7, 3), (12, 0)):
+            canvas.alpha_composite(arrow, (x - arrow.width // 2, y))
+        return canvas
+
+    src = {
+        "Carga": (framed((112, 1055, 245, 1188)), (200, 80, 60)),
+        "GritoDeGuerra": (framed((110, 1383, 240, 1470)), (200, 60, 60)),
+        "MurallaDeEscudo": (load(UI_OUT / "skill_shield.png"), (110, 130, 170)),
+        "NovaEscarcha": (load(dc / "crystal.png"), (90, 160, 220)),
+        "EscudoMana": (tinted(load(fx / "shield.png"), (120, 170, 255)), (70, 90, 200)),
+        "Parpadeo": (load(UI_OUT / "skill_blink.png"), (140, 90, 220)),
+        "Juicio": (rot(load(wp / "maza_bendita.png")), (200, 160, 60)),
+        "Bendicion": (ui.crop((1625, 1405, 1850, 1585)).resize((14, 11), Image.BOX), (220, 190, 90)),
+        "Consagracion": (load(fx / "consecration.png"), (220, 180, 70)),
+        "PasoSombrio": (tinted(load(fx / "shadow_orb.png"), (230, 180, 255)), (90, 50, 130)),
+        "HojaEnvenenada": (rot(load(wp / "dagas_venenosas.png")), (80, 170, 70)),
+        "Sombra": (tinted(load(OUT / "Chars/rogue/portrait_0.png"), (190, 150, 240)), (40, 30, 60)),
+        "Voltereta": (framed((912, 1055, 1045, 1188)), (150, 110, 70)),
+        "LluviaFlechas": (arrows(), (150, 120, 70)),
+        "Cepo": (load(fx / "trap.png"), (120, 110, 100)),
+        "CharcoPlaga": (load(fx / "poison_cloud.png"), (70, 150, 60)),
+        "Maldicion": (load(wp / "calavera_plaga.png"), (110, 60, 140)),
+        "DrenarVida": (framed((330, 1375, 460, 1470)), (150, 40, 70)),
+        "LuzSanadora": (load(fx / "heal.png"), (80, 170, 90)),
+        "Destello": (tinted(load(fx / "rune.png"), (255, 250, 200)), (210, 190, 110)),
+        "Egida": (load(fx / "aegis.png"), (210, 180, 80)),
+        "Granada": (framed((512, 1055, 645, 1188)), (200, 100, 40)),
+        "Sobrecarga": (rot(tinted(load(fx / "bolt.png"), (140, 220, 255))), (60, 150, 220)),
+        "Torreta": (load(fx / "turret.png"), (150, 120, 80)),
+    }
+    for name, (img, color) in src.items():
+        bbox = img.getbbox()
+        if bbox:
+            img = img.crop(bbox)
+        k = min(14 / img.width, 14 / img.height)
+        if k < 1:
+            img = img.resize((max(1, round(img.width * k)), max(1, round(img.height * k))), Image.NEAREST)
+        elif k >= 2:
+            img = img.resize((img.width * int(k), img.height * int(k)), Image.NEAREST)
+        canvas = Image.new("RGBA", (16, 16), tuple(int(c * 0.35) for c in color) + (230,))
+        canvas.alpha_composite(img, ((16 - img.width) // 2, (16 - img.height) // 2))
+        canvas.resize((48, 48), Image.NEAREST).save(UI_OUT / f"skill_{name}.png")
+    print(f"  iconos: {len(src)}")
 
 
 UI_OUT = ROOT / "Assets/_Game/Resources/UI"
@@ -643,6 +778,43 @@ def ui_kit():
     arr[..., :3] = (lum[..., None] * 255).clip(0, 255)
     img = Image.fromarray(arr.astype(np.uint8)).resize((60 * 3, 4 * 3), Image.NEAREST)
     img.save(UI_OUT / "bar_fill.png")
+
+
+def buttons():
+    """Botones de 9 trozos para IMGUI (16x12 píxeles de arte, x3): piedra con brillo arriba y labio abajo.
+    Estados: normal, encima, pulsado, activo (dorado) y principal (turquesa)."""
+    outline = (20, 16, 28)
+    looks = {
+        "btn": ((78, 68, 102), (54, 46, 74), (118, 106, 150)),
+        "btn_hover": ((98, 86, 128), (70, 60, 94), (150, 136, 190)),
+        "btn_on": ((112, 84, 46), (80, 58, 30), (226, 186, 96)),
+        "btn_on_hover": ((132, 100, 56), (96, 70, 38), (246, 210, 120)),
+        "btn_primary": ((36, 118, 108), (24, 84, 78), (120, 236, 216)),
+        "btn_primary_hover": ((48, 140, 128), (32, 102, 94), (160, 250, 232)),
+    }
+    for name, (top, bottom, light) in looks.items():
+        for pressed in (False, True):
+            w, h = 16, 12
+            a = np.zeros((h, w, 4), dtype=np.uint8)
+            lip = 0 if pressed else 2
+            y0 = 1 if pressed else 0
+            for y in range(y0, h):
+                for x in range(w):
+                    corner = (x in (0, w - 1)) and (y in (y0, h - 1))
+                    if corner:
+                        continue
+                    if x in (0, w - 1) or y in (y0, h - 1):
+                        a[y, x] = outline + (255,)
+                    elif y >= h - 1 - lip:
+                        a[y, x] = tuple(int(c * 0.45) for c in bottom) + (255,)
+                    elif y == y0 + 1:
+                        a[y, x] = light + (255,)
+                    else:
+                        t = (y - y0 - 2) / max(1, h - lip - y0 - 4)
+                        a[y, x] = tuple(int(top[i] * (1 - t) + bottom[i] * t) for i in range(3)) + (255,)
+            img = Image.fromarray(a).resize((w * 3, h * 3), Image.NEAREST)
+            img.save(UI_OUT / f"{name}{'_down' if pressed else ''}.png")
+    print("  botones")
 
 
 def preview(name: str, frames: dict):
@@ -688,7 +860,7 @@ if __name__ == "__main__":
     character("knight", ANIMS)
     character("mage", ANIMS)
     # Las hojas de F7 traen cuadrícula oscura entre fotogramas.
-    for cls in ("paladin", "rogue", "huntress", "witch", "engineer"):
+    for cls in ("paladin", "rogue", "huntress", "witch", "engineer", "priest"):
         if (RAW / f"{cls}_sheet.png").exists():
             character(cls, ANIMS, grid_lines=True)
     weapons("knight_weapons", {"espada_larga": 20, "mandoble": 24, "hacha_guerra": 18, "juramento_alba": 24}, pink=False)
@@ -701,3 +873,6 @@ if __name__ == "__main__":
     fx_f7()
     tiles_maps()
     ui_kit()
+    decor()
+    skill_icons()
+    buttons()

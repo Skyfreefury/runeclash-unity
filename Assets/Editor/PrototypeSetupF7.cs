@@ -790,6 +790,12 @@ public static partial class PrototypeSetup
             int sector = x < 0 ? (y >= 0 ? 0 : 2) : (y >= 0 ? 1 : 3);
             m.Floor.SetTile(cell, d < 11f ? arena : sectors[sector]);
         }
+        // Variantes de suelo de cada sector y de la arena (nieve y arena con textura).
+        VaryFloor(m, sectors[0], 62, ("floor_forest_2", 22), ("floor_forest_3", 5));
+        VaryFloor(m, sectors[1], 63, ("floor_mine_3", 12));
+        VaryFloor(m, sectors[2], 64, ("floor_swamp_2", 22), ("floor_swamp_3", 8));
+        VaryFloor(m, sectors[3], 65, ("floor_snow_2", 35), ("floor_snow_3", 1));
+        VaryFloor(m, arena, 66, ("floor_sand_2", 55));
 
         // Muro de la arena (radio 11 a 12) con 4 entradas de 5 casillas.
         for (int x = -13; x <= 13; x++)
@@ -807,16 +813,25 @@ public static partial class PrototypeSetup
             new Vector2Int(18, 18), new Vector2Int(30, 12), new Vector2Int(12, 30), new Vector2Int(34, 34),
             new Vector2Int(24, 36), new Vector2Int(36, 24), new Vector2Int(20, 6), new Vector2Int(6, 20),
         };
+        // Cada sector usa su bloque: arbustos (bosque), roca (mina), muro con musgo (pantano) y hielo (nieve).
+        Tile Block(int sx, int sy)
+        {
+            string n = sx > 0 ? (sy > 0 ? "block_mine" : "block_snow") : (sy > 0 ? "block_forest" : "block_swamp");
+            return ArtTile("Tiles", n, Tile.ColliderType.Grid) ?? wall;
+        }
         foreach (var c in cover)
             foreach (var (sx, sy) in new[] { (1, 1), (-1, 1), (1, -1), (-1, -1) })
-                Pillar(m, wall, sx > 0 ? c.x : -c.x - 2, sy > 0 ? c.y : -c.y - 2);
+                Pillar(m, Block(sx, sy), sx > 0 ? c.x : -c.x - 2, sy > 0 ? c.y : -c.y - 2);
         // Muros en L en cada sector.
         foreach (var (sx, sy) in new[] { (1, 1), (-1, 1), (1, -1), (-1, -1) })
+        {
+            var block = Block(sx, sy);
             for (int i = 0; i < 6; i++)
             {
-                PlaceWall(m.Walls, m.Floor, wall, sx * (26 + i), sy * 26);
-                PlaceWall(m.Walls, m.Floor, wall, sx * 26, sy * (26 + i));
+                PlaceWall(m.Walls, m.Floor, block, sx * (26 + i), sy * 26);
+                PlaceWall(m.Walls, m.Floor, block, sx * 26, sy * (26 + i));
             }
+        }
 
         var spawns = new List<(Vector2, int)>();
         for (int i = 0; i < 10; i++)
@@ -850,6 +865,7 @@ public static partial class PrototypeSetup
             new Vector2(-28, 0), new Vector2(28, 0), new Vector2(0, 28), new Vector2(0, -28), new Vector2(-21, 21), new Vector2(21, -21),
         };
         AddProps(m, crates, chests, new Vector2(0.5f, 0.5f));
+        DecorColiseum(m, wall);
     }
 
     static Tile MakeFloorTile(string name, int seed, Color32 color)

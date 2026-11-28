@@ -29,6 +29,8 @@ public class AutoTest : MonoBehaviour
     float recordSeconds = 20f;
     bool recording;
     int recordFrame;
+    /// Captura del mapa entero desde arriba (-overview archivo.png) a los 3 s de partida.
+    string overviewPath;
     int friendlyKills;
     int baseIntrusionFrames;
     int baseHealthChecks;
@@ -57,6 +59,7 @@ public class AutoTest : MonoBehaviour
         test.forceClass = int.Parse(Arg(args, "-class", "-1"));
         test.noHud = args.Contains("-nohud");
         test.recordDir = Arg(args, "-record", null);
+        test.overviewPath = Arg(args, "-overview", null);
         test.recordStart = float.Parse(Arg(args, "-recordstart", "8"), System.Globalization.CultureInfo.InvariantCulture);
         test.recordSeconds = float.Parse(Arg(args, "-recordseconds", "20"), System.Globalization.CultureInfo.InvariantCulture);
     }
@@ -82,6 +85,15 @@ public class AutoTest : MonoBehaviour
             yield return new WaitForSeconds(1f);
             ScreenCapture.CaptureScreenshot($"{shotPath}_menu.png");
             yield return new WaitForSeconds(0.5f);
+            GameMenu.Instance.ShowHelp(true, 0);
+            yield return new WaitForSeconds(0.5f);
+            ScreenCapture.CaptureScreenshot($"{shotPath}_ayuda.png");
+            yield return new WaitForSeconds(0.5f);
+            GameMenu.Instance.ShowHelp(true, 2);
+            yield return new WaitForSeconds(0.5f);
+            ScreenCapture.CaptureScreenshot($"{shotPath}_clases.png");
+            yield return new WaitForSeconds(0.5f);
+            GameMenu.Instance.ShowHelp(false);
             GameMenu.Instance.Host(false);
             yield return new WaitForSeconds(1.5f);
             ScreenCapture.CaptureScreenshot($"{shotPath}_lobby.png");
@@ -129,8 +141,28 @@ public class AutoTest : MonoBehaviour
         Debug.Log($"[AutoTest] {role}: héroe propio {hero.DisplayName} ({hero.Class.displayName})");
     }
 
+    IEnumerator Overview()
+    {
+        var cam = Camera.main;
+        foreach (var b in cam.GetComponents<Behaviour>()) if (b != cam) b.enabled = false;
+        cam.orthographic = true;
+        cam.orthographicSize = float.Parse(Arg(System.Environment.GetCommandLineArgs(), "-overviewsize", "48"), System.Globalization.CultureInfo.InvariantCulture);
+        var c = MapDefinition.Active.transform.position;
+        cam.transform.position = new Vector3(c.x, c.y, -10f);
+        yield return new WaitForSeconds(0.5f);
+        yield return new WaitForEndOfFrame();
+        ScreenCapture.CaptureScreenshot(overviewPath);
+        yield return new WaitForSeconds(0.5f);
+        Application.Quit();
+    }
+
     void LateUpdate()
     {
+        if (overviewPath != null && !recording && MatchManager.Instance != null && MatchManager.Instance.Playing && MatchManager.Instance.Elapsed >= 3f)
+        {
+            recording = true;
+            StartCoroutine(Overview());
+        }
         if (recordDir == null) return;
         var m = MatchManager.Instance;
         if (!recording && m != null && m.Playing && m.Elapsed >= recordStart)

@@ -1102,6 +1102,7 @@ public static partial class PrototypeSetup
         for (int i = 0; i < 6; i++) { PlaceWall(m.Walls, m.Floor, wall, -1 + i, -11); PlaceWall(m.Walls, m.Floor, wall, 4, -11 + i); }
         FinishMap(m, SpawnPositions.Select(p => (p, -1)).ToArray(), RunePositions, new Vector2[0]);
         AddTestRoomProps(m);
+        DecorTestRoom(m, wall);
     }
 
     /// Fortaleza partida (ERS 5.4): 110x70, base azul al oeste y roja al este, 3 carriles.
@@ -1182,6 +1183,7 @@ public static partial class PrototypeSetup
         };
         FinishMap(m, spawns.ToArray(), runes, lanes);
         AddFortressProps(m);
+        DecorFortress(m, wall);
     }
 
     static Tilemap MakeTilemap(Grid grid, string name, int order)

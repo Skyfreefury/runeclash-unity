@@ -127,6 +127,11 @@ public class HeroController : NetworkBehaviour
     float respawnTimer;
     float bobTime;
     float animTime;
+    /// Andar: fase del ciclo (avanza con la distancia recorrida), última pisada y aplastado al arrancar o frenar.
+    float walkPhase;
+    int lastStep = -1;
+    float squash;
+    bool wasWalking;
     float hurtTimer;
     float deathTimer = -1f;
     float baseHealTimer;
@@ -1110,6 +1115,26 @@ public class HeroController : NetworkBehaviour
     {
         animTime += Time.deltaTime;
         hurtTimer -= Time.deltaTime;
+        float speed = Velocity.magnitude;
+        bool walking = speed > 0.6f && deathTimer < 0f && Class.walkFrames != null && Class.walkFrames.Length > 0;
+        if (walking != wasWalking && deathTimer < 0f) squash = 1f;
+        wasWalking = walking;
+        if (walking)
+        {
+            // 12 fotogramas por segundo a velocidad normal; más lento si va despacio (ralentizado, tanque).
+            // Si retrocede (se mueve contra donde apunta) el ciclo va hacia atrás y los pies no patinan.
+            float rate = 12f * Mathf.Clamp(speed / Mathf.Max(0.1f, Class.moveSpeed), 0.5f, 1.5f);
+            float dir = Vector2.Dot(Velocity, AimDir) < -0.2f * speed ? -1f : 1f;
+            walkPhase = Mathf.Repeat(walkPhase + dir * rate * Time.deltaTime, Class.walkFrames.Length * 10f);
+            // Polvo en cada pisada (fotogramas 0 y 3 del ciclo de 6), salvo si está oculto para este jugador.
+            int step = Mathf.FloorToInt(walkPhase / 3f);
+            if (step != lastStep)
+            {
+                lastStep = step;
+                if (!HiddenFromLocal) StepDust.Spawn(transform.position + new Vector3(0f, -0.5f, 0f), (step & 1) == 0 ? -1f : 1f);
+            }
+        }
+        else lastStep = -1;
         Sprite frame;
         if (deathTimer >= 0f)
         {
@@ -1126,9 +1151,9 @@ public class HeroController : NetworkBehaviour
         {
             frame = Class.hurtFrames[Mathf.Min(Class.hurtFrames.Length - 1, Mathf.FloorToInt((0.25f - hurtTimer) * 8f))];
         }
-        else if (Velocity.magnitude > 0.6f && Class.walkFrames != null && Class.walkFrames.Length > 0)
+        else if (walking)
         {
-            frame = Class.walkFrames[Mathf.FloorToInt(animTime * 10f) % Class.walkFrames.Length];
+            frame = Class.walkFrames[Mathf.FloorToInt(walkPhase) % Class.walkFrames.Length];
         }
         else
         {
@@ -1136,9 +1161,16 @@ public class HeroController : NetworkBehaviour
         }
         bodyRenderer.sprite = frame;
         // Lienzo con los pies a 1 píxel del borde inferior: se sube para que pisen en y = -0,5.
+        // Al andar el cuerpo sube 1 píxel entre pisada y pisada.
+        float px = 1f / frame.pixelsPerUnit;
         float halfHeight = frame.rect.height / frame.pixelsPerUnit / 2f;
-        body.localPosition = new Vector3(0f, halfHeight - 1f / frame.pixelsPerUnit - 0.5f, 0f);
-        body.localScale = Vector3.one;
+        float hop = walking && deathTimer < 0f && Mathf.Repeat(walkPhase, 3f) >= 1f && Mathf.Repeat(walkPhase, 3f) < 2.5f ? px : 0f;
+        body.localPosition = new Vector3(0f, halfHeight - px - 0.5f + hop, 0f);
+        // Aplastado breve al arrancar y al frenar (ancho +6 %, alto -6 %), con los pies quietos.
+        squash = Mathf.MoveTowards(squash, 0f, Time.deltaTime * 6f);
+        float sq = squash * 0.06f;
+        body.localScale = new Vector3(1f + sq, 1f - sq, 1f);
+        body.localPosition -= new Vector3(0f, halfHeight * sq, 0f);
 
         float alpha = Health.Invulnerable && deathTimer < 0f && Mathf.Repeat(Time.time * 12f, 1f) < 0.5f ? 0.35f : 1f;
         bodyRenderer.color = new Color(1f, 1f, 1f, StealthAlpha(alpha));

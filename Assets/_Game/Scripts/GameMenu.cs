@@ -22,7 +22,10 @@ public class GameMenu : MonoBehaviour
     int classIndex;
     bool connecting;
     bool practice;
-    GUIStyle title, label, button, field, small;
+    GUIStyle title, label, button, primary, field, small, heading, tab;
+    bool showHelp;
+    int helpTab;
+    static readonly string[] HelpTabs = { "Partida", "Controles", "Clases", "Modos" };
 
     NetworkManager Net => NetworkManager.Singleton;
     public bool InGame => Net != null && (Net.IsServer || Net.IsConnectedClient);
@@ -136,6 +139,13 @@ public class GameMenu : MonoBehaviour
 
     public void SetPlayerName(string value) => playerName = value;
 
+    /// Abre o cierra la guía "Cómo jugar" en una pestaña (0 partida, 1 controles, 2 clases, 3 modos).
+    public void ShowHelp(bool show, int tabIndex = 0)
+    {
+        showHelp = show;
+        helpTab = tabIndex;
+    }
+
     public void Leave()
     {
         Net.Shutdown();
@@ -158,9 +168,17 @@ public class GameMenu : MonoBehaviour
         title ??= new GUIStyle(GUI.skin.label) { fontSize = 48, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
         label ??= new GUIStyle(GUI.skin.label) { fontSize = 22 };
         small ??= new GUIStyle(GUI.skin.label) { fontSize = 19, wordWrap = true };
-        button ??= new GUIStyle(GUI.skin.button) { fontSize = 22 };
+        button ??= UiSkin.ButtonStyle(22);
+        primary ??= UiSkin.ButtonStyle(24, true);
+        tab ??= UiSkin.ButtonStyle(21);
+        heading ??= new GUIStyle(GUI.skin.label) { fontSize = 26, normal = { textColor = new Color(0.47f, 0.94f, 0.86f) } };
         field ??= new GUIStyle(GUI.skin.textField) { fontSize = 22 };
 
+        if (showHelp)
+        {
+            DrawHelp();
+            return;
+        }
         if (!InGame) DrawMainMenu();
         else if (MatchManager.Instance != null && MatchManager.Instance.State == MatchState.Sala) DrawLobby();
         else if (MatchManager.Instance != null && MatchManager.Instance.Ended) DrawEndButtons();
@@ -169,14 +187,14 @@ public class GameMenu : MonoBehaviour
     void DrawMainMenu()
     {
         float w = 420, x = Screen.width / 2f - w / 2f, y = Screen.height * 0.18f;
-        Panel(new Rect(x - 20, y - 20, w + 40, 560));
+        Panel(new Rect(x - 20, y - 20, w + 40, 610));
         // Logo dibujado; si falta, el título en texto.
         if (!UiSkin.Icon(new Rect(x - 10, y - 14, w + 20, 76), "logo")) GUI.Label(new Rect(x, y, w, 50), "RUNECLASH", title);
         y += 70;
         GUI.Label(new Rect(x, y, 120, 30), "Nombre", label);
         playerName = GUI.TextField(new Rect(x + 120, y, w - 120, 32), playerName, 20, field);
         y += 50;
-        if (GUI.Button(new Rect(x, y, w, 40), "Crear partida", button)) Host(false);
+        if (GUI.Button(new Rect(x, y, w, 42), "Crear partida", primary)) Host(false);
         y += 50;
         GUI.Label(new Rect(x, y + 4, 120, 30), "IP", label);
         address = GUI.TextField(new Rect(x + 120, y, w - 230, 32), address, 40, field);
@@ -184,7 +202,9 @@ public class GameMenu : MonoBehaviour
         if (GUI.Button(new Rect(x + w - 100, y, 100, 32), connecting ? "..." : "Unirse", button)) Join(address.Trim());
         GUI.enabled = true;
         y += 50;
-        if (GUI.Button(new Rect(x, y, w, 40), "Práctica contra bots", button)) Host(true);
+        if (GUI.Button(new Rect(x, y, w, 42), "Práctica contra bots", primary)) Host(true);
+        y += 50;
+        if (GUI.Button(new Rect(x, y, w, 40), "Cómo jugar", button)) showHelp = true;
         y += 50;
         // Opciones (RF-07): volumen y pantalla completa, guardados en las preferencias.
         GUI.Label(new Rect(x, y + 2, 120, 30), "Volumen", label);
@@ -192,7 +212,7 @@ public class GameMenu : MonoBehaviour
         GUI.Label(new Rect(x + w - 60, y + 2, 60, 30), $"{vol * 100f:0}%", label);
         if (Mathf.Abs(vol - Sfx.Volume) > 0.001f) Sfx.Volume = vol;
         y += 40;
-        bool full = GUI.Toggle(new Rect(x, y, w, 30), Screen.fullScreen, "  Pantalla completa", label);
+        bool full = GUI.Toggle(new Rect(x, y, w, 34), Screen.fullScreen, Screen.fullScreen ? "Pantalla completa: sí" : "Pantalla completa: no", button);
         if (full != Screen.fullScreen) Screen.fullScreen = full;
         y += 44;
         if (GUI.Button(new Rect(x, y, w, 40), "Salir", button)) Application.Quit();
@@ -288,7 +308,7 @@ public class GameMenu : MonoBehaviour
             if (bots != m.BotCount || dur != m.DurationIndex || diff != m.Difficulty) m.SetSettings(Mathf.Max(0, bots), dur, diff);
             bool ok = m.CanStart(out string reason);
             GUI.enabled = ok;
-            if (GUI.Button(new Rect(x, y, w, 44), "Empezar partida", button)) m.StartMatch();
+            if (GUI.Button(new Rect(x, y, w, 46), "Empezar partida", primary)) m.StartMatch();
             GUI.enabled = true;
             if (!ok) GUI.Label(new Rect(x, y + 46, w, 24), reason, small);
         }
@@ -298,14 +318,109 @@ public class GameMenu : MonoBehaviour
             y += 50;
         }
         y += 56;
-        if (GUI.Button(new Rect(x, y, 200, 36), "Salir de la sala", button)) Leave();
+        if (GUI.Button(new Rect(x, y, 200, 38), "Salir de la sala", button)) Leave();
+        if (GUI.Button(new Rect(x + w - 200, y, 200, 38), "Cómo jugar", button)) showHelp = true;
+    }
+
+    // ---------- Cómo jugar ----------
+
+    /// Guía corta en 4 pestañas: cómo se gana, teclas, las 8 clases con sus habilidades y los modos.
+    void DrawHelp()
+    {
+        if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)
+        {
+            showHelp = false;
+            Event.current.Use();
+            return;
+        }
+        float w = Mathf.Min(820, Screen.width - 60), h = Mathf.Min(600, Screen.height - 60);
+        float x = Screen.width / 2f - w / 2f, y = Screen.height / 2f - h / 2f;
+        Panel(new Rect(x - 10, y - 10, w + 20, h + 20));
+        GUI.Label(new Rect(x, y + 4, w, 50), "Cómo jugar", title);
+        float tw = (w - 30) / HelpTabs.Length;
+        for (int i = 0; i < HelpTabs.Length; i++)
+            if (GUI.Toggle(new Rect(x + 10 + i * tw, y + 64, tw - 8, 38), helpTab == i, HelpTabs[i], tab)) helpTab = i;
+        var body = new Rect(x + 24, y + 118, w - 48, h - 180);
+        switch (helpTab)
+        {
+            case 0: HelpLines(body, new[]
+            {
+                ("Objetivo", "Gana quien tenga más puntos al acabar el tiempo. Cada baja da 3 puntos y cada runa que llevas encima da 1."),
+                ("Runas", "Están por el mapa. Si mueres, sueltas las que llevas y cualquiera puede cogerlas."),
+                ("Cajas y cofres", "Rómpelos para conseguir esquirlas, vida y energía. Cada 5 esquirlas subes de nivel y eliges 1 de 3 mejoras."),
+                ("Tu arma", "Mejora sola con bajas o con el tiempo. La última, la legendaria, se forja con runas (tecla B)."),
+                ("Energía", "Atacar gasta energía. Los orbes azules la recargan y los rojos curan."),
+            }); break;
+            case 1: HelpLines(body, new[]
+            {
+                ("WASD", "Moverse"),
+                ("Ratón", "Apuntar"),
+                ("Clic izquierdo", "Atacar con el arma"),
+                ("Q  y  E", "Habilidades cortas de tu clase"),
+                ("Clic der. / Espacio", "Habilidad principal de tu clase"),
+                ("1, 2, 3", "Elegir mejora al subir de nivel"),
+                ("1 a 8", "Cambiar de clase durante la partida"),
+                ("B", "Forjar el arma legendaria"),
+                ("Tab", "Tabla de puntos, mejoras y habilidades"),
+            }, 240); break;
+            case 2: HelpClasses(body); break;
+            default: HelpLines(body, new[]
+            {
+                ("Todos contra todos", "Hasta 10 jugadores, cada uno por su cuenta. Mapas: Coliseo en ruinas y Sala de pruebas."),
+                ("Por equipos", "De 2v2 a 5v5, azul contra rojo en la Fortaleza partida. En tu base te curas y el rival no puede entrar."),
+                ("Carriles", "En 2v2 y 3v3 las rejas cierran los carriles norte y sur, y se lucha por el centro."),
+                ("Bots", "Rellenan los huecos. El anfitrión elige cuántos y su dificultad."),
+                ("Práctica", "Partida local contra 3 bots para probar clases."),
+            }, 230); break;
+        }
+        if (GUI.Button(new Rect(x + w / 2f - 110, y + h - 52, 220, 42), "Cerrar", primary)) showHelp = false;
+    }
+
+    void HelpLines(Rect r, (string key, string text)[] lines, float keyWidth = 190)
+    {
+        float y = r.y;
+        foreach (var (key, text) in lines)
+        {
+            float th = small.CalcHeight(new GUIContent(text), r.width - keyWidth);
+            GUI.Label(new Rect(r.x, y, keyWidth, 30), key, heading);
+            GUI.Label(new Rect(r.x + keyWidth, y + 3, r.width - keyWidth, th + 4), text, small);
+            y += Mathf.Max(34, th + 12);
+        }
+    }
+
+    /// Las 8 clases, una por fila: nombre y rol, y los iconos de Q, E y la habilidad principal con su nombre.
+    void HelpClasses(Rect r)
+    {
+        var classes = HeroClasses();
+        if (classes == null) return;
+        float rowH = Mathf.Min(54f, r.height / 8f), col = (r.width - 180f) / 3f;
+        for (int i = 0; i < classes.Length && i < 8; i++)
+        {
+            var c = classes[i];
+            float y = r.y - 8 + i * rowH;
+            GUI.Label(new Rect(r.x, y, 180, 26), $"{i + 1}. {c.displayName}", heading);
+            GUI.Label(new Rect(r.x + 4, y + 24, 180, 22), c.role, small);
+            float ix = r.x + 180;
+            foreach (var (key, icon, name) in new[]
+                     {
+                         ("Q", c.quick != null ? $"skill_{c.quick.kind}" : null, c.quick != null ? c.quick.name : "-"),
+                         ("E", c.extra != null ? $"skill_{c.extra.kind}" : null, c.extra != null ? c.extra.name : "-"),
+                         ("Esp", $"skill_{c.skill}", c.skillName),
+                     })
+            {
+                var ir = new Rect(ix, y + 4, 36, 36);
+                if (icon == null || !UiSkin.Icon(ir, icon)) UiSkin.Fill(ir, new Color(0f, 0f, 0f, 0.4f));
+                GUI.Label(new Rect(ix + 42, y + 10, col - 44, 26), $"{key}  {name}", small);
+                ix += col;
+            }
+        }
     }
 
     void DrawEndButtons()
     {
         if (!Net.IsServer) return;
         float y = Screen.height - 70;
-        if (GUI.Button(new Rect(Screen.width / 2f - 150, y, 300, 40), "Volver a la sala", button)) MatchManager.Instance.ReturnToLobby();
+        if (GUI.Button(new Rect(Screen.width / 2f - 150, y, 300, 42), "Volver a la sala", primary)) MatchManager.Instance.ReturnToLobby();
     }
 
     void ChangeClass(int delta, int count)
