@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Linq;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
@@ -15,6 +15,7 @@ public class AutoTest : MonoBehaviour
     string role = "host";
     string shotPath = "autotest";
     int waitClients = 1;
+    string codeFile;
     int bots = 2;
     MatchMode mode = MatchMode.TodosContraTodos;
     int map;
@@ -52,6 +53,7 @@ public class AutoTest : MonoBehaviour
         test.role = Arg(args, "-role", "host");
         test.shotPath = Arg(args, "-shot", "autotest");
         test.waitClients = int.Parse(Arg(args, "-waitclients", "1"));
+        test.codeFile = Arg(args, "-relaycode", null);
         test.bots = int.Parse(Arg(args, "-bots", "2"));
         test.mode = (MatchMode)int.Parse(Arg(args, "-mode", "0"));
         test.map = int.Parse(Arg(args, "-map", "0"));
@@ -96,8 +98,8 @@ public class AutoTest : MonoBehaviour
             ScreenCapture.CaptureScreenshot($"{shotPath}_clases.png");
             yield return new WaitForSeconds(0.5f);
             GameMenu.Instance.ShowHelp(false);
-            GameMenu.Instance.Host(false);
-            yield return new WaitForSeconds(1.5f);
+            GameMenu.Instance.HostOnline();
+            yield return new WaitForSeconds(4f);
             ScreenCapture.CaptureScreenshot($"{shotPath}_lobby.png");
             yield return new WaitForSeconds(0.5f);
             Application.Quit();
@@ -105,7 +107,17 @@ public class AutoTest : MonoBehaviour
         }
         if (role == "host")
         {
-            GameMenu.Instance.Host(false);
+            // Con -relaycode la sala va por Unity Relay y el código se deja en ese archivo para el cliente.
+            if (codeFile != null)
+            {
+                System.IO.File.Delete(codeFile);
+                GameMenu.Instance.HostOnline();
+                float w = 0f;
+                while (GameMenu.Instance.RoomCode.Length == 0 && w < 20f) { w += Time.unscaledDeltaTime; yield return null; }
+                Debug.Log($"[AutoTest] host: sala online {(GameMenu.Instance.RoomCode.Length > 0 ? GameMenu.Instance.RoomCode : "SIN CÓDIGO")}");
+                System.IO.File.WriteAllText(codeFile, GameMenu.Instance.RoomCode);
+            }
+            else GameMenu.Instance.Host(false);
             float t = 0f;
             while ((MatchManager.Instance == null || MatchManager.Instance.Lobby.Count < 1 + waitClients) && t < 30f)
             {
@@ -125,7 +137,15 @@ public class AutoTest : MonoBehaviour
         else
         {
             yield return new WaitForSeconds(1f);
-            GameMenu.Instance.Join("127.0.0.1");
+            if (codeFile != null)
+            {
+                float w = 0f;
+                while ((!System.IO.File.Exists(codeFile) || new System.IO.FileInfo(codeFile).Length == 0) && w < 30f) { w += Time.unscaledDeltaTime; yield return null; }
+                string code = System.IO.File.Exists(codeFile) ? System.IO.File.ReadAllText(codeFile).Trim() : "";
+                Debug.Log($"[AutoTest] client: entra en la sala online {code}");
+                GameMenu.Instance.JoinOnline(code);
+            }
+            else GameMenu.Instance.Join("127.0.0.1");
         }
 
         // El héroe propio pasa a manejarlo un bot.

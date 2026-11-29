@@ -18,6 +18,9 @@ public class GameMenu : MonoBehaviour
 
     string playerName;
     string address = "127.0.0.1";
+    string joinCode = "";
+    /// Código de la sala online abierta por este anfitrión; vacío en partidas por IP.
+    public string RoomCode { get; private set; } = "";
     string message;
     int classIndex;
     bool connecting;
@@ -59,6 +62,7 @@ public class GameMenu : MonoBehaviour
     {
         practice = practiceMode;
         SaveName();
+        RoomCode = "";
         var transport = (UnityTransport)Net.NetworkConfig.NetworkTransport;
         transport.SetConnectionData("127.0.0.1", Port, practiceMode ? "127.0.0.1" : "0.0.0.0");
         if (!Net.StartHost())
@@ -66,6 +70,72 @@ public class GameMenu : MonoBehaviour
             message = $"No se pudo abrir el puerto {Port}. ¿Hay otra partida abierta?";
             return;
         }
+        SpawnMatch(practiceMode);
+    }
+
+    /// Sala por internet: pide un código a Unity Relay y abre la partida a través de su servidor.
+    public async void HostOnline()
+    {
+        practice = false;
+        SaveName();
+        connecting = true;
+        message = "Creando sala online...";
+        try
+        {
+            var transport = (UnityTransport)Net.NetworkConfig.NetworkTransport;
+            RoomCode = await OnlineRelay.Host(transport, MatchManager.MaxPlayers - 1);
+        }
+        catch (Exception e)
+        {
+            connecting = false;
+            message = "No se pudo crear la sala online. ¿Hay conexión a internet?";
+            Debug.LogWarning($"[Relay] {e.Message}");
+            return;
+        }
+        connecting = false;
+        if (!Net.StartHost())
+        {
+            message = "No se pudo abrir la sala online.";
+            return;
+        }
+        message = null;
+        Debug.Log($"[Relay] sala online abierta con el código {RoomCode}");
+        SpawnMatch(false);
+    }
+
+    /// Entra en una sala online con el código que da el anfitrión.
+    public async void JoinOnline(string code)
+    {
+        SaveName();
+        code = (code ?? "").Trim().ToUpperInvariant();
+        if (code.Length < 4) { message = "Escribe el código de la sala."; return; }
+        connecting = true;
+        message = "Buscando la sala...";
+        try
+        {
+            var transport = (UnityTransport)Net.NetworkConfig.NetworkTransport;
+            await OnlineRelay.Join(transport, code);
+        }
+        catch (Exception e)
+        {
+            connecting = false;
+            message = $"No existe la sala {code} o ya está llena.";
+            Debug.LogWarning($"[Relay] {e.Message}");
+            return;
+        }
+        address = code;
+        message = null;
+        if (!Net.StartClient())
+        {
+            connecting = false;
+            message = "No se pudo entrar en la sala online.";
+            return;
+        }
+        StartCoroutine(JoinTimeout());
+    }
+
+    void SpawnMatch(bool practiceMode)
+    {
         var match = Instantiate(matchPrefab);
         match.GetComponent<NetworkObject>().Spawn();
         StartCoroutine(SendInfoWhenReady());
@@ -92,11 +162,12 @@ public class GameMenu : MonoBehaviour
     IEnumerator JoinTimeout()
     {
         float t = 0f;
-        while (t < 5f && !Net.IsConnectedClient) { t += Time.unscaledDeltaTime; yield return null; }
+        float limit = address.Contains('.') ? 5f : 10f;
+        while (t < limit && !Net.IsConnectedClient) { t += Time.unscaledDeltaTime; yield return null; }
         if (Net.IsConnectedClient) yield break;
         connecting = false;
         Net.Shutdown();
-        message = $"No se pudo conectar con {address}:{Port} en 5 s.";
+        message = address.Contains('.') ? $"No se pudo conectar con {address}:{Port} en 5 s." : $"No se pudo entrar en la sala {address} en 10 s.";
     }
 
     void OnConnected(ulong clientId)
@@ -187,16 +258,27 @@ public class GameMenu : MonoBehaviour
 
     void DrawMainMenu()
     {
-        float w = 420, x = Screen.width / 2f - w / 2f, y = Screen.height * 0.18f;
-        Panel(new Rect(x - 20, y - 20, w + 40, 610));
+        // Arriba del todo en 720p para que los avisos de conexión quepan debajo de Salir.
+        float w = 420, x = Screen.width / 2f - w / 2f, y = Mathf.Max(30f, (Screen.height - 700f) / 2f);
+        Panel(new Rect(x - 20, y - 20, w + 40, 690));
         // Logo dibujado; si falta, el título en texto.
         if (!UiSkin.Icon(new Rect(x - 10, y - 14, w + 20, 76), "logo")) GUI.Label(new Rect(x, y, w, 50), "RUNECLASH", title);
         y += 70;
         GUI.Label(new Rect(x, y, 120, 30), "Nombre", label);
         playerName = GUI.TextField(new Rect(x + 120, y, w - 120, 32), playerName, 20, field);
         y += 50;
-        if (GUI.Button(new Rect(x, y, w, 42), "Crear partida", primary)) Host(false);
+        GUI.enabled = !connecting;
+        if (GUI.Button(new Rect(x, y, w, 42), "Crear sala online", primary)) HostOnline();
+        GUI.enabled = true;
         y += 50;
+        GUI.Label(new Rect(x, y + 4, 120, 30), "Código", label);
+        joinCode = GUI.TextField(new Rect(x + 120, y, w - 230, 32), joinCode, 8, field).ToUpperInvariant();
+        GUI.enabled = !connecting;
+        if (GUI.Button(new Rect(x + w - 100, y, 100, 32), connecting ? "..." : "Unirse", button)) JoinOnline(joinCode);
+        GUI.enabled = true;
+        y += 50;
+        if (GUI.Button(new Rect(x, y, w, 36), "Crear partida en la red local (IP)", button)) Host(false);
+        y += 46;
         GUI.Label(new Rect(x, y + 4, 120, 30), "IP", label);
         address = GUI.TextField(new Rect(x + 120, y, w - 230, 32), address, 40, field);
         GUI.enabled = !connecting;
@@ -223,8 +305,7 @@ public class GameMenu : MonoBehaviour
         y += 44;
         if (GUI.Button(new Rect(x, y, w, 40), "Salir", button)) Application.Quit();
         y += 56;
-        if (message != null) GUI.Label(new Rect(x, y, w, 60), message, small);
-        GUI.Label(new Rect(x, y + 50, w, 44), $"Puerto UDP {Port}. El anfitrión puede necesitar abrirlo en su router.", small);
+        GUI.Label(new Rect(x, y - 4, w, 60), message ?? $"Online: comparte el código. Por IP: puerto UDP {Port}.", small);
     }
 
     void DrawLobby()
@@ -235,6 +316,13 @@ public class GameMenu : MonoBehaviour
         Panel(new Rect(x - 20, y - 20, w + 40, 700 + m.Lobby.Count * 4));
         GUI.Label(new Rect(x, y, w, 40), "Sala de espera", title);
         y += 56;
+        // Sala online: el código que el anfitrión pasa a sus amigos.
+        if (Net.IsServer && RoomCode.Length > 0)
+        {
+            GUI.Label(new Rect(x, y - 4, w - 190, 36), $"Código de sala: {RoomCode}", heading);
+            if (GUI.Button(new Rect(x + w - 180, y - 4, 180, 32), "Copiar código", button)) GUIUtility.systemCopyBuffer = RoomCode;
+            y += 40;
+        }
         GUI.Label(new Rect(x, y, w, 26), $"Jugadores {m.Lobby.Count}/{MatchManager.MaxPlayers}   ·   Bots {m.BotCount}", label);
         y += 32;
         string mapName = MapDefinition.Active != null ? MapDefinition.Active.MapName : "?";
