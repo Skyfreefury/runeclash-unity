@@ -130,7 +130,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1163504838602118676, guid: 115eb7d497b347a428e26071f01042e1, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 115eb7d497b347a428e26071f01042e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -182,4 +182,4 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   hits: 3
   sprite: {fileID: 2957899361206665108}
-  crackedSprite: {fileID: -7397662377816033838, guid: 64c3216e1c67961438069cd0d74a8eab, type: 3}
+  crackedSprite: {fileID: 21300000, guid: 64c3216e1c67961438069cd0d74a8eab, type: 3}

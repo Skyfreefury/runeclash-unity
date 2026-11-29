@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: pistola
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Pistola
-  sprite: {fileID: 406669477784765343, guid: 38f97c24ea37ece4a86c8d77969b3824, type: 3}
+  sprite: {fileID: 21300000, guid: 38f97c24ea37ece4a86c8d77969b3824, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.25625
   melee: 0
   damage: 1

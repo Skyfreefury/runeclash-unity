@@ -20,6 +20,8 @@ public class WeaponData : ScriptableObject
 {
     public string displayName = "Arma";
     public Sprite sprite;
+    [Tooltip("Segunda arma en la otra mano (katanas gemelas). Vacío: una sola arma.")]
+    public Sprite offhandSprite;
     [Tooltip("Distancia del centro del arma al héroe, en unidades.")]
     public float holdDistance = 0.4f;
 

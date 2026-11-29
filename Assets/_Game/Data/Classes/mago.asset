@@ -14,37 +14,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClassData
   displayName: Mago
   role: "Control y \xE1rea"
-  body: {fileID: -7451426116336585031, guid: a3b64e06aec063848ab3419377ff0e86, type: 3}
+  body: {fileID: 21300000, guid: a3b64e06aec063848ab3419377ff0e86, type: 3}
   idleFrames:
-  - {fileID: -7451426116336585031, guid: a3b64e06aec063848ab3419377ff0e86, type: 3}
-  - {fileID: -4753702385071775785, guid: 0db8740b0df2dae4083b2a724b471f6c, type: 3}
-  - {fileID: -4357705645274307756, guid: 91b4254e98d168d429bddd3964cca5b9, type: 3}
-  - {fileID: 2244847242733787956, guid: b331924714d026f439f4de5b4dc33515, type: 3}
+  - {fileID: 21300000, guid: a3b64e06aec063848ab3419377ff0e86, type: 3}
+  - {fileID: 21300000, guid: 0db8740b0df2dae4083b2a724b471f6c, type: 3}
+  - {fileID: 21300000, guid: 91b4254e98d168d429bddd3964cca5b9, type: 3}
+  - {fileID: 21300000, guid: b331924714d026f439f4de5b4dc33515, type: 3}
   walkFrames:
-  - {fileID: -5416954771106403007, guid: a6ad13fa0eff3a1479fa0717868e40b9, type: 3}
-  - {fileID: 8681008312180965034, guid: 9da06063f7f040d469bc959f31bc9399, type: 3}
-  - {fileID: 2863959778521798171, guid: 6044a4521f991c24fbc0eac014bdf3ef, type: 3}
-  - {fileID: -6693976738416901944, guid: c593c30698539d64bbaea8f221df930a, type: 3}
-  - {fileID: 6270988069128106912, guid: 5eedc4951b394ec44bf6c0c99e71f7c3, type: 3}
-  - {fileID: -7521193429440156453, guid: c205131ec96b2c54b9ae513734dd338d, type: 3}
+  - {fileID: 21300000, guid: a6ad13fa0eff3a1479fa0717868e40b9, type: 3}
+  - {fileID: 21300000, guid: 9da06063f7f040d469bc959f31bc9399, type: 3}
+  - {fileID: 21300000, guid: 6044a4521f991c24fbc0eac014bdf3ef, type: 3}
+  - {fileID: 21300000, guid: c593c30698539d64bbaea8f221df930a, type: 3}
+  - {fileID: 21300000, guid: 5eedc4951b394ec44bf6c0c99e71f7c3, type: 3}
+  - {fileID: 21300000, guid: c205131ec96b2c54b9ae513734dd338d, type: 3}
   hurtFrames:
-  - {fileID: -8061942938292623867, guid: 81d740bb86728ef45a27c01dbd210ac9, type: 3}
-  - {fileID: -7133009951968811308, guid: 288934fcfd35e8d4dbb905f4ecdd7cdb, type: 3}
+  - {fileID: 21300000, guid: 81d740bb86728ef45a27c01dbd210ac9, type: 3}
+  - {fileID: 21300000, guid: 288934fcfd35e8d4dbb905f4ecdd7cdb, type: 3}
   deathFrames:
-  - {fileID: 1108435101014577502, guid: 2bf52bbb49b2c11499cb3c5bda8bf4b3, type: 3}
-  - {fileID: -3567616763659658638, guid: fa9f5423e99b52449b872672310ddc94, type: 3}
-  - {fileID: 4862867669580126175, guid: 85d0735d82a946547896c7818056dd06, type: 3}
-  - {fileID: -883647884032685806, guid: cda1c8b27841dc346baf0153c5ad8d0d, type: 3}
-  - {fileID: -5114315898061033704, guid: cbe9c5203b15ca14f8c5a51c75202d11, type: 3}
+  - {fileID: 21300000, guid: 2bf52bbb49b2c11499cb3c5bda8bf4b3, type: 3}
+  - {fileID: 21300000, guid: fa9f5423e99b52449b872672310ddc94, type: 3}
+  - {fileID: 21300000, guid: 85d0735d82a946547896c7818056dd06, type: 3}
+  - {fileID: 21300000, guid: cda1c8b27841dc346baf0153c5ad8d0d, type: 3}
+  - {fileID: 21300000, guid: cbe9c5203b15ca14f8c5a51c75202d11, type: 3}
   dodgeFrames:
-  - {fileID: 6029608695328130895, guid: 089a0415e7cc6ce4a995df0ba9f70db3, type: 3}
-  - {fileID: -6872527775706784069, guid: 769e5ac0518ead64393ad7b6f5eec8bb, type: 3}
-  - {fileID: 4976731139452907321, guid: 5d29dc421c65c7544a8de08a1d12b98b, type: 3}
-  - {fileID: -5187145868183334811, guid: 607ff82d3683bf647b92e2f30b809060, type: 3}
-  - {fileID: -6685116286140670076, guid: 42aa2f98b5a14fd47ba4bfcc17b2f588, type: 3}
+  - {fileID: 21300000, guid: 089a0415e7cc6ce4a995df0ba9f70db3, type: 3}
+  - {fileID: 21300000, guid: 769e5ac0518ead64393ad7b6f5eec8bb, type: 3}
+  - {fileID: 21300000, guid: 5d29dc421c65c7544a8de08a1d12b98b, type: 3}
+  - {fileID: 21300000, guid: 607ff82d3683bf647b92e2f30b809060, type: 3}
+  - {fileID: 21300000, guid: 42aa2f98b5a14fd47ba4bfcc17b2f588, type: 3}
   bearIdleFrames: []
   bearWalkFrames: []
-  portrait: {fileID: 6034796704566824609, guid: 2b18e5be529b9684f8ef47f46f1e05fb, type: 3}
+  portrait: {fileID: 21300000, guid: 2b18e5be529b9684f8ef47f46f1e05fb, type: 3}
   maxHealth: 5
   maxShield: 4
   maxEnergy: 240

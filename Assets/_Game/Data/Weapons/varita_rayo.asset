@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: varita_rayo
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Varita de rayo
-  sprite: {fileID: -3670146390645401817, guid: 453099064ea8e174287dc9065d7acde5, type: 3}
+  sprite: {fileID: 21300000, guid: 453099064ea8e174287dc9065d7acde5, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.38125
   melee: 0
   damage: 3

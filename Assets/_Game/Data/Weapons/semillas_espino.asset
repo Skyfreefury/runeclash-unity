@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: semillas_espino
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Semillas de espino
-  sprite: {fileID: -2789033769922760685, guid: 7c0d298bf19921b45a42099fd82c4cf3, type: 3}
+  sprite: {fileID: 21300000, guid: 7c0d298bf19921b45a42099fd82c4cf3, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.099999994
   melee: 0
   damage: 1

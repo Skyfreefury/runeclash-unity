@@ -14,38 +14,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClassData
   displayName: "P\xEDcara"
   role: "Da\xF1o cuerpo a cuerpo"
-  body: {fileID: -7451426116336585031, guid: b526cbcc86116414ea39b75276f7d22a, type: 3}
+  body: {fileID: 21300000, guid: b526cbcc86116414ea39b75276f7d22a, type: 3}
   idleFrames:
-  - {fileID: -7451426116336585031, guid: b526cbcc86116414ea39b75276f7d22a, type: 3}
-  - {fileID: -4753702385071775785, guid: 4217dd8bd45473e449807e2aee047ac5, type: 3}
-  - {fileID: -4357705645274307756, guid: 864fbee30af00dd4bb8e32ebf665a9e9, type: 3}
-  - {fileID: 2244847242733787956, guid: 641660dac0a8616469415bf74367abf4, type: 3}
+  - {fileID: 21300000, guid: b526cbcc86116414ea39b75276f7d22a, type: 3}
+  - {fileID: 21300000, guid: 4217dd8bd45473e449807e2aee047ac5, type: 3}
+  - {fileID: 21300000, guid: 864fbee30af00dd4bb8e32ebf665a9e9, type: 3}
+  - {fileID: 21300000, guid: 641660dac0a8616469415bf74367abf4, type: 3}
   walkFrames:
-  - {fileID: -5416954771106403007, guid: e4a7831e8c857c24f82b33ef94628e5b, type: 3}
-  - {fileID: 8681008312180965034, guid: 32ad8cffe1d848e4fb293ae6d3268159, type: 3}
-  - {fileID: 2863959778521798171, guid: 19cf075c808b8df45960aa8e5e82851b, type: 3}
-  - {fileID: -6693976738416901944, guid: c0fb964ac63ab5949ac530b217c105f9, type: 3}
-  - {fileID: 6270988069128106912, guid: 999e50db32965b34f852a1c765f0f996, type: 3}
-  - {fileID: -7521193429440156453, guid: 14058f3a02944784a81ea97fc503a556, type: 3}
+  - {fileID: 21300000, guid: e4a7831e8c857c24f82b33ef94628e5b, type: 3}
+  - {fileID: 21300000, guid: 32ad8cffe1d848e4fb293ae6d3268159, type: 3}
+  - {fileID: 21300000, guid: 19cf075c808b8df45960aa8e5e82851b, type: 3}
+  - {fileID: 21300000, guid: c0fb964ac63ab5949ac530b217c105f9, type: 3}
+  - {fileID: 21300000, guid: 999e50db32965b34f852a1c765f0f996, type: 3}
+  - {fileID: 21300000, guid: 14058f3a02944784a81ea97fc503a556, type: 3}
   hurtFrames:
-  - {fileID: -8061942938292623867, guid: 5e681e3fdd94c664ca2f8ccaf167eebc, type: 3}
-  - {fileID: -7133009951968811308, guid: 106f3b6fe14991d459f8b8db56d61b99, type: 3}
+  - {fileID: 21300000, guid: 5e681e3fdd94c664ca2f8ccaf167eebc, type: 3}
+  - {fileID: 21300000, guid: 106f3b6fe14991d459f8b8db56d61b99, type: 3}
   deathFrames:
-  - {fileID: 1108435101014577502, guid: 3a6b58a3ec6794140b3d243ebdb23e25, type: 3}
-  - {fileID: -3567616763659658638, guid: 50a90b8791697e2408d411ce3f665af2, type: 3}
-  - {fileID: 4862867669580126175, guid: dd747f79a4f9c6844b17e44b0b709ca7, type: 3}
-  - {fileID: -883647884032685806, guid: 67a71d2503dd096458e334834fe406c7, type: 3}
-  - {fileID: -5114315898061033704, guid: 301a0643e861f084f9b4bead47aafe34, type: 3}
+  - {fileID: 21300000, guid: 3a6b58a3ec6794140b3d243ebdb23e25, type: 3}
+  - {fileID: 21300000, guid: 50a90b8791697e2408d411ce3f665af2, type: 3}
+  - {fileID: 21300000, guid: dd747f79a4f9c6844b17e44b0b709ca7, type: 3}
+  - {fileID: 21300000, guid: 67a71d2503dd096458e334834fe406c7, type: 3}
+  - {fileID: 21300000, guid: 301a0643e861f084f9b4bead47aafe34, type: 3}
   dodgeFrames:
-  - {fileID: 6029608695328130895, guid: d16366bc926589d498269bfe99851af4, type: 3}
-  - {fileID: -6872527775706784069, guid: 51a55c13aa0527141b3929ba1c920900, type: 3}
-  - {fileID: 4976731139452907321, guid: 940baa2dc869de84980c5204bbf52071, type: 3}
-  - {fileID: -5187145868183334811, guid: 2b0db8f6cfbc67846948c378b7ba7773, type: 3}
-  - {fileID: -6685116286140670076, guid: 5fa0def31678e4543a96d8fdf3c22695, type: 3}
-  - {fileID: 1399493908845798202, guid: 079907aa5353dd7418813661cfee501a, type: 3}
+  - {fileID: 21300000, guid: d16366bc926589d498269bfe99851af4, type: 3}
+  - {fileID: 21300000, guid: 51a55c13aa0527141b3929ba1c920900, type: 3}
+  - {fileID: 21300000, guid: 940baa2dc869de84980c5204bbf52071, type: 3}
+  - {fileID: 21300000, guid: 2b0db8f6cfbc67846948c378b7ba7773, type: 3}
+  - {fileID: 21300000, guid: 5fa0def31678e4543a96d8fdf3c22695, type: 3}
+  - {fileID: 21300000, guid: 079907aa5353dd7418813661cfee501a, type: 3}
   bearIdleFrames: []
   bearWalkFrames: []
-  portrait: {fileID: 6034796704566824609, guid: 1fbf42674dc574543afd10f84fea8981, type: 3}
+  portrait: {fileID: 21300000, guid: 1fbf42674dc574543afd10f84fea8981, type: 3}
   maxHealth: 6
   maxShield: 4
   maxEnergy: 150

@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: hachas_arrojadizas
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Hachas arrojadizas
-  sprite: {fileID: 5873500164917811483, guid: de977ff3d0e425d43bb194aaa5ef8aeb, type: 3}
+  sprite: {fileID: 21300000, guid: de977ff3d0e425d43bb194aaa5ef8aeb, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.225
   melee: 0
   damage: 3

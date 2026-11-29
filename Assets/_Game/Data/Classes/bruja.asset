@@ -14,37 +14,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClassData
   displayName: Bruja
   role: "Da\xF1o en el tiempo"
-  body: {fileID: -7451426116336585031, guid: e1e38bed75b8cff489ac4578a0b6c363, type: 3}
+  body: {fileID: 21300000, guid: e1e38bed75b8cff489ac4578a0b6c363, type: 3}
   idleFrames:
-  - {fileID: -7451426116336585031, guid: e1e38bed75b8cff489ac4578a0b6c363, type: 3}
-  - {fileID: -4753702385071775785, guid: 48d52cb4210d23a45b6ab110cf6331e0, type: 3}
-  - {fileID: -4357705645274307756, guid: 9c20d9a153b79284181132cefcb94c9e, type: 3}
-  - {fileID: 2244847242733787956, guid: 1b1f059d5833d7642b530f30c37725b1, type: 3}
+  - {fileID: 21300000, guid: e1e38bed75b8cff489ac4578a0b6c363, type: 3}
+  - {fileID: 21300000, guid: 48d52cb4210d23a45b6ab110cf6331e0, type: 3}
+  - {fileID: 21300000, guid: 9c20d9a153b79284181132cefcb94c9e, type: 3}
+  - {fileID: 21300000, guid: 1b1f059d5833d7642b530f30c37725b1, type: 3}
   walkFrames:
-  - {fileID: -5416954771106403007, guid: b63cca68e33f33a419531b7e1d0a12b2, type: 3}
-  - {fileID: 8681008312180965034, guid: 5697729ac83afce47b4b372a1af13588, type: 3}
-  - {fileID: 2863959778521798171, guid: 35e41ace05cfffe429422477fdcf2eb6, type: 3}
-  - {fileID: -6693976738416901944, guid: 864107c420bdc16478ed1790571d53a3, type: 3}
-  - {fileID: 6270988069128106912, guid: e21a45963d86914488bec09497fd457e, type: 3}
-  - {fileID: -7521193429440156453, guid: be6184bb90282f54387eb8e8aec369f1, type: 3}
+  - {fileID: 21300000, guid: b63cca68e33f33a419531b7e1d0a12b2, type: 3}
+  - {fileID: 21300000, guid: 5697729ac83afce47b4b372a1af13588, type: 3}
+  - {fileID: 21300000, guid: 35e41ace05cfffe429422477fdcf2eb6, type: 3}
+  - {fileID: 21300000, guid: 864107c420bdc16478ed1790571d53a3, type: 3}
+  - {fileID: 21300000, guid: e21a45963d86914488bec09497fd457e, type: 3}
+  - {fileID: 21300000, guid: be6184bb90282f54387eb8e8aec369f1, type: 3}
   hurtFrames:
-  - {fileID: -8061942938292623867, guid: 194cbeb7c7ed50e4b82e7d32ff29cf80, type: 3}
-  - {fileID: -7133009951968811308, guid: ab77b12a6ae748941acdec9b97921f71, type: 3}
+  - {fileID: 21300000, guid: 194cbeb7c7ed50e4b82e7d32ff29cf80, type: 3}
+  - {fileID: 21300000, guid: ab77b12a6ae748941acdec9b97921f71, type: 3}
   deathFrames:
-  - {fileID: 1108435101014577502, guid: eca847442a2ef4f41bd893ed3f9c8892, type: 3}
-  - {fileID: -3567616763659658638, guid: 869e4ac6c969c0b4ea0f5e391f130b22, type: 3}
-  - {fileID: 4862867669580126175, guid: 905e7a13825154f46bbe9b483aea53dc, type: 3}
-  - {fileID: -883647884032685806, guid: ac94d1606be0afc499e85b60ba5b1a4d, type: 3}
-  - {fileID: -5114315898061033704, guid: 24a455b0ad288ea4ca37d2767090fb8f, type: 3}
+  - {fileID: 21300000, guid: eca847442a2ef4f41bd893ed3f9c8892, type: 3}
+  - {fileID: 21300000, guid: 869e4ac6c969c0b4ea0f5e391f130b22, type: 3}
+  - {fileID: 21300000, guid: 905e7a13825154f46bbe9b483aea53dc, type: 3}
+  - {fileID: 21300000, guid: ac94d1606be0afc499e85b60ba5b1a4d, type: 3}
+  - {fileID: 21300000, guid: 24a455b0ad288ea4ca37d2767090fb8f, type: 3}
   dodgeFrames:
-  - {fileID: 6029608695328130895, guid: e41ba46ab044e38459d575f41f5d487a, type: 3}
-  - {fileID: -6872527775706784069, guid: 1fb95c04f8ea1bb42af0e3576484f30f, type: 3}
-  - {fileID: 4976731139452907321, guid: 453a5e551676b324da9221c9d31e06b3, type: 3}
-  - {fileID: -5187145868183334811, guid: 6a8e31f69399705498896ed63db5f7de, type: 3}
-  - {fileID: -6685116286140670076, guid: 2376ffac3ca75d54a97c6f4bc27551d7, type: 3}
+  - {fileID: 21300000, guid: e41ba46ab044e38459d575f41f5d487a, type: 3}
+  - {fileID: 21300000, guid: 1fb95c04f8ea1bb42af0e3576484f30f, type: 3}
+  - {fileID: 21300000, guid: 453a5e551676b324da9221c9d31e06b3, type: 3}
+  - {fileID: 21300000, guid: 6a8e31f69399705498896ed63db5f7de, type: 3}
+  - {fileID: 21300000, guid: 2376ffac3ca75d54a97c6f4bc27551d7, type: 3}
   bearIdleFrames: []
   bearWalkFrames: []
-  portrait: {fileID: 6034796704566824609, guid: 338a2275a63394c438c712e234f246f7, type: 3}
+  portrait: {fileID: 21300000, guid: 338a2275a63394c438c712e234f246f7, type: 3}
   maxHealth: 5
   maxShield: 4
   maxEnergy: 220

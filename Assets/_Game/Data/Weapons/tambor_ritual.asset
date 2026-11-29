@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: tambor_ritual
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Tambor ritual
-  sprite: {fileID: -4004676417240577964, guid: 75ae0b112968a8642ad431814f7c9c59, type: 3}
+  sprite: {fileID: 21300000, guid: 75ae0b112968a8642ad431814f7c9c59, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.1625
   melee: 0
   damage: 2

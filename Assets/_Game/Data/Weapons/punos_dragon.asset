@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: punos_dragon
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Pu\xF1os del drag\xF3n"
-  sprite: {fileID: 8626076282551112903, guid: 3e57feee2f5ef6b48b4363f40d574045, type: 3}
+  sprite: {fileID: 21300000, guid: 3e57feee2f5ef6b48b4363f40d574045, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.19375
   melee: 1
   damage: 3

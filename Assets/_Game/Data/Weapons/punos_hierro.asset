@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: punos_hierro
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Pu\xF1os de hierro"
-  sprite: {fileID: 6768248172838140925, guid: d5491c4d49c58d14ebd678ab451939ce, type: 3}
+  sprite: {fileID: 21300000, guid: d5491c4d49c58d14ebd678ab451939ce, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.1625
   melee: 1
   damage: 2

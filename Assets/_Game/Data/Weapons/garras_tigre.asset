@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: garras_tigre
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Garras de tigre
-  sprite: {fileID: -8699127031009220910, guid: 09f91faf030bcfd4bb0b1996079e8365, type: 3}
+  sprite: {fileID: 21300000, guid: 09f91faf030bcfd4bb0b1996079e8365, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.2875
   melee: 1
   damage: 2

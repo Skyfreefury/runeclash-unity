@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: juramento_alba
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Juramento del Alba
-  sprite: {fileID: 1196105908688834724, guid: 93c5d25bd7fa6284180b7dcabbf3bd3f, type: 3}
+  sprite: {fileID: 21300000, guid: 93c5d25bd7fa6284180b7dcabbf3bd3f, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.6
   melee: 1
   damage: 3

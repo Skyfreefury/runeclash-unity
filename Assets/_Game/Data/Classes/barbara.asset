@@ -14,41 +14,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClassData
   displayName: "B\xE1rbara"
   role: Tanque
-  body: {fileID: -7451426116336585031, guid: f23071a9b6b584c459ab2af119aa859c, type: 3}
+  body: {fileID: 21300000, guid: f23071a9b6b584c459ab2af119aa859c, type: 3}
   idleFrames:
-  - {fileID: -7451426116336585031, guid: f23071a9b6b584c459ab2af119aa859c, type: 3}
-  - {fileID: -4753702385071775785, guid: 3c08c131030e1e64dba4e3f88df02cc4, type: 3}
-  - {fileID: -4357705645274307756, guid: 1cc4934a1e9e5ad45a82525742bc9b40, type: 3}
-  - {fileID: 2244847242733787956, guid: ce34c830a60d30041bbbf74e17cdd977, type: 3}
-  - {fileID: -3414813336358557383, guid: 57d0e106ac7080746bef9299e692045c, type: 3}
+  - {fileID: 21300000, guid: f23071a9b6b584c459ab2af119aa859c, type: 3}
+  - {fileID: 21300000, guid: 3c08c131030e1e64dba4e3f88df02cc4, type: 3}
+  - {fileID: 21300000, guid: 1cc4934a1e9e5ad45a82525742bc9b40, type: 3}
+  - {fileID: 21300000, guid: ce34c830a60d30041bbbf74e17cdd977, type: 3}
+  - {fileID: 21300000, guid: 57d0e106ac7080746bef9299e692045c, type: 3}
   walkFrames:
-  - {fileID: -5416954771106403007, guid: 2a335b1ef6984e447bc6c2938ececee6, type: 3}
-  - {fileID: 8681008312180965034, guid: 3b8ec6062fcc86745885f98c1401bf00, type: 3}
-  - {fileID: 2863959778521798171, guid: 0a1bf60bd59913c4baa80bc42ccf8a60, type: 3}
-  - {fileID: -6693976738416901944, guid: 91e3966a473382d46abd4ec838948406, type: 3}
-  - {fileID: 6270988069128106912, guid: 4fa24e9f1f6e19141bef02543ee2e921, type: 3}
-  - {fileID: -7521193429440156453, guid: 7488753e63a7739419fb73e8dc60e3c5, type: 3}
-  - {fileID: 5475897988305757671, guid: bc6995c7759e7ce4fab98e84c7d5fb44, type: 3}
+  - {fileID: 21300000, guid: 2a335b1ef6984e447bc6c2938ececee6, type: 3}
+  - {fileID: 21300000, guid: 3b8ec6062fcc86745885f98c1401bf00, type: 3}
+  - {fileID: 21300000, guid: 0a1bf60bd59913c4baa80bc42ccf8a60, type: 3}
+  - {fileID: 21300000, guid: 91e3966a473382d46abd4ec838948406, type: 3}
+  - {fileID: 21300000, guid: 4fa24e9f1f6e19141bef02543ee2e921, type: 3}
+  - {fileID: 21300000, guid: 7488753e63a7739419fb73e8dc60e3c5, type: 3}
+  - {fileID: 21300000, guid: bc6995c7759e7ce4fab98e84c7d5fb44, type: 3}
   hurtFrames:
-  - {fileID: -8061942938292623867, guid: 2176644c542a9bb42a554fe9c410a2df, type: 3}
-  - {fileID: -7133009951968811308, guid: 5b3ee03aeeb90fd419f7eced4709e0bb, type: 3}
+  - {fileID: 21300000, guid: 2176644c542a9bb42a554fe9c410a2df, type: 3}
+  - {fileID: 21300000, guid: 5b3ee03aeeb90fd419f7eced4709e0bb, type: 3}
   deathFrames:
-  - {fileID: 1108435101014577502, guid: ee0c091c623b96b498ce99e666821681, type: 3}
-  - {fileID: -3567616763659658638, guid: f9966b00af3bf8f4da2d464f66881b76, type: 3}
-  - {fileID: 4862867669580126175, guid: f691f6fa781449746b65df4cb2f6a235, type: 3}
-  - {fileID: -883647884032685806, guid: 77b90a41e2f10d64ebd5a9a109de8ef3, type: 3}
-  - {fileID: -5114315898061033704, guid: 04b07f35f63a384499c3de50d926cc00, type: 3}
-  - {fileID: 7350361139684802505, guid: 587dbe5db91612546afa19d1c57bce07, type: 3}
+  - {fileID: 21300000, guid: ee0c091c623b96b498ce99e666821681, type: 3}
+  - {fileID: 21300000, guid: f9966b00af3bf8f4da2d464f66881b76, type: 3}
+  - {fileID: 21300000, guid: f691f6fa781449746b65df4cb2f6a235, type: 3}
+  - {fileID: 21300000, guid: 77b90a41e2f10d64ebd5a9a109de8ef3, type: 3}
+  - {fileID: 21300000, guid: 04b07f35f63a384499c3de50d926cc00, type: 3}
+  - {fileID: 21300000, guid: 587dbe5db91612546afa19d1c57bce07, type: 3}
   dodgeFrames:
-  - {fileID: 6029608695328130895, guid: 467ab08d56e579946814c23c3cf991db, type: 3}
-  - {fileID: -6872527775706784069, guid: 34cd3c375000af34393d39d034d402a2, type: 3}
-  - {fileID: 4976731139452907321, guid: e0a25968f56735049b487acb39383d6d, type: 3}
-  - {fileID: -5187145868183334811, guid: d62503ecd9f9b1842a6fe68345260c95, type: 3}
-  - {fileID: -6685116286140670076, guid: 76b951596987c054999c3838138f0fab, type: 3}
-  - {fileID: 1399493908845798202, guid: 36b3c021ccec43847863559b46e49a92, type: 3}
+  - {fileID: 21300000, guid: 467ab08d56e579946814c23c3cf991db, type: 3}
+  - {fileID: 21300000, guid: 34cd3c375000af34393d39d034d402a2, type: 3}
+  - {fileID: 21300000, guid: e0a25968f56735049b487acb39383d6d, type: 3}
+  - {fileID: 21300000, guid: d62503ecd9f9b1842a6fe68345260c95, type: 3}
+  - {fileID: 21300000, guid: 76b951596987c054999c3838138f0fab, type: 3}
+  - {fileID: 21300000, guid: 36b3c021ccec43847863559b46e49a92, type: 3}
   bearIdleFrames: []
   bearWalkFrames: []
-  portrait: {fileID: 6034796704566824609, guid: 2e006c37c44fa744db86111ecf52bd25, type: 3}
+  portrait: {fileID: 21300000, guid: 2e006c37c44fa744db86111ecf52bd25, type: 3}
   maxHealth: 9
   maxShield: 4
   maxEnergy: 150

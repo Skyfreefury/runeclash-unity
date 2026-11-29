@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: varita_hueso
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Varita de hueso
-  sprite: {fileID: 1179449251072745560, guid: ab82ff528dcbb434cbfa19c6da08bf1d, type: 3}
+  sprite: {fileID: 21300000, guid: ab82ff528dcbb434cbfa19c6da08bf1d, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.2875
   melee: 0
   damage: 2

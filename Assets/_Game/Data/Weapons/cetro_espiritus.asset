@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: cetro_espiritus
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Cetro de los esp\xEDritus"
-  sprite: {fileID: 5152662072437568391, guid: 77f9212505a52b348b40d19e03b47de5, type: 3}
+  sprite: {fileID: 21300000, guid: 77f9212505a52b348b40d19e03b47de5, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.5375
   melee: 0
   damage: 2

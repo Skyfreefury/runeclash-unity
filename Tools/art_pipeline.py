@@ -751,7 +751,7 @@ def skill_icons():
     back = load(fx / "arrow.png").rotate(180, expand=True, resample=Image.NEAREST)
     src.update({
         "DisparoLetal": (rot(tinted(load(fx / "arrow.png"), (255, 90, 80))), (170, 40, 40)),
-        "BolaFuego": (tinted(load(fx / "arcane_orb.png"), (255, 150, 60)), (200, 80, 30)),
+        "BolaFuego": (load(fx / "fireball.png"), (200, 80, 30)),
         "Congelacion": (tinted(load(fx / "shard.png"), (170, 230, 255)), (60, 130, 200)),
         "Diablillos": (imp, (150, 40, 40)),
         "Iaido": (rot(tinted(sword, (240, 240, 255))), (150, 40, 50)),
@@ -919,7 +919,7 @@ def samurai_f9():
 
 # ---------- Hojas de F10 (fondo y cuadrícula variables) ----------
 
-def clean_background(a: np.ndarray, tolerance: int = 38) -> np.ndarray:
+def clean_background(a: np.ndarray, tolerance: int = 38, line_run: int = 200) -> np.ndarray:
     """Fondo = el color más repetido de la hoja (magenta, magenta apagado o gris). Lo pasa a magenta puro
     y devuelve la máscara de dibujo sin las líneas largas de la cuadrícula."""
     q = (a[..., :3] // 8).reshape(-1, 3)
@@ -935,7 +935,7 @@ def clean_background(a: np.ndarray, tolerance: int = 38) -> np.ndarray:
     # Línea de cuadrícula: racha oscura de más de 200 píxeles. Se borra con 3 píxeles a cada lado
     # para llevarse el borde suavizado.
     dark = opaque & (lum < 110)
-    line = dark & ~remove_grid_lines(dark, dark, min_run=200)
+    line = dark & ~remove_grid_lines(dark, dark, min_run=line_run)
     grow = line.copy()
     for d in range(1, 4):
         grow[d:] |= line[:-d]; grow[:-d] |= line[d:]
@@ -946,14 +946,14 @@ def clean_background(a: np.ndarray, tolerance: int = 38) -> np.ndarray:
 
 def character_boxes(name: str, rows: list[tuple[str, tuple[int, int, int, int], int]], body_height: int = 24,
                     portrait_box: tuple[int, int, int, int] | None = None, extra_height: dict[str, int] | None = None,
-                    tolerance: int = 38, sheet: str | None = None):
+                    tolerance: int = 38, sheet: str | None = None, line_run: int = 200):
     """Hoja de personaje con una caja por fila (x0, y0, x1, y1) y el número de fotogramas esperado.
     Dentro de cada caja los fotogramas se separan por columnas vacías.
     Las filas cuyo nombre empieza igual que una clave de extra_height (forma de oso) llevan su propia escala
     y su propio lienzo."""
     extra_height = extra_height or {}
     a = load_rgba(RAW / f"{sheet or name + '_sheet'}.png")
-    opaque = clean_background(a, tolerance)
+    opaque = clean_background(a, tolerance, line_run)
     found = {}
     for anim, (x0, y0, x1, y1), expected in rows:
         sub = opaque[y0:y1, x0:x1]
@@ -1033,7 +1033,7 @@ def chars_f10():
         ("idle", (0, 0, 1049, 246), 4), ("walk", (0, 249, 2186, 497), 8),
         ("hurt", (0, 501, 530, 743), 2), ("death", (268, 747, 2816, 989), 5),
         ("roll", (268, 992, 2333, 1229), 5),
-    ], portrait_box=(1251, 1230, 1565, 1530))
+    ], portrait_box=(1251, 1230, 1565, 1530), line_run=230)
     character_boxes("druid", [
         ("idle", (33, 44, 689, 322), 3), ("walk", (995, 44, 2131, 322), 5),
         ("hurt", (33, 366, 580, 640), 2), ("death", (798, 497, 2208, 722), 5),
@@ -1075,6 +1075,93 @@ def dodge_strips(sheet: str, rows: list[tuple[str, tuple[int, int, int, int], in
         for i, f in enumerate(place_on_canvas(frames, cw, ch, baseline=1)):
             f.save(folder / f"roll_{i}.png")
         print(f"{sheet} {cls}: {len(frames)} fotogramas, lienzo {cw}x{ch}")
+
+
+def arcane_orb():
+    """Orbe arcano del Mago: es morado y magenta_mask lo borraba entero (tono rosado con poco verde).
+    Aquí solo es fondo el magenta puro."""
+    a = load_rgba(RAW / "effects.png")
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    mask = ~((r > 200) & (b > 200) & (g < 90)) & (a[..., :3].max(axis=2) > 40)
+    box = (330, 34, 490, 190)
+    sub = mask[box[1]:box[3], box[0]:box[2]]
+    ys, xs = np.nonzero(sub)
+    tight = (box[0] + xs.min(), box[1] + ys.min(), box[0] + xs.max() + 1, box[1] + ys.max() + 1)
+    img = downsample_mode(a, mask, tight, 8, 8, cover=0.4)
+    img.save(OUT / "Fx" / "arcane_orb.png")
+    print("arcane_orb", img.size, int((np.array(img)[..., 3] > 0).sum()), "px")
+
+
+def anim_fx():
+    """Animaciones de effects.png (F2) que no se usaban: explosión y rayo.
+    Una fila por animación (caja en píxeles originales, sin la columna del texto), fotogramas separados
+    por columnas vacías. Todos los fotogramas de una fila comparten escala y lienzo: el alto del mayor
+    pasa a "size" píxeles. Salen en Art/Fx/Anim/<nombre>_<i>.png."""
+    a = load_rgba(RAW / "effects.png")
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    # Solo el magenta puro es fondo: el morado del teletransporte se borraba con magenta_mask.
+    mask = ~((r > 200) & (b > 200) & (g < 90)) & (a[..., :3].max(axis=2) > 50)
+    lum = a[..., :3].mean(axis=2)
+    dark = mask & (lum < 60)
+    line = dark & ~remove_grid_lines(dark, dark, min_run=150)
+    mask &= ~line
+    for d in range(1, 4):
+        mask[d:] &= ~line[:-d]; mask[:-d] &= ~line[d:]
+        mask[:, d:] &= ~line[:, :-d]; mask[:, :-d] &= ~line[:, d:]
+    rows = {
+        "explosion": ((510, 1028, 1975, 1205), 7, 26),
+        "lightning": ((820, 228, 1560, 398), 3, 20),
+    }
+    folder = OUT / "Fx" / "Anim"
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob("*.png"):
+        old.unlink()
+    for name, ((x0, y0, x1, y1), expected, size) in rows.items():
+        sub = mask[y0:y1, x0:x1]
+        segs = bands(sub.any(axis=0), min_gap=10, min_size=4)
+        while len(segs) > expected:
+            k = min(range(len(segs)), key=lambda t: segs[t][1] - segs[t][0])
+            j = k - 1 if k > 0 and (k + 1 >= len(segs) or segs[k][0] - segs[k - 1][1] <= segs[k + 1][0] - segs[k][1]) else k + 1
+            lo, hi = sorted((k, j))
+            segs[lo] = [segs[lo][0], segs[hi][1]]
+            segs.pop(hi)
+        boxes = []
+        for sx0, sx1 in segs:
+            ys = np.nonzero(sub[:, sx0:sx1].any(axis=1))[0]
+            boxes.append((x0 + sx0, y0 + ys[0], x0 + sx1, y0 + ys[-1] + 1))
+        scale = max(max(bx[3] - bx[1], bx[2] - bx[0]) for bx in boxes) / size
+        frames = []
+        for bx in boxes:
+            w = max(1, round((bx[2] - bx[0]) / scale))
+            h = max(1, round((bx[3] - bx[1]) / scale))
+            f = np.array(remove_specks(downsample_mode(a, mask, bx, w, h, cover=0.3)))
+            # Restos de la cuadrícula: columnas sueltas de 1 píxel de ancho.
+            op = f[..., 3] > 0
+            cols = op.any(axis=0)
+            for x in range(f.shape[1]):
+                left = x > 0 and cols[x - 1]
+                right = x + 1 < f.shape[1] and cols[x + 1]
+                if cols[x] and not left and not right:
+                    f[:, x] = 0
+            frames.append(Image.fromarray(f))
+        cw = max(f.width for f in frames) + 2
+        ch = max(f.height for f in frames) + 2
+        for i, f in enumerate(frames):
+            c = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+            c.paste(f, ((cw - f.width) // 2, (ch - f.height) // 2), f)
+            c.save(folder / f"{name}_{i}.png")
+        print(f"anim {name}: {len(frames)} fotogramas, lienzo {cw}x{ch}")
+
+
+def short_katana():
+    """Katana corta para las katanas gemelas: una en cada mano."""
+    src = Image.open(OUT / "Weapons" / "katana.png")
+    a = np.array(src)
+    w = a.shape[1]
+    cut0, cut1 = w // 2 - 1, w // 2 + 5
+    b = np.concatenate([a[:, :cut0], a[:, cut1:]], axis=1)
+    Image.fromarray(b).save(OUT / "Weapons" / "katana_corta.png")
+    print("katana_corta", b.shape[1], "x", b.shape[0])
 
 
 def chars_f11():
@@ -1140,6 +1227,9 @@ if __name__ == "__main__":
     samurai_f9()
     chars_f10()
     chars_f11()
+    short_katana()
+    arcane_orb()
+    anim_fx()
     weapons_f10()
     tiles_maps()
     ui_kit()

@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: hacha_lenador
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Hacha de le\xF1ador"
-  sprite: {fileID: 6726576899942823117, guid: 8f240b19f84250941b6d674fe36e0814, type: 3}
+  sprite: {fileID: 21300000, guid: 8f240b19f84250941b6d674fe36e0814, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.35
   melee: 1
   damage: 3

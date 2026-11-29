@@ -25,7 +25,8 @@ public class GameMenu : MonoBehaviour
     GUIStyle title, label, button, primary, field, small, heading, tab;
     bool showHelp;
     int helpTab;
-    static readonly string[] HelpTabs = { "Partida", "Controles", "Clases", "Modos" };
+    int powersClass;
+    static readonly string[] HelpTabs = { "Partida", "Controles", "Clases", "Modos", "Poderes" };
 
     NetworkManager Net => NetworkManager.Singleton;
     public bool InGame => Net != null && (Net.IsServer || Net.IsConnectedClient);
@@ -370,6 +371,7 @@ public class GameMenu : MonoBehaviour
                 ("Tab", "Tabla de puntos, mejoras y habilidades"),
             }, 240); break;
             case 2: HelpClasses(body); break;
+            case 4: HelpPowers(body); break;
             default: HelpLines(body, new[]
             {
                 ("Todos contra todos", "Hasta 10 jugadores, cada uno por su cuenta. Mapas: Coliseo en ruinas y Sala de pruebas."),
@@ -381,6 +383,83 @@ public class GameMenu : MonoBehaviour
         }
         if (GUI.Button(new Rect(x + w / 2f - 110, y + h - 52, 220, 42), "Cerrar", primary)) showHelp = false;
     }
+
+    /// Poderes de una clase: Q, E, principal, pasiva y esquiva, con su explicación. Flechas para cambiar de clase.
+    void HelpPowers(Rect r)
+    {
+        var classes = HeroClasses();
+        if (classes == null || classes.Length == 0) return;
+        powersClass = (powersClass % classes.Length + classes.Length) % classes.Length;
+        var c = classes[powersClass];
+        if (GUI.Button(new Rect(r.x, r.y - 6, 46, 36), "<", button)) powersClass--;
+        if (GUI.Button(new Rect(r.xMax - 46, r.y - 6, 46, 36), ">", button)) powersClass++;
+        GUI.Label(new Rect(r.x + 56, r.y - 8, r.width - 112, 30), $"{c.displayName}  ·  {c.role}", heading);
+        float y = r.y + 40, iconSize = 40f, textX = r.x + 190;
+        var rows = new (string key, string icon, string name, string text)[]
+        {
+            ("Q", c.quick != null ? $"skill_{c.quick.kind}" : null, c.quick != null ? c.quick.name : "-",
+                c.quick != null ? $"{c.quick.description} Recarga {c.quick.cooldown:0.#} s." : ""),
+            ("E", c.extra != null ? $"skill_{c.extra.kind}" : null, c.extra != null ? c.extra.name : "-",
+                c.extra != null ? $"{c.extra.description} Recarga {c.extra.cooldown:0.#} s." : ""),
+            ("Clic derecho", $"skill_{c.skill}", c.skillName, $"{MainSkillText(c)} Recarga {c.skillCooldown:0.#} s."),
+            ("Pasiva", null, PassiveName(c), PassiveText(c)),
+            ("Espacio", null, c.rollDodge ? "Voltereta" : "Salto atrás",
+                c.rollDodge ? "Rueda hacia donde te mueves. Las balas te atraviesan mientras dura."
+                            : "Salta hacia atrás, lejos de donde apuntas. Las balas te atraviesan mientras dura."),
+        };
+        foreach (var (key, icon, name, text) in rows)
+        {
+            var ir = new Rect(r.x, y, iconSize, iconSize);
+            if (icon == null || !UiSkin.Icon(ir, icon)) UiSkin.Fill(ir, new Color(0f, 0f, 0f, 0.4f));
+            GUI.Label(new Rect(r.x + iconSize + 8, y - 2, 140, 24), key, small);
+            GUI.Label(new Rect(r.x + iconSize + 8, y + 18, 140, 24), name, heading);
+            float th = small.CalcHeight(new GUIContent(text), r.xMax - textX);
+            GUI.Label(new Rect(textX, y + 2, r.xMax - textX, th + 4), text, small);
+            y += Mathf.Max(iconSize + 14f, th + 18f);
+        }
+    }
+
+    static string PassiveName(ClassData c)
+    {
+        if (string.IsNullOrEmpty(c.passive)) return PassiveFallback(c).name;
+        int k = c.passive.IndexOf(':');
+        return k > 0 ? c.passive.Substring(0, k) : "Pasiva";
+    }
+
+    static string PassiveText(ClassData c)
+    {
+        if (string.IsNullOrEmpty(c.passive)) return PassiveFallback(c).text;
+        int k = c.passive.IndexOf(':');
+        return k > 0 ? c.passive.Substring(k + 1).Trim() : c.passive;
+    }
+
+    static (string name, string text) PassiveFallback(ClassData c) => c.skill switch
+    {
+        ClassSkill.MurallaDeEscudo => ("Firmeza", "No le afectan los empujones."),
+        ClassSkill.Parpadeo => ("Erudito", "Recupera energía un 50% más rápido."),
+        _ => ("-", ""),
+    };
+
+    /// Qué hace la habilidad principal (clic derecho), con los valores de la clase.
+    static string MainSkillText(ClassData c) => c.skill switch
+    {
+        ClassSkill.MurallaDeEscudo => $"Levanta el escudo {c.skillDuration:0.#} s: bloquea las balas que le llegan de frente, pero anda más lento.",
+        ClassSkill.Parpadeo => $"Se teletransporta {c.skillValue:0.#} casillas hacia la mira.",
+        ClassSkill.Consagracion => "Crea una zona que cura a los aliados y daña a los rivales que la pisan.",
+        ClassSkill.MartilloSagrado => "Martillazo de luz alrededor: daña y aturde a los rivales cercanos.",
+        ClassSkill.Sombra => $"Se vuelve invisible {c.skillDuration:0.#} s. El primer golpe al salir de la sombra hace el doble.",
+        ClassSkill.Cepo => "Pone una trampa oculta en el suelo que inmoviliza al rival que la pisa. Máximo 2.",
+        ClassSkill.DrenarVida => $"Rayo de {c.skillDuration:0.#} s al rival más cercano (hasta {c.skillValue:0.#} casillas) que le roba vida.",
+        ClassSkill.Egida => $"Escudo extra de {c.skillValue:0.#} sobre ella o sobre el aliado más cercano a la mira.",
+        ClassSkill.Torreta => $"Coloca una torreta que dispara sola a los rivales durante {c.skillDuration:0.#} s.",
+        ClassSkill.TormentaAcero => "Lanza varios tajos seguidos a su alrededor en 1 s.",
+        ClassSkill.Furia => $"Durante {c.skillDuration:0.#} s ataca un 40% más rápido y la mitad de sus golpes la curan 1.",
+        ClassSkill.RafagaPunos => $"Durante {c.skillDuration:0.#} s golpea 2,2 veces más rápido.",
+        ClassSkill.AlzarMuertos => $"Levanta 3 esqueletos durante {c.skillDuration:0.#} s que persiguen y muerden a los rivales.",
+        ClassSkill.TotemCuracion => $"Planta un tótem {c.skillDuration:0.#} s que cura 1 por segundo a los aliados cercanos.",
+        ClassSkill.FormaOso => $"Se convierte en oso {c.skillDuration:0.#} s: +{c.skillValue:0.#} de escudo, más velocidad y zarpazos de 4 en lugar del arma.",
+        _ => "",
+    };
 
     void HelpLines(Rect r, (string key, string text)[] lines, float keyWidth = 190)
     {

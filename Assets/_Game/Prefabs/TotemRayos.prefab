@@ -178,7 +178,7 @@ MonoBehaviour:
   radius: 5
   interval: 0.6
   amount: 1
-  pulseEffect: {fileID: 4859891316775447299, guid: 690b6ee84ffe73a439c26a737e75a9eb, type: 3}
+  pulseEffect: {fileID: 8052629093780159065, guid: acae8ba6425cb294ca00f89a70f42e26, type: 3}
 --- !u!1 &9037790433102468915
 GameObject:
   m_ObjectHideFlags: 0
@@ -260,7 +260,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 9
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -3265199283947335094, guid: 11c1c287cf2e94b4e99aad19da3f5f19, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 11c1c287cf2e94b4e99aad19da3f5f19, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

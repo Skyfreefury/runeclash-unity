@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: libro_almas
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Libro de almas
-  sprite: {fileID: 2227605863571650435, guid: ec311ff9ec4f03e4ca6a59d119e98091, type: 3}
+  sprite: {fileID: 21300000, guid: ec311ff9ec4f03e4ca6a59d119e98091, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.19375
   melee: 0
   damage: 1

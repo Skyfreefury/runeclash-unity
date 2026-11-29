@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: baston_bosque
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "B\xE1culo del bosque antiguo"
-  sprite: {fileID: 609017895312600972, guid: 4c7cb09468cd945469ee5e87cb254abd, type: 3}
+  sprite: {fileID: 21300000, guid: 4c7cb09468cd945469ee5e87cb254abd, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.6625
   melee: 0
   damage: 2

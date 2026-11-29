@@ -29,7 +29,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.4, y: 1.4, z: 1.4}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -83,7 +83,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 15
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -8092295105046505211, guid: bd8bd818bdf5e274aabc04dbc4a9fa81, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 0561525de80f6d34bb6a0e16b66bb717, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -105,7 +105,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 45959b325f373644abe0c123888a754d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TimedEffect
-  lifetime: 0.25
+  lifetime: 0.5
+  frames:
+  - {fileID: 21300000, guid: 0561525de80f6d34bb6a0e16b66bb717, type: 3}
+  - {fileID: 21300000, guid: 681d1b6d62b9aa74180e2b1e344e1341, type: 3}
+  - {fileID: 21300000, guid: b6d089afa88a76943b29046d5b61b426, type: 3}
+  - {fileID: 21300000, guid: f0a6e8754f3dd9e47b30202ebfeb5043, type: 3}
+  - {fileID: 21300000, guid: d2319b4a9be55074d9fe4d211e9b50b9, type: 3}
+  - {fileID: 21300000, guid: 91f71f9d83d61234788c8a7ee7ae618b, type: 3}
+  - {fileID: 21300000, guid: d87c477e575930246a4372187450ad30, type: 3}
 --- !u!114 &2773270369989752012
 MonoBehaviour:
   m_ObjectHideFlags: 0

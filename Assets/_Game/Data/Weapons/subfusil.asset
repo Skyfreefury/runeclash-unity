@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: subfusil
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Subfusil
-  sprite: {fileID: -1960941355576077897, guid: fa974b95698f4474495b199d14810338, type: 3}
+  sprite: {fileID: 21300000, guid: fa974b95698f4474495b199d14810338, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.31875
   melee: 0
   damage: 1

@@ -41,6 +41,8 @@ public class Weapon : MonoBehaviour
     Vector2 aimDir = Vector2.right;
     readonly HashSet<IDamageable> struck = new();
 
+    SpriteRenderer offhand;
+
     void Awake() => SetFlash(false);
 
     /// El fogonazo lleva una luz en el mismo objeto: se apaga el objeto entero, no solo el sprite,
@@ -57,6 +59,20 @@ public class Weapon : MonoBehaviour
         float half = data != null && data.sprite != null ? data.sprite.bounds.extents.x : 0.3f;
         float hold = data != null ? data.holdDistance : 0.4f;
         sprite.transform.localPosition = new Vector3(hold, 0f, 0f);
+        // Segunda arma: copia del sprite principal, en la mano de atrás y un poco más corta de agarre.
+        if (data != null && data.offhandSprite != null)
+        {
+            if (offhand == null)
+            {
+                offhand = new GameObject("Offhand").AddComponent<SpriteRenderer>();
+                offhand.transform.SetParent(transform, false);
+                offhand.sharedMaterial = sprite.sharedMaterial;
+                offhand.sortingLayerID = sprite.sortingLayerID;
+            }
+            offhand.sprite = data.offhandSprite;
+            offhand.gameObject.SetActive(true);
+        }
+        else if (offhand != null) offhand.gameObject.SetActive(false);
         muzzle.localPosition = new Vector3(hold + half, 0.06f, 0f);
         swing = 0f;
         cooldown = 0.15f;
@@ -68,6 +84,7 @@ public class Weapon : MonoBehaviour
     public void SetHidden(bool hidden)
     {
         sprite.enabled = !hidden;
+        if (offhand != null) offhand.enabled = !hidden;
         if (hidden) SetFlash(false);
     }
 
@@ -79,6 +96,12 @@ public class Weapon : MonoBehaviour
         sprite.flipY = aimDir.x < 0f;
         // Apuntando hacia arriba el arma queda detrás del cuerpo.
         sprite.sortingOrder = aimDir.y > 0.35f ? bodySortingOrder - 1 : bodySortingOrder + 1;
+        if (offhand != null)
+        {
+            // La mano de atrás queda al otro lado del cuerpo: detrás salvo apuntando hacia abajo.
+            offhand.flipY = sprite.flipY;
+            offhand.sortingOrder = aimDir.y < -0.35f ? bodySortingOrder + 1 : bodySortingOrder - 1;
+        }
     }
 
     /// Ataque real (en el servidor), se llama cada fotograma con el botón. Gasta energía, hace daño
@@ -251,6 +274,13 @@ public class Weapon : MonoBehaviour
         if (Data != null && Data.melee)
             swingOffset = Mathf.Lerp(restSide, startSide, swing) * SwingDegrees * (sprite.flipY ? -1f : 1f);
         transform.rotation = Quaternion.Euler(0f, 0f, angle + swingOffset);
+        if (offhand != null && offhand.gameObject.activeSelf && Data != null)
+        {
+            // Golpe cruzado: la segunda hoja barre al revés que la primera, 0,2 casillas al lado.
+            float side = sprite.flipY ? 0.2f : -0.2f;
+            offhand.transform.localPosition = new Vector3(Data.holdDistance - 0.08f, side, 0f);
+            offhand.transform.localRotation = Quaternion.Euler(0f, 0f, -2f * swingOffset);
+        }
 
         if (Data != null && !Data.melee)
             sprite.transform.localPosition = new Vector3(Data.holdDistance - kick * Data.recoil - Charge01 * 0.08f, 0f, 0f);

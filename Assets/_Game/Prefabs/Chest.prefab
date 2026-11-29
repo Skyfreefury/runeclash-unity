@@ -131,7 +131,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -6834524911116659543, guid: 84844c9f838d63a4aa202f6ab1e0659a, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 84844c9f838d63a4aa202f6ab1e0659a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -237,5 +237,5 @@ MonoBehaviour:
   refill: 60
   openRadius: 1.15
   sprite: {fileID: 7809926821575845328}
-  closedSprite: {fileID: -6834524911116659543, guid: 84844c9f838d63a4aa202f6ab1e0659a, type: 3}
-  openSprite: {fileID: -7420185212081706498, guid: fec8676afd594c44d8df2c76eea4e593, type: 3}
+  closedSprite: {fileID: 21300000, guid: 84844c9f838d63a4aa202f6ab1e0659a, type: 3}
+  openSprite: {fileID: 21300000, guid: fec8676afd594c44d8df2c76eea4e593, type: 3}

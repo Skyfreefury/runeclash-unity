@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: ballesta
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Ballesta
-  sprite: {fileID: -6438453702176176061, guid: 71bf97d07e548694e8f643d7e5932503, type: 3}
+  sprite: {fileID: 21300000, guid: 71bf97d07e548694e8f643d7e5932503, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.4125
   melee: 0
   damage: 3

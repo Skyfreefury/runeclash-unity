@@ -14,39 +14,39 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClassData
   displayName: Monje
   role: "Da\xF1o cuerpo a cuerpo"
-  body: {fileID: -7451426116336585031, guid: 052ce3b2a3efd3749a362e5c2be50a17, type: 3}
+  body: {fileID: 21300000, guid: 052ce3b2a3efd3749a362e5c2be50a17, type: 3}
   idleFrames:
-  - {fileID: -7451426116336585031, guid: 052ce3b2a3efd3749a362e5c2be50a17, type: 3}
-  - {fileID: -4753702385071775785, guid: 15f6221ded883cf448c9393ff329b0c3, type: 3}
-  - {fileID: -4357705645274307756, guid: bdc0dca73e2aba44c9434b98f85fdf11, type: 3}
-  - {fileID: 2244847242733787956, guid: b0827a8c41052174aaf38465150bb304, type: 3}
+  - {fileID: 21300000, guid: 052ce3b2a3efd3749a362e5c2be50a17, type: 3}
+  - {fileID: 21300000, guid: 15f6221ded883cf448c9393ff329b0c3, type: 3}
+  - {fileID: 21300000, guid: bdc0dca73e2aba44c9434b98f85fdf11, type: 3}
+  - {fileID: 21300000, guid: b0827a8c41052174aaf38465150bb304, type: 3}
   walkFrames:
-  - {fileID: -5416954771106403007, guid: 870a9a74bd57476479fb304794446853, type: 3}
-  - {fileID: 8681008312180965034, guid: db2934f532eecfc43a72c534b7d43b81, type: 3}
-  - {fileID: 2863959778521798171, guid: 2e877486c3f4f34418c7a9b2597bac62, type: 3}
-  - {fileID: -6693976738416901944, guid: 5cec08094cfa54c4db21f07af14f695a, type: 3}
-  - {fileID: 6270988069128106912, guid: 5692eb1861ae00d4a9354054e5d6a3f9, type: 3}
+  - {fileID: 21300000, guid: 870a9a74bd57476479fb304794446853, type: 3}
+  - {fileID: 21300000, guid: db2934f532eecfc43a72c534b7d43b81, type: 3}
+  - {fileID: 21300000, guid: 2e877486c3f4f34418c7a9b2597bac62, type: 3}
+  - {fileID: 21300000, guid: 5cec08094cfa54c4db21f07af14f695a, type: 3}
+  - {fileID: 21300000, guid: 5692eb1861ae00d4a9354054e5d6a3f9, type: 3}
   hurtFrames:
-  - {fileID: -8061942938292623867, guid: 59586859063ff8b41b4629a9711d9102, type: 3}
-  - {fileID: -7133009951968811308, guid: 7197c3c38daa9d748810a4a8aacb90e3, type: 3}
+  - {fileID: 21300000, guid: 59586859063ff8b41b4629a9711d9102, type: 3}
+  - {fileID: 21300000, guid: 7197c3c38daa9d748810a4a8aacb90e3, type: 3}
   deathFrames:
-  - {fileID: 1108435101014577502, guid: 119aca3177de33244a16a271aa3f08f6, type: 3}
-  - {fileID: -3567616763659658638, guid: b455f610771bcb64186e920acdff503d, type: 3}
-  - {fileID: 4862867669580126175, guid: c080ca6b6cd8a9d43b621ff9f30cb828, type: 3}
-  - {fileID: -883647884032685806, guid: 96b8a89877b4a3c4eaa8f3ea37a3f999, type: 3}
-  - {fileID: -5114315898061033704, guid: fad87119192498241b8ba9679ba50c38, type: 3}
-  - {fileID: 7350361139684802505, guid: ef1c318b1f87e054fb348895f320c076, type: 3}
-  - {fileID: -3043615440784301158, guid: d3bad7f703336fc48892019ba0222329, type: 3}
+  - {fileID: 21300000, guid: 119aca3177de33244a16a271aa3f08f6, type: 3}
+  - {fileID: 21300000, guid: b455f610771bcb64186e920acdff503d, type: 3}
+  - {fileID: 21300000, guid: c080ca6b6cd8a9d43b621ff9f30cb828, type: 3}
+  - {fileID: 21300000, guid: 96b8a89877b4a3c4eaa8f3ea37a3f999, type: 3}
+  - {fileID: 21300000, guid: fad87119192498241b8ba9679ba50c38, type: 3}
+  - {fileID: 21300000, guid: ef1c318b1f87e054fb348895f320c076, type: 3}
+  - {fileID: 21300000, guid: d3bad7f703336fc48892019ba0222329, type: 3}
   dodgeFrames:
-  - {fileID: 6029608695328130895, guid: a3c9ee96118048a48a4a59646fc2527e, type: 3}
-  - {fileID: -6872527775706784069, guid: 1e2445b3ba0ef6d46a8b88175566d741, type: 3}
-  - {fileID: 4976731139452907321, guid: 07294ce9d8363154c8dd3cdec6b0d96b, type: 3}
-  - {fileID: -5187145868183334811, guid: ec469380248e8cb408ae02202ef7b039, type: 3}
-  - {fileID: -6685116286140670076, guid: df9e4fd4b35c9eb439065da1e5c90eec, type: 3}
-  - {fileID: 1399493908845798202, guid: b2941f15126c1184096e7b2cf733bec8, type: 3}
+  - {fileID: 21300000, guid: a3c9ee96118048a48a4a59646fc2527e, type: 3}
+  - {fileID: 21300000, guid: 1e2445b3ba0ef6d46a8b88175566d741, type: 3}
+  - {fileID: 21300000, guid: 07294ce9d8363154c8dd3cdec6b0d96b, type: 3}
+  - {fileID: 21300000, guid: ec469380248e8cb408ae02202ef7b039, type: 3}
+  - {fileID: 21300000, guid: df9e4fd4b35c9eb439065da1e5c90eec, type: 3}
+  - {fileID: 21300000, guid: b2941f15126c1184096e7b2cf733bec8, type: 3}
   bearIdleFrames: []
   bearWalkFrames: []
-  portrait: {fileID: 6034796704566824609, guid: aa27e16f0e9ed5842911bd99634535b1, type: 3}
+  portrait: {fileID: 21300000, guid: aa27e16f0e9ed5842911bd99634535b1, type: 3}
   maxHealth: 6
   maxShield: 3
   maxEnergy: 150

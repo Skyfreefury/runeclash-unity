@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: gran_hacha
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Gran hacha
-  sprite: {fileID: 3963950416164086866, guid: d7c78a9f7f6c5f444b92ba5b965c9c26, type: 3}
+  sprite: {fileID: 21300000, guid: d7c78a9f7f6c5f444b92ba5b965c9c26, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.6
   melee: 1
   damage: 5

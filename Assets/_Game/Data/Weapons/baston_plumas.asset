@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: baston_plumas
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Bast\xF3n de plumas"
-  sprite: {fileID: 513088112467542115, guid: a300e9f9df5d0b4468c3a1f987ca09b9, type: 3}
+  sprite: {fileID: 21300000, guid: a300e9f9df5d0b4468c3a1f987ca09b9, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.475
   melee: 0
   damage: 2

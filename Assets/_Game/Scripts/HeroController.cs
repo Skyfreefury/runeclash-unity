@@ -168,6 +168,7 @@ public class HeroController : NetworkBehaviour
     float dodgeCooldown;
     float dodgeTimer;
     float dodgeAnim;
+    float swipeAnim;
     bool wasDodging;
     bool dodgeRolled;
     float lethalTimer;
@@ -1265,6 +1266,8 @@ public class HeroController : NetworkBehaviour
         Health.ClearInvulnerable();
         if (Class.skillEffect != null) Instantiate(Class.skillEffect, at, Quaternion.identity);
         SkillFxRpc(at);
+        swipeAnim = 0.22f;
+        BearSwipeRpc();
         Sfx.Play("hit", at, 0.6f);
         CountUse("Zarpazo");
     }
@@ -1488,7 +1491,7 @@ public class HeroController : NetworkBehaviour
         if (Class.HasFrames) AnimateFrames();
         else AnimateBob();
         float k = 1f - dodgeAnim / 0.3f;
-        bool hasDodgeFrames = Class.dodgeFrames != null && Class.dodgeFrames.Length > 0 && Class.HasFrames;
+        bool hasDodgeFrames = Class.dodgeFrames != null && Class.dodgeFrames.Length > 0 && Class.HasFrames && !IsBear;
         if (dodgeAnim > 0f && hasDodgeFrames) body.localRotation = Quaternion.identity;
         else if (dodgeAnim > 0f && dodgeRolled)
             body.localRotation = Quaternion.Euler(0f, 0f, (bodyRenderer.flipX ? 360f : -360f) * k);
@@ -1508,7 +1511,7 @@ public class HeroController : NetworkBehaviour
         float squash = 1f - (1f - hop) * 0.08f * speed01;
         body.localScale = new Vector3(2f - squash, squash, 1f);
 
-        float alpha = Health.Invulnerable && Mathf.Repeat(Time.time * 12f, 1f) < 0.5f ? 0.35f : 1f;
+        float alpha = Health.Invulnerable && dodgeAnim <= 0f && Mathf.Repeat(Time.time * 12f, 1f) < 0.5f ? 0.35f : 1f;
         bodyRenderer.color = new Color(1f, 1f, 1f, StealthAlpha(alpha));
     }
 
@@ -1563,7 +1566,7 @@ public class HeroController : NetworkBehaviour
             }
             frame = Class.deathFrames[Mathf.Min(i, Class.deathFrames.Length - 1)];
         }
-        else if (dodgeAnim > 0f && Class.dodgeFrames != null && Class.dodgeFrames.Length > 0)
+        else if (dodgeAnim > 0f && !bear && Class.dodgeFrames != null && Class.dodgeFrames.Length > 0)
         {
             int n = Class.dodgeFrames.Length;
             frame = Class.dodgeFrames[Mathf.Clamp(Mathf.FloorToInt((1f - dodgeAnim / 0.3f) * n), 0, n - 1)];
@@ -1592,8 +1595,15 @@ public class HeroController : NetworkBehaviour
         float sq = squash * 0.06f;
         body.localScale = new Vector3(1f + sq, 1f - sq, 1f);
         body.localPosition -= new Vector3(0f, halfHeight * sq, 0f);
+        swipeAnim = Mathf.Max(0f, swipeAnim - Time.deltaTime);
+        if (bear && swipeAnim > 0f)
+        {
+            float lunge = Mathf.Sin((1f - swipeAnim / 0.22f) * Mathf.PI);
+            body.localPosition += (Vector3)(AimDir * (0.3f * lunge));
+            body.localScale *= 1f + 0.15f * lunge;
+        }
 
-        float alpha = Health.Invulnerable && deathTimer < 0f && Mathf.Repeat(Time.time * 12f, 1f) < 0.5f ? 0.35f : 1f;
+        float alpha = Health.Invulnerable && deathTimer < 0f && dodgeAnim <= 0f && Mathf.Repeat(Time.time * 12f, 1f) < 0.5f ? 0.35f : 1f;
         bodyRenderer.color = new Color(1f, 1f, 1f, StealthAlpha(alpha));
     }
 
@@ -1635,6 +1645,9 @@ public class HeroController : NetworkBehaviour
 
     [Rpc(SendTo.NotServer)]
     void SkillSoundRpc() => Sfx.Play("skill", transform.position, 0.8f);
+
+    [Rpc(SendTo.NotServer)]
+    void BearSwipeRpc() => swipeAnim = 0.22f;
 
     [Rpc(SendTo.NotServer)]
     void SkillFxRpc(Vector2 at)

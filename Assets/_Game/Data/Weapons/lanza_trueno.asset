@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: lanza_trueno
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Lanza del trueno
-  sprite: {fileID: -3180653823997312513, guid: 94169fc5c611e944cabb09b90a7d40d4, type: 3}
+  sprite: {fileID: 21300000, guid: 94169fc5c611e944cabb09b90a7d40d4, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.6625
   melee: 0
   damage: 3

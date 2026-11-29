@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: martillo_hierro
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Martillo de hierro
-  sprite: {fileID: -7643461945285869050, guid: f538f7b155183d74d9c028ee36623f31, type: 3}
+  sprite: {fileID: 21300000, guid: f538f7b155183d74d9c028ee36623f31, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.4125
   melee: 1
   damage: 3

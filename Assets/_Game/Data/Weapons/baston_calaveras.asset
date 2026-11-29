@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: baston_calaveras
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Bast\xF3n de calaveras"
-  sprite: {fileID: 1995180543409213286, guid: ff577d09c0128ce4cb51dbe8b1e8e268, type: 3}
+  sprite: {fileID: 21300000, guid: ff577d09c0128ce4cb51dbe8b1e8e268, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.5375
   melee: 0
   damage: 2

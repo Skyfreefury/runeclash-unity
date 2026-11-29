@@ -334,7 +334,7 @@ public static partial class PrototypeSetup
         SpriteFromTexture("team_ring", RingEllipse());
 
         // Efectos y proyectiles
-        var sparkPrefab = MakeEffect("HitSpark", spark, 0.12f, new Color(1f, 0.8f, 0.4f), 0.9f, 1f);
+        var sparkPrefab = MakeEffect("HitSpark", spark, 0.2f, new Color(1f, 0.8f, 0.4f), 0.9f, 1f);
         var slashPrefab = MakeEffect("Slash", slash, 0.1f, Color.white, 0f, 0f);
         var puffPrefab = MakeEffect("BlinkPuff", puff, 0.25f, new Color(0.75f, 0.5f, 1f), 1f, 1.6f);
         var arcaneBullet = MakeBullet("OrbeArcano", arcaneOrb, sparkPrefab, new Color(0.75f, 0.5f, 1f));
@@ -391,6 +391,7 @@ public static partial class PrototypeSetup
         var blast = SpriteFromTexture("explosion", RingTexture(40, 12f, 19f, Palette['N']));
         var waveSprite = SpriteFromTexture("light_wave", SlashTexture());
         var blastPrefab = MakeEffect("Explosion", blast, 0.25f, new Color(1f, 0.6f, 0.25f), 1.4f, 3f);
+        AnimateEffect(blastPrefab, "explosion", 0.5f, 1.4f);
         var meteorBullet = MakeBullet("Meteoro", meteorSprite, sparkPrefab, new Color(1f, 0.55f, 0.2f));
         SetFloat(meteorBullet, "explosionRadius", 1.6f);
         SetInt(meteorBullet, "explosionDamage", 4);
@@ -753,6 +754,27 @@ public static partial class PrototypeSetup
         SetFloat(effect, "lifetime", lifetime);
         if (lightIntensity > 0f) AddLight(go, lightColor, lightIntensity, lightRadius);
         return SavePrefab(go, name);
+    }
+
+    /// Pone a un efecto los fotogramas Fx/Anim/<anim>_<i>.png, su duración y su escala. Sin fotogramas no cambia nada.
+    static GameObject AnimateEffect(GameObject prefab, string anim, float lifetime, float scale)
+    {
+        var frames = new List<Sprite>();
+        for (int i = 0; ; i++)
+        {
+            var s = AssetDatabase.LoadAssetAtPath<Sprite>($"{NewArtDir}/Fx/Anim/{anim}_{i}.png");
+            if (s == null) break;
+            frames.Add(s);
+        }
+        if (prefab == null || frames.Count == 0) return prefab;
+        var effect = prefab.GetComponent<TimedEffect>();
+        SetArray(effect, "frames", frames.ToArray());
+        SetFloat(effect, "lifetime", lifetime);
+        prefab.GetComponent<SpriteRenderer>().sprite = frames[0];
+        prefab.transform.localScale = Vector3.one * scale;
+        EditorUtility.SetDirty(prefab);
+        AssetDatabase.SaveAssets();
+        return prefab;
     }
 
     static Bullet MakeBullet(string name, Sprite sprite, GameObject hitEffect, Color glow)

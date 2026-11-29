@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: filo_crepusculo
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Filo del Crep\xFAsculo"
-  sprite: {fileID: 3168213213226641182, guid: 912f7c57a366bb245ba70b9b1ea14b19, type: 3}
+  sprite: {fileID: 21300000, guid: 912f7c57a366bb245ba70b9b1ea14b19, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.725
   melee: 1
   damage: 3

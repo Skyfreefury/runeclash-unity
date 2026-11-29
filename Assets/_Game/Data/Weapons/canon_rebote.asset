@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: canon_rebote
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Ca\xF1\xF3n de rebote"
-  sprite: {fileID: -610027659486356720, guid: ce8c9b487ccbf654eb393ac19ad34366, type: 3}
+  sprite: {fileID: 21300000, guid: ce8c9b487ccbf654eb393ac19ad34366, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.4125
   melee: 0
   damage: 3

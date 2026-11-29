@@ -34,6 +34,10 @@ public class PixelArtImporter : AssetPostprocessor
         if (!assetPath.StartsWith(ArtFolder)) return;
         var importer = (TextureImporter)assetImporter;
         importer.textureType = TextureImporterType.Sprite;
+        // Un sprite por imagen: en modo Multiple Unity 6 trocea solo las piezas sueltas
+        // (alma de la Nigromante, aureola de la Sacerdotisa) y el juego cogía solo el primer trozo.
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.spritePivot = new Vector2(0.5f, 0.5f);
         importer.spritePixelsPerUnit = PixelsPerUnit;
         importer.filterMode = FilterMode.Point;
         importer.textureCompression = TextureImporterCompression.Uncompressed;

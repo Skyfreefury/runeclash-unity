@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: guadana_vacio
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Guada\xF1a del vac\xEDo"
-  sprite: {fileID: 4133501613958288665, guid: 810baa3ed2fd07248a4fbed5d921e730, type: 3}
+  sprite: {fileID: 21300000, guid: 810baa3ed2fd07248a4fbed5d921e730, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.6
   melee: 0
   damage: 3

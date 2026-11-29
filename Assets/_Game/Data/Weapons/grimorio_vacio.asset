@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: grimorio_vacio
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Grimorio del Vac\xEDo"
-  sprite: {fileID: 9181020479841625803, guid: 245f76eab94a0844886ff2201c154caf, type: 3}
+  sprite: {fileID: 21300000, guid: 245f76eab94a0844886ff2201c154caf, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.225
   melee: 0
   damage: 2

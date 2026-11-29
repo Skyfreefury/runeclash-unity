@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: cetro_sombras
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Cetro de sombras
-  sprite: {fileID: -394436828502029722, guid: 39649ba11e5e0e84e8bc7c082ae1ad83, type: 3}
+  sprite: {fileID: 21300000, guid: 39649ba11e5e0e84e8bc7c082ae1ad83, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.4125
   melee: 0
   damage: 4

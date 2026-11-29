@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: nodachi
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Nodachi
-  sprite: {fileID: -7068464331094932341, guid: 4ff2177909e87ce40a74f2babb6bc7be, type: 3}
+  sprite: {fileID: 21300000, guid: 4ff2177909e87ce40a74f2babb6bc7be, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.725
   melee: 1
   damage: 4

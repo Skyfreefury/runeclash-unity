@@ -83,7 +83,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 15
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2146022193835244614, guid: 506136435d232c645bb16dadf677e4c9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 506136435d232c645bb16dadf677e4c9, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -106,6 +106,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TimedEffect
   lifetime: 0.35
+  frames: []
 --- !u!114 &8982016087184940902
 MonoBehaviour:
   m_ObjectHideFlags: 0

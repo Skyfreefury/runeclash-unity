@@ -17,7 +17,10 @@ public static partial class PrototypeSetup
         var thornShot = MakeBullet("Espina", Art("Fx/thorn", rayo.GetComponent<SpriteRenderer>().sprite), spark, new Color(0.5f, 0.9f, 0.4f));
         var skeleton = MakeSkeletonPrefab(spark);
         var healTotem = MakeTotemPrefab("TotemCuracion", "Fx/totem_heal", TotemKind.Curacion, 3f, 1f, 1, aegisFx, new Color(0.5f, 1f, 0.5f));
-        var boltTotem = MakeTotemPrefab("TotemRayos", "Fx/totem_bolt", TotemKind.Rayos, 5f, 0.6f, 1, spark, new Color(0.5f, 0.8f, 1f));
+        // Rayo animado de effects.png para la Cadena de rayos y el tótem; sin él, la chispa.
+        var boltFx = AnimateEffect(MakeEffect("RayoFx", spark.GetComponent<SpriteRenderer>().sprite, 0.2f, new Color(0.5f, 0.8f, 1f), 1.2f, 1.6f), "lightning", 0.3f, 1.2f);
+        if (boltFx.GetComponent<TimedEffect>() == null || boltFx.GetComponent<SpriteRenderer>().sprite == spark.GetComponent<SpriteRenderer>().sprite) boltFx = spark;
+        var boltTotem = MakeTotemPrefab("TotemRayos", "Fx/totem_bolt", TotemKind.Rayos, 5f, 0.6f, 1, boltFx, new Color(0.5f, 0.8f, 1f));
 
         // ---------- Bárbara ----------
         var b1 = MakeWeapon("hacha_lenador", w =>
@@ -170,7 +173,7 @@ public static partial class PrototypeSetup
         });
         Minis(shaman,
             Mini(MiniSkill.TotemRayos, "Tótem de rayos", 12f, "Tótem durante 6 s que lanza un rayo de 1 al rival más cercano (5 casillas) cada 0,6 s.", null, boltTotem),
-            Mini(MiniSkill.CadenaRayos, "Cadena de rayos", 9f, "Rayo al rival más cercano a la mira (hasta 7): 3 de daño y salta a 2 rivales más con 2.", spark));
+            Mini(MiniSkill.CadenaRayos, "Cadena de rayos", 9f, "Rayo al rival más cercano a la mira (hasta 7): 3 de daño y salta a 2 rivales más con 2.", boltFx));
 
         // ---------- Druida ----------
         var d1 = MakeWeapon("baston_roble", w =>

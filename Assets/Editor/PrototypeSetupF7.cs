@@ -319,8 +319,8 @@ public static partial class PrototypeSetup
         var arrowRain = MakeZonePrefab("LluviaFlechas", Disk(64, new Color32(220, 210, 190, 80)), 2f, 3f, 0, 1, 0);
         var trap = MakeTrapPrefab(Art("Fx/trap", SpriteFromRows("trap", TrapRows)));
         var turret = MakeEngineerTurretPrefab(Art("Fx/turret", turretSprite), bulletSmall);
-        var drainFx = MakeEffect("DrenarFx", Recolor("drain_fx", SparkRows, "YWN", "ZZz"), 0.2f, new Color(0.5f, 1f, 0.4f), 1f, 1.2f);
-        var aegisFx = MakeEffect("EgidaFx", Art("Fx/aegis", SpriteFromTexture("aegis_ring", RingTexture(24, 8f, 11f, Palette['Y']))), 0.35f, new Color(1f, 0.9f, 0.5f), 1.2f, 1.8f);
+        var drainFx = MakeEffect("DrenarFx", Recolor("drain_fx", SparkRows, "YWN", "ZZz"), 0.35f, new Color(0.5f, 1f, 0.4f), 1f, 1.2f);
+        var aegisFx = MakeEffect("EgidaFx", Art("Fx/aegis", SpriteFromTexture("aegis_ring", RingTexture(24, 8f, 11f, Palette['Y']))), 0.5f, new Color(1f, 0.9f, 0.5f), 1.2f, 1.8f);
 
         // Cajas, cofres, esquirlas y orbes
         var crateS = SpriteFromRows("crate", CrateRows);

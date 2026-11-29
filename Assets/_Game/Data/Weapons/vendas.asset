@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: vendas
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Vendas
-  sprite: {fileID: 6353671353149547659, guid: 254fa2e1cdf461244b20c7d50bf75e31, type: 3}
+  sprite: {fileID: 21300000, guid: 254fa2e1cdf461244b20c7d50bf75e31, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.13125
   melee: 1
   damage: 1
