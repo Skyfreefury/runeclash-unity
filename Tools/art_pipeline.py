@@ -1105,6 +1105,13 @@ def app_icon():
     a = np.array(img)
     r, g, b = a[..., 0].astype(int), a[..., 1].astype(int), a[..., 2].astype(int)
     a[(r > 200) & (b > 200) & (g < 90), 3] = 0
+    # El emblema llena el icono: recorte cuadrado a su caja con un 3% de margen.
+    ys, xs = np.nonzero(a[..., 3] > 0)
+    cx, cy = (xs.min() + xs.max()) // 2, (ys.min() + ys.max()) // 2
+    half = int(max(xs.max() - xs.min(), ys.max() - ys.min()) * 0.53)
+    pad = np.zeros((a.shape[0] + 2 * half, a.shape[1] + 2 * half, 4), np.uint8)
+    pad[half:half + a.shape[0], half:half + a.shape[1]] = a
+    a = pad[cy:cy + 2 * half, cx:cx + 2 * half]
     out = OUT / "UI"
     out.mkdir(parents=True, exist_ok=True)
     Image.fromarray(a).resize((256, 256), Image.LANCZOS).save(out / "app_icon.png")
