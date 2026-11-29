@@ -454,7 +454,6 @@ public class GameMenu : MonoBehaviour
                 ("Clic derecho", "Habilidad principal de tu clase"),
                 ("Espacio", "Esquivar: voltereta (cuerpo a cuerpo) o salto atrás (distancia); las balas te atraviesan"),
                 ("1, 2, 3", "Elegir mejora al subir de nivel"),
-                ("1 a 9 y 0", "Cambiar de clase en partida (0: la siguiente)"),
                 ("B", "Forjar el arma legendaria"),
                 ("Tab", "Tabla de puntos, mejoras y habilidades"),
             }, 240); break;
