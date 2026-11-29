@@ -1092,6 +1092,25 @@ def arcane_orb():
     print("arcane_orb", img.size, int((np.array(img)[..., 3] > 0).sum()), "px")
 
 
+def app_icon():
+    """Icono del .exe (prompt 42): app_icon.png recortado al cuadrado central y bajado a 256x256.
+    Si el dibujo trae fondo magenta, ese fondo pasa a transparente."""
+    src = RAW / "app_icon.png"
+    if not src.exists():
+        return
+    img = Image.open(src).convert("RGBA")
+    side = min(img.size)
+    left, top = (img.width - side) // 2, (img.height - side) // 2
+    img = img.crop((left, top, left + side, top + side))
+    a = np.array(img)
+    r, g, b = a[..., 0].astype(int), a[..., 1].astype(int), a[..., 2].astype(int)
+    a[(r > 200) & (b > 200) & (g < 90), 3] = 0
+    out = OUT / "UI"
+    out.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(a).resize((256, 256), Image.LANCZOS).save(out / "app_icon.png")
+    print("app_icon: 256x256")
+
+
 def vfx_sheets():
     """Efectos de los prompts 40 y 41. Cada fotograma viene en una celda gris sobre magenta.
     Es fondo el magenta y el gris poco saturado de las celdas (con sus ladrillos); se queda el blanco,
@@ -1284,6 +1303,7 @@ if __name__ == "__main__":
     arcane_orb()
     anim_fx()
     vfx_sheets()
+    app_icon()
     weapons_f10()
     tiles_maps()
     ui_kit()
