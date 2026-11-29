@@ -38,12 +38,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 8664dd5215e0d3d43af60f9ddaef8428, type: 3}
   - {fileID: 21300000, guid: 8ca4ec8e8eeabd149bcd3e3a08668986, type: 3}
   - {fileID: 21300000, guid: 161010a22918a8944922d32c4bf22e44, type: 3}
-  dodgeFrames:
-  - {fileID: 21300000, guid: dcaac3c43cdcaeb42b963063958eb0ca, type: 3}
-  - {fileID: 21300000, guid: bf2778dca7bfea84681412e4f13c9fed, type: 3}
-  - {fileID: 21300000, guid: 9a2cb46cc1e511d4ca6ccad6687ee4ea, type: 3}
-  - {fileID: 21300000, guid: a9362772c069aef45a72c0b62576f4e5, type: 3}
-  - {fileID: 21300000, guid: 4b647c97e374b8d4b8f2c6acb01d5ae0, type: 3}
+  dodgeFrames: []
   bearIdleFrames: []
   bearWalkFrames: []
   portrait: {fileID: 21300000, guid: 1a0cf1a271cf59d4d9b3a938a359922f, type: 3}
@@ -86,7 +81,7 @@ MonoBehaviour:
       y muerde 2 cada segundo."
     cooldown: 10
     prefab: {fileID: 3895687238196373355, guid: 1393f26d689f428488288b1cab5df4ff, type: 3}
-    effect: {fileID: 0}
+    effect: {fileID: 3022137185215047667, guid: de3c7721e28f0ca49826f7ce6663752b, type: 3}
   extra:
     kind: 28
     name: "Explosi\xF3n de cad\xE1ver"
@@ -94,4 +89,4 @@ MonoBehaviour:
       de cada uno."
     cooldown: 8
     prefab: {fileID: 0}
-    effect: {fileID: 3912787061613930529, guid: 4fba72909db426a43ad3f200a1a17a92, type: 3}
+    effect: {fileID: 4281451505506281612, guid: e1cf9bfeb54ae3b42b209fcb77538a3a, type: 3}

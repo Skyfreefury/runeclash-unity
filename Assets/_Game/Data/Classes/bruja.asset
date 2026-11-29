@@ -36,12 +36,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 905e7a13825154f46bbe9b483aea53dc, type: 3}
   - {fileID: 21300000, guid: ac94d1606be0afc499e85b60ba5b1a4d, type: 3}
   - {fileID: 21300000, guid: 24a455b0ad288ea4ca37d2767090fb8f, type: 3}
-  dodgeFrames:
-  - {fileID: 21300000, guid: e41ba46ab044e38459d575f41f5d487a, type: 3}
-  - {fileID: 21300000, guid: 1fb95c04f8ea1bb42af0e3576484f30f, type: 3}
-  - {fileID: 21300000, guid: 453a5e551676b324da9221c9d31e06b3, type: 3}
-  - {fileID: 21300000, guid: 6a8e31f69399705498896ed63db5f7de, type: 3}
-  - {fileID: 21300000, guid: 2376ffac3ca75d54a97c6f4bc27551d7, type: 3}
+  dodgeFrames: []
   bearIdleFrames: []
   bearWalkFrames: []
   portrait: {fileID: 21300000, guid: 338a2275a63394c438c712e234f246f7, type: 3}
@@ -82,7 +77,7 @@ MonoBehaviour:
     description: Nube de veneno en la mira, hasta 5 casillas.
     cooldown: 10
     prefab: {fileID: 1053017053590282632, guid: 5654a3ffd2693cb448fedc9dcd4bb421, type: 3}
-    effect: {fileID: 0}
+    effect: {fileID: 4281451505506281612, guid: e1cf9bfeb54ae3b42b209fcb77538a3a, type: 3}
   extra:
     kind: 20
     name: Diablillos

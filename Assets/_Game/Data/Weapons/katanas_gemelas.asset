@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Katanas gemelas
   sprite: {fileID: 21300000, guid: aaa28b3133468504ca5d4a8d6e461070, type: 3}
-  offhandSprite: {fileID: 21300000, guid: aaa28b3133468504ca5d4a8d6e461070, type: 3}
+  offhandSprite: {fileID: 0}
   holdDistance: 0.4125
   melee: 1
   damage: 2

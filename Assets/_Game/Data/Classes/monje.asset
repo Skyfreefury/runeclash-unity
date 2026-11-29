@@ -37,13 +37,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: fad87119192498241b8ba9679ba50c38, type: 3}
   - {fileID: 21300000, guid: ef1c318b1f87e054fb348895f320c076, type: 3}
   - {fileID: 21300000, guid: d3bad7f703336fc48892019ba0222329, type: 3}
-  dodgeFrames:
-  - {fileID: 21300000, guid: a3c9ee96118048a48a4a59646fc2527e, type: 3}
-  - {fileID: 21300000, guid: 1e2445b3ba0ef6d46a8b88175566d741, type: 3}
-  - {fileID: 21300000, guid: 07294ce9d8363154c8dd3cdec6b0d96b, type: 3}
-  - {fileID: 21300000, guid: ec469380248e8cb408ae02202ef7b039, type: 3}
-  - {fileID: 21300000, guid: df9e4fd4b35c9eb439065da1e5c90eec, type: 3}
-  - {fileID: 21300000, guid: b2941f15126c1184096e7b2cf733bec8, type: 3}
+  dodgeFrames: []
   bearIdleFrames: []
   bearWalkFrames: []
   portrait: {fileID: 21300000, guid: aa27e16f0e9ed5842911bd99634535b1, type: 3}
@@ -75,7 +69,7 @@ MonoBehaviour:
   skillDuration: 2.5
   skillValue: 0
   skillPrefab: {fileID: 0}
-  skillEffect: {fileID: 0}
+  skillEffect: {fileID: 5998448408115904802, guid: 069d2a30429d841408adf520e78fc8d5, type: 3}
   passive: 'Serenidad: la esquiva recarga en la mitad de tiempo.'
   rollDodge: 1
   quick:
@@ -85,11 +79,11 @@ MonoBehaviour:
       de da\xF1o."
     cooldown: 6
     prefab: {fileID: 769548385468434455, guid: 00fbb2fe087a1024ab58201f2edfd18e, type: 3}
-    effect: {fileID: 0}
+    effect: {fileID: 5998448408115904802, guid: 069d2a30429d841408adf520e78fc8d5, type: 3}
   extra:
     kind: 26
     name: Paso del viento
     description: Salta 4 casillas hacia la mira y no recibe golpes durante 0,5 s.
     cooldown: 9
     prefab: {fileID: 0}
-    effect: {fileID: 0}
+    effect: {fileID: 3038219617519531718, guid: c62a31124a6da26499070e0c4b1d1fec, type: 3}

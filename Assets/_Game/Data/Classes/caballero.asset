@@ -84,7 +84,7 @@ MonoBehaviour:
       1 de da\xF1o y 0,7 s aturdido."
     cooldown: 12
     prefab: {fileID: 0}
-    effect: {fileID: 1837800024305590986, guid: ac577894ba913db42babaf75d6746c5e, type: 3}
+    effect: {fileID: 3038219617519531718, guid: c62a31124a6da26499070e0c4b1d1fec, type: 3}
   extra:
     kind: 2
     name: Grito de guerra
@@ -92,4 +92,4 @@ MonoBehaviour:
       de velocidad 3 s."
     cooldown: 14
     prefab: {fileID: 0}
-    effect: {fileID: 5828892507262405091, guid: f4569d155e892c84f9a266398cd1c483, type: 3}
+    effect: {fileID: 7676393137099564426, guid: bf2289128cedc764b86214b641a6e75e, type: 3}

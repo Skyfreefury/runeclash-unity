@@ -36,12 +36,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: babd039eec5e2b241b9f0ad60df19e3f, type: 3}
   - {fileID: 21300000, guid: ff7c84a206d156f4ea197d5ce34706a5, type: 3}
   - {fileID: 21300000, guid: 336f972f87e770c408161d4b5517de4f, type: 3}
-  dodgeFrames:
-  - {fileID: 21300000, guid: 0b9dbe3569e763a408de5d2fe0a3ebe4, type: 3}
-  - {fileID: 21300000, guid: 90448d5fbd07a904abe877a95ef634ce, type: 3}
-  - {fileID: 21300000, guid: 137e223d0e18c6f42a0be75dddd64a72, type: 3}
-  - {fileID: 21300000, guid: 464f680445ff86c49adb6d335a7df526, type: 3}
-  - {fileID: 21300000, guid: d0577694460bf7c42a166115130aa949, type: 3}
+  dodgeFrames: []
   bearIdleFrames: []
   bearWalkFrames: []
   portrait: {fileID: 21300000, guid: d48485e4f3c87f04db42bcaa933c432e, type: 3}
@@ -73,7 +68,7 @@ MonoBehaviour:
   skillDuration: 0
   skillValue: 4
   skillPrefab: {fileID: 0}
-  skillEffect: {fileID: 5828892507262405091, guid: f4569d155e892c84f9a266398cd1c483, type: 3}
+  skillEffect: {fileID: 8644295682276492370, guid: 4c887447f71f1ed41bcc42914f6d88a2, type: 3}
   passive: 'Fe: cura 1 cada vez que su equipo hace una baja.'
   rollDodge: 0
   quick:
@@ -82,11 +77,11 @@ MonoBehaviour:
     description: "Cura 3 al aliado herido m\xE1s cercano a la mira, o a s\xED misma."
     cooldown: 7
     prefab: {fileID: 0}
-    effect: {fileID: 5828892507262405091, guid: f4569d155e892c84f9a266398cd1c483, type: 3}
+    effect: {fileID: 2593976742699466004, guid: eba04119c699b04409584a05ab8a0d28, type: 3}
   extra:
     kind: 14
     name: Destello
     description: Aturde 0,8 s a los rivales a 2,5 casillas.
     cooldown: 14
     prefab: {fileID: 0}
-    effect: {fileID: 4859891316775447299, guid: 690b6ee84ffe73a439c26a737e75a9eb, type: 3}
+    effect: {fileID: 8985543694872183698, guid: 9f6e218e15684de42abfa0618fe76762, type: 3}

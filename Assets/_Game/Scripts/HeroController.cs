@@ -741,6 +741,7 @@ public class HeroController : NetworkBehaviour
                 break;
             case ClassSkill.Sombra:
                 skillTimer = Class.skillDuration;
+                PlaySkillFx(transform.position);
                 break;
             case ClassSkill.Cepo:
                 if (Class.skillPrefab != null) Trap.SpawnServer(Class.skillPrefab.GetComponent<Trap>(), (Vector2)transform.position + new Vector2(0f, -0.3f), this);
@@ -766,6 +767,7 @@ public class HeroController : NetworkBehaviour
             case ClassSkill.Furia:
             case ClassSkill.RafagaPunos:
                 skillTimer = Class.skillDuration;
+                PlaySkillFx(transform.position);
                 break;
             case ClassSkill.FormaOso:
                 skillTimer = Class.skillDuration;
@@ -1648,6 +1650,14 @@ public class HeroController : NetworkBehaviour
 
     [Rpc(SendTo.NotServer)]
     void BearSwipeRpc() => swipeAnim = 0.22f;
+
+    /// Efecto de la habilidad principal aquí y en los clientes.
+    void PlaySkillFx(Vector2 at)
+    {
+        if (Class.skillEffect == null) return;
+        Instantiate(Class.skillEffect, at, Quaternion.identity);
+        SkillFxRpc(at);
+    }
 
     [Rpc(SendTo.NotServer)]
     void SkillFxRpc(Vector2 at)

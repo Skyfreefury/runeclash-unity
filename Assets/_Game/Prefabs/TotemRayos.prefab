@@ -100,7 +100,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 0
+  GlobalObjectIdHash: 1433159384
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -178,7 +178,7 @@ MonoBehaviour:
   radius: 5
   interval: 0.6
   amount: 1
-  pulseEffect: {fileID: 8052629093780159065, guid: acae8ba6425cb294ca00f89a70f42e26, type: 3}
+  pulseEffect: {fileID: 5282325593200765228, guid: ac1adbfef390d29428a24274ec95b547, type: 3}
 --- !u!1 &9037790433102468915
 GameObject:
   m_ObjectHideFlags: 0

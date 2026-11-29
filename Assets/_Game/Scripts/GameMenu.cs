@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Linq;
 using Unity.Netcode;
@@ -394,7 +394,8 @@ public class GameMenu : MonoBehaviour
         if (GUI.Button(new Rect(r.x, r.y - 6, 46, 36), "<", button)) powersClass--;
         if (GUI.Button(new Rect(r.xMax - 46, r.y - 6, 46, 36), ">", button)) powersClass++;
         GUI.Label(new Rect(r.x + 56, r.y - 8, r.width - 112, 30), $"{c.displayName}  ·  {c.role}", heading);
-        float y = r.y + 40, iconSize = 40f, textX = r.x + 190;
+        float y = r.y + 40, iconSize = 40f, textX = r.x + 270;
+        var nameStyle = new GUIStyle(heading) { wordWrap = false, clipping = TextClipping.Overflow };
         var rows = new (string key, string icon, string name, string text)[]
         {
             ("Q", c.quick != null ? $"skill_{c.quick.kind}" : null, c.quick != null ? c.quick.name : "-",
@@ -412,10 +413,10 @@ public class GameMenu : MonoBehaviour
             var ir = new Rect(r.x, y, iconSize, iconSize);
             if (icon == null || !UiSkin.Icon(ir, icon)) UiSkin.Fill(ir, new Color(0f, 0f, 0f, 0.4f));
             GUI.Label(new Rect(r.x + iconSize + 8, y - 2, 140, 24), key, small);
-            GUI.Label(new Rect(r.x + iconSize + 8, y + 18, 140, 24), name, heading);
+            GUI.Label(new Rect(r.x + iconSize + 8, y + 16, textX - r.x - iconSize - 12, 34), name, nameStyle);
             float th = small.CalcHeight(new GUIContent(text), r.xMax - textX);
             GUI.Label(new Rect(textX, y + 2, r.xMax - textX, th + 4), text, small);
-            y += Mathf.Max(iconSize + 14f, th + 18f);
+            y += Mathf.Max(iconSize + 24f, th + 18f);
         }
     }
 

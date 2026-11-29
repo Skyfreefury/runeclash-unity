@@ -583,6 +583,7 @@ public static partial class PrototypeSetup
 
         var samurai = MakeSamurai(spark, slash, waveBullet);
         var f10 = MakeF10Content(spark, slash, blast, aegisFx, drainFx);
+        ApplyVfx();
         return new[] { paladin, rogue, huntress, witch, priest, engineer, samurai, f10[0], f10[1], f10[2], f10[3], f10[4] };
     }
 

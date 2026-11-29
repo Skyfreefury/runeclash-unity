@@ -36,12 +36,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: ee55f618afd27c44280779accd75892d, type: 3}
   - {fileID: 21300000, guid: fd65d8aed680a7147a580519c388a0e3, type: 3}
   - {fileID: 21300000, guid: ac55f8c131b3d854ba00e56c789b4acf, type: 3}
-  dodgeFrames:
-  - {fileID: 21300000, guid: a8f9fc1e2f778814cb1233cc1b52494e, type: 3}
-  - {fileID: 21300000, guid: b826f6b8c94fcc04092c368af6ba3239, type: 3}
-  - {fileID: 21300000, guid: e28afb1a95f070747b9d648c0a8d2b03, type: 3}
-  - {fileID: 21300000, guid: 2e1be89d29696da4bab3b26cfeccdcc0, type: 3}
-  - {fileID: 21300000, guid: cd04f6c8d2ed51845af561272b1a2fbb, type: 3}
+  dodgeFrames: []
   bearIdleFrames: []
   bearWalkFrames: []
   portrait: {fileID: 21300000, guid: b5a84782437e09749b5a8f3d13994497, type: 3}
@@ -90,4 +85,4 @@ MonoBehaviour:
     description: "Un 50% m\xE1s de cadencia durante 4 s."
     cooldown: 15
     prefab: {fileID: 0}
-    effect: {fileID: 0}
+    effect: {fileID: 5227219807545920349, guid: c97481511daac8e43be9bfe5a0f4996e, type: 3}

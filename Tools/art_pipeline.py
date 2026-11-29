@@ -1039,7 +1039,7 @@ def chars_f10():
         ("hurt", (33, 366, 580, 640), 2), ("death", (798, 497, 2208, 722), 5),
         ("roll", (754, 765, 2022, 973), 5),
         ("bear_idle", (22, 1333, 722, 1476), 4), ("bear_walk", (710, 1333, 1563, 1476), 5),
-    ], portrait_box=(1284, 1011, 1530, 1251), extra_height={"bear": 22})
+    ], portrait_box=(1284, 1011, 1530, 1251), extra_height={"bear": 22}, line_run=300)
 
 
 def dodge_strips(sheet: str, rows: list[tuple[str, tuple[int, int, int, int], int]], body_height: int = 24):
@@ -1090,6 +1090,59 @@ def arcane_orb():
     img = downsample_mode(a, mask, tight, 8, 8, cover=0.4)
     img.save(OUT / "Fx" / "arcane_orb.png")
     print("arcane_orb", img.size, int((np.array(img)[..., 3] > 0).sum()), "px")
+
+
+def vfx_sheets():
+    """Efectos de los prompts 40 y 41. Cada fotograma viene en una celda gris sobre magenta.
+    Es fondo el magenta y el gris poco saturado de las celdas (con sus ladrillos); se queda el blanco,
+    el contorno oscuro y todo lo que tiene color. Las celdas vacías se saltan.
+    Todos los fotogramas de una fila comparten escala: el mayor mide "size" píxeles.
+    Salen en Art/Fx/Anim/vfx_<nombre>_<i>.png."""
+    sheets = {
+        "vfx_attack": [("slash", 28), ("whirlwind", 32), ("slam", 32), ("holy", 36),
+                       ("frost", 36), ("poison", 28), ("shadow", 26), ("dash", 28)],
+        "vfx_support": [("heal", 28), ("shield", 26), ("rage", 28), ("chi", 28),
+                        ("roots", 28), ("warcry", 32), ("stun", 20), ("chain", 32)],
+    }
+    folder = OUT / "Fx" / "Anim"
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob("vfx_*.png"):
+        old.unlink()
+    for sheet, rows in sheets.items():
+        a = load_rgba(RAW / f"{sheet}.png")
+        r, g, b = a[..., 0], a[..., 1], a[..., 2]
+        mag = (r > 180) & (b > 180) & (g < 110)
+        mx = a[..., :3].max(axis=2)
+        mn = a[..., :3].min(axis=2)
+        lum = a[..., :3].mean(axis=2)
+        grey = ((mx - mn) < 32) & (lum > 40) & (lum < 150)
+        art = ~mag & ~grey
+        # Filas: bandas horizontales con celdas grises.
+        cell = ~mag
+        row_bands = bands(cell.mean(axis=1) > 0.15, min_gap=6, min_size=60)
+        assert len(row_bands) == len(rows), (sheet, len(row_bands))
+        for (name, size), (y0, y1) in zip(rows, row_bands):
+            cols = bands(cell[y0:y1].mean(axis=0) > 0.5, min_gap=4, min_size=40)
+            boxes = []
+            for x0, x1 in cols:
+                sub = art[y0 + 4:y1 - 4, x0 + 4:x1 - 4]
+                if sub.sum() < 400:
+                    continue
+                ys, xs = np.nonzero(sub)
+                boxes.append((x0 + 4 + xs.min(), y0 + 4 + ys.min(), x0 + 5 + xs.max(), y0 + 5 + ys.max()))
+            scale = max(max(bx[3] - bx[1], bx[2] - bx[0]) for bx in boxes) / size
+            frames = []
+            for bx in boxes:
+                w = max(1, round((bx[2] - bx[0]) / scale))
+                h = max(1, round((bx[3] - bx[1]) / scale))
+                frames.append(remove_specks(downsample_mode(a, art, bx, w, h, cover=0.25)))
+            cw = max(f.width for f in frames) + 2
+            ch = max(f.height for f in frames) + 2
+            for i, f in enumerate(frames):
+                c = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+                c.paste(f, ((cw - f.width) // 2, (ch - f.height) // 2), f)
+                c.save(folder / f"vfx_{name}_{i}.png")
+            print(f"{sheet} {name}: {len(frames)} fotogramas, lienzo {cw}x{ch}")
 
 
 def anim_fx():
@@ -1230,6 +1283,7 @@ if __name__ == "__main__":
     short_katana()
     arcane_orb()
     anim_fx()
+    vfx_sheets()
     weapons_f10()
     tiles_maps()
     ui_kit()

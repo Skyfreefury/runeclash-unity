@@ -74,7 +74,7 @@ MonoBehaviour:
   skillDuration: 1.2
   skillValue: 2.2
   skillPrefab: {fileID: 0}
-  skillEffect: {fileID: 1837800024305590986, guid: ac577894ba913db42babaf75d6746c5e, type: 3}
+  skillEffect: {fileID: 5736401775746734951, guid: 1566d47ad61bcce438f073464355e6a7, type: 3}
   passive: 'Bushido: cada baja le devuelve el Iaido.'
   rollDodge: 1
   quick:
@@ -84,7 +84,7 @@ MonoBehaviour:
       4 a todos los que cruza."
     cooldown: 8
     prefab: {fileID: 0}
-    effect: {fileID: 1837800024305590986, guid: ac577894ba913db42babaf75d6746c5e, type: 3}
+    effect: {fileID: 3038219617519531718, guid: c62a31124a6da26499070e0c4b1d1fec, type: 3}
   extra:
     kind: 22
     name: Parada
@@ -92,4 +92,4 @@ MonoBehaviour:
       que le golpee."
     cooldown: 10
     prefab: {fileID: 0}
-    effect: {fileID: 4859891316775447299, guid: 690b6ee84ffe73a439c26a737e75a9eb, type: 3}
+    effect: {fileID: 8644295682276492370, guid: 4c887447f71f1ed41bcc42914f6d88a2, type: 3}

@@ -36,12 +36,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 85d0735d82a946547896c7818056dd06, type: 3}
   - {fileID: 21300000, guid: cda1c8b27841dc346baf0153c5ad8d0d, type: 3}
   - {fileID: 21300000, guid: cbe9c5203b15ca14f8c5a51c75202d11, type: 3}
-  dodgeFrames:
-  - {fileID: 21300000, guid: 089a0415e7cc6ce4a995df0ba9f70db3, type: 3}
-  - {fileID: 21300000, guid: 769e5ac0518ead64393ad7b6f5eec8bb, type: 3}
-  - {fileID: 21300000, guid: 5d29dc421c65c7544a8de08a1d12b98b, type: 3}
-  - {fileID: 21300000, guid: 607ff82d3683bf647b92e2f30b809060, type: 3}
-  - {fileID: 21300000, guid: 42aa2f98b5a14fd47ba4bfcc17b2f588, type: 3}
+  dodgeFrames: []
   bearIdleFrames: []
   bearWalkFrames: []
   portrait: {fileID: 21300000, guid: 2b18e5be529b9684f8ef47f46f1e05fb, type: 3}
@@ -91,4 +86,4 @@ MonoBehaviour:
       inmovilizados 1,5 s.
     cooldown: 12
     prefab: {fileID: 0}
-    effect: {fileID: 778086333784501648, guid: 832761441081e374e8590e423b1985bc, type: 3}
+    effect: {fileID: 5688393432100437821, guid: e2227caeab1e5134aa56f7aac9b9910e, type: 3}

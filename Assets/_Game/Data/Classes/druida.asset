@@ -34,12 +34,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: bdc24d38a12cc9b41a637c706561dd40, type: 3}
   - {fileID: 21300000, guid: 9b52decece2380f4b87aa93a5ac9a719, type: 3}
   - {fileID: 21300000, guid: 92052e1afb1502f4bb3ae54e49ad6a22, type: 3}
-  dodgeFrames:
-  - {fileID: 21300000, guid: 3a5318bfe6262994b8b0ecf0fb37b23e, type: 3}
-  - {fileID: 21300000, guid: 411c8e8fd0ce1aa44b6cc01c1777fc60, type: 3}
-  - {fileID: 21300000, guid: 790bc81dac52e484b99cf3b5c492e650, type: 3}
-  - {fileID: 21300000, guid: 57d6795daf6eb594997b68e892ae0f03, type: 3}
-  - {fileID: 21300000, guid: adcabc085c155a84c93a2fa242e80c2a, type: 3}
+  dodgeFrames: []
   bearIdleFrames:
   - {fileID: 21300000, guid: eaf7027c096c39945aeee5f11687d3cc, type: 3}
   - {fileID: 21300000, guid: a3df7aa5bed64e544a55ad087b1fec70, type: 3}
@@ -80,7 +75,7 @@ MonoBehaviour:
   skillDuration: 10
   skillValue: 4
   skillPrefab: {fileID: 0}
-  skillEffect: {fileID: 1837800024305590986, guid: ac577894ba913db42babaf75d6746c5e, type: 3}
+  skillEffect: {fileID: 1812485556307686828, guid: dd2b905d0d7d4be49ab193497ac1272a, type: 3}
   passive: 'Savia: recupera 1 de vida cada 6 s.'
   rollDodge: 1
   quick:
@@ -90,7 +85,7 @@ MonoBehaviour:
       durante 3 s."
     cooldown: 12
     prefab: {fileID: 0}
-    effect: {fileID: 5828892507262405091, guid: f4569d155e892c84f9a266398cd1c483, type: 3}
+    effect: {fileID: 2593976742699466004, guid: eba04119c699b04409584a05ab8a0d28, type: 3}
   extra:
     kind: 32
     name: "Ra\xEDces"
@@ -98,4 +93,4 @@ MonoBehaviour:
       1 y quedan inmovilizados 1,5 s.
     cooldown: 12
     prefab: {fileID: 0}
-    effect: {fileID: 8475082819346167376, guid: fb65650d9c7cf424ba5fd58b3f7b6bfa, type: 3}
+    effect: {fileID: 7543896572168314004, guid: 84ec192fc0098ea4abec09df418d3b21, type: 3}

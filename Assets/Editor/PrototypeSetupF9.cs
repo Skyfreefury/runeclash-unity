@@ -1,4 +1,4 @@
-using Unity.Netcode;
+﻿using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEditor;
 using UnityEngine;
@@ -98,7 +98,7 @@ public static partial class PrototypeSetup
         var k3 = MakeWeapon("katanas_gemelas", w =>
         {
             w.displayName = "Katanas gemelas"; w.sprite = Art("Weapons/katana_corta", Art("Weapons/katanas_gemelas", twinS));
-            w.offhandSprite = Art("Weapons/katana_corta", null); w.holdDistance = 0.4f;
+            w.offhandSprite = null; w.holdDistance = 0.4f;
             w.melee = true; w.damage = 2; w.attacksPerSecond = 4.5f; w.meleeRange = 1.4f; w.meleeArcDegrees = 140f;
             w.slashEffect = slash; w.shake = 0.04f;
         });

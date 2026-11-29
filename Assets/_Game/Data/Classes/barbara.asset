@@ -39,13 +39,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 77b90a41e2f10d64ebd5a9a109de8ef3, type: 3}
   - {fileID: 21300000, guid: 04b07f35f63a384499c3de50d926cc00, type: 3}
   - {fileID: 21300000, guid: 587dbe5db91612546afa19d1c57bce07, type: 3}
-  dodgeFrames:
-  - {fileID: 21300000, guid: 467ab08d56e579946814c23c3cf991db, type: 3}
-  - {fileID: 21300000, guid: 34cd3c375000af34393d39d034d402a2, type: 3}
-  - {fileID: 21300000, guid: e0a25968f56735049b487acb39383d6d, type: 3}
-  - {fileID: 21300000, guid: d62503ecd9f9b1842a6fe68345260c95, type: 3}
-  - {fileID: 21300000, guid: 76b951596987c054999c3838138f0fab, type: 3}
-  - {fileID: 21300000, guid: 36b3c021ccec43847863559b46e49a92, type: 3}
+  dodgeFrames: []
   bearIdleFrames: []
   bearWalkFrames: []
   portrait: {fileID: 21300000, guid: 2e006c37c44fa744db86111ecf52bd25, type: 3}
@@ -77,7 +71,7 @@ MonoBehaviour:
   skillDuration: 5
   skillValue: 0
   skillPrefab: {fileID: 0}
-  skillEffect: {fileID: 0}
+  skillEffect: {fileID: 5227219807545920349, guid: c97481511daac8e43be9bfe5a0f4996e, type: 3}
   passive: "Rabia: con la mitad de vida o menos ataca un 30% m\xE1s r\xE1pido."
   rollDodge: 1
   quick:
@@ -86,7 +80,7 @@ MonoBehaviour:
     description: "Gira con el arma: 2 de da\xF1o a los rivales a 2 casillas."
     cooldown: 8
     prefab: {fileID: 0}
-    effect: {fileID: 1837800024305590986, guid: ac577894ba913db42babaf75d6746c5e, type: 3}
+    effect: {fileID: 5736401775746734951, guid: 1566d47ad61bcce438f073464355e6a7, type: 3}
   extra:
     kind: 24
     name: Salto brutal
@@ -94,4 +88,4 @@ MonoBehaviour:
       50% 2 s en 1,8 casillas."
     cooldown: 12
     prefab: {fileID: 0}
-    effect: {fileID: 3912787061613930529, guid: 4fba72909db426a43ad3f200a1a17a92, type: 3}
+    effect: {fileID: 3412136323584856843, guid: 2435a891ae18dbe4e95e12a51c3935bf, type: 3}

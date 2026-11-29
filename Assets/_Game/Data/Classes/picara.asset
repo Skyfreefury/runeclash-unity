@@ -74,7 +74,7 @@ MonoBehaviour:
   skillDuration: 5
   skillValue: 0
   skillPrefab: {fileID: 0}
-  skillEffect: {fileID: 0}
+  skillEffect: {fileID: 3022137185215047667, guid: de3c7721e28f0ca49826f7ce6663752b, type: 3}
   passive: "Pu\xF1alada: +50% de da\xF1o por la espalda."
   rollDodge: 1
   quick:
@@ -83,11 +83,11 @@ MonoBehaviour:
     description: Salta 3,5 casillas hacia la mira.
     cooldown: 6
     prefab: {fileID: 0}
-    effect: {fileID: 0}
+    effect: {fileID: 3022137185215047667, guid: de3c7721e28f0ca49826f7ce6663752b, type: 3}
   extra:
     kind: 8
     name: Hoja envenenada
     description: Sus 3 golpes siguientes envenenan 3 en 3 s.
     cooldown: 12
     prefab: {fileID: 0}
-    effect: {fileID: 8475082819346167376, guid: fb65650d9c7cf424ba5fd58b3f7b6bfa, type: 3}
+    effect: {fileID: 4281451505506281612, guid: e1cf9bfeb54ae3b42b209fcb77538a3a, type: 3}

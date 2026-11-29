@@ -36,13 +36,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: db7dafb7d6904ea47aec4d93667b255d, type: 3}
   - {fileID: 21300000, guid: 9be682a21d087d843a80a61e0aefb420, type: 3}
   - {fileID: 21300000, guid: 1e7b4692ba5d76446b1cb00cccefa106, type: 3}
-  dodgeFrames:
-  - {fileID: 21300000, guid: b349a1589f26ad649b72a2372dd2db30, type: 3}
-  - {fileID: 21300000, guid: 095c64e9f5195974a8d06cffc1155fbe, type: 3}
-  - {fileID: 21300000, guid: 0677e871cefd6ea4fb9e83673490b242, type: 3}
-  - {fileID: 21300000, guid: 6d7096aee8d72644d92aa46a0c7abb17, type: 3}
-  - {fileID: 21300000, guid: 118360705df8bd24fa79bf2f336b832e, type: 3}
-  - {fileID: 21300000, guid: 4a37149843c20e04897029947d56fc73, type: 3}
+  dodgeFrames: []
   bearIdleFrames: []
   bearWalkFrames: []
   portrait: {fileID: 21300000, guid: 459e6d6700cf7db44bb137fbea6a1225, type: 3}
@@ -92,4 +86,4 @@ MonoBehaviour:
       y salta a 2 rivales m\xE1s con 2."
     cooldown: 9
     prefab: {fileID: 0}
-    effect: {fileID: 8052629093780159065, guid: acae8ba6425cb294ca00f89a70f42e26, type: 3}
+    effect: {fileID: 5282325593200765228, guid: ac1adbfef390d29428a24274ec95b547, type: 3}

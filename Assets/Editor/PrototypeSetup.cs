@@ -716,7 +716,8 @@ public static partial class PrototypeSetup
         c.walkFrames = Frames(cls, "walk");
         c.hurtFrames = Frames(cls, "hurt");
         c.deathFrames = Frames(cls, "death");
-        c.dodgeFrames = Frames(cls, "roll");
+        // Solo estas 4 se enroscan bien en su dibujo; el resto gira 360 (voltereta) o da un salto (salto atrás).
+        c.dodgeFrames = cls is "knight" or "paladin" or "rogue" or "samurai" ? Frames(cls, "roll") : new Sprite[0];
         c.bearIdleFrames = Frames(cls, "bear_idle");
         c.bearWalkFrames = Frames(cls, "bear_walk");
         c.portrait = AssetDatabase.LoadAssetAtPath<Sprite>($"{NewArtDir}/Chars/{cls}/portrait_0.png");
