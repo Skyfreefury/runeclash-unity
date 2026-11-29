@@ -14,15 +14,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClassData
   displayName: Chamana
   role: Apoyo
-  body: {fileID: 1144082875420812340, guid: cdcf1e6f07f3a724ea97477d101c23c9, type: 3}
-  idleFrames: []
-  walkFrames: []
-  hurtFrames: []
-  deathFrames: []
-  dodgeFrames: []
+  body: {fileID: -7451426116336585031, guid: 1eb828d930972184e95b83080fc4b48a, type: 3}
+  idleFrames:
+  - {fileID: -7451426116336585031, guid: 1eb828d930972184e95b83080fc4b48a, type: 3}
+  - {fileID: -4753702385071775785, guid: de4425fa248efc143800f5cc2f32d190, type: 3}
+  - {fileID: -4357705645274307756, guid: b72c5a39be4af2a4bbad659a036f0353, type: 3}
+  - {fileID: 2244847242733787956, guid: 1e9127f7e323262489a0990e47da2c70, type: 3}
+  walkFrames:
+  - {fileID: -5416954771106403007, guid: 2511033b4292f9241b0f6c6cbdf470d4, type: 3}
+  - {fileID: 8681008312180965034, guid: 9005e3eed490a144a913d99b591e2232, type: 3}
+  - {fileID: 2863959778521798171, guid: 8f5c65bd926b99a47bf81f4691c0c78b, type: 3}
+  - {fileID: -6693976738416901944, guid: d84acba61c62f5a48b8beba0f82d2178, type: 3}
+  - {fileID: 6270988069128106912, guid: bb381ca496d39ff4e929999e2a83f639, type: 3}
+  - {fileID: -7521193429440156453, guid: d456655e012c7df4a952fefe5019138b, type: 3}
+  hurtFrames:
+  - {fileID: -8061942938292623867, guid: faf44c21df82c5a4097c5b2b7b9e6f9b, type: 3}
+  - {fileID: -7133009951968811308, guid: beb5585042f338e458689fd1885cc192, type: 3}
+  deathFrames:
+  - {fileID: 1108435101014577502, guid: 66c61c3662d20eb4381a11e3bf16a6e7, type: 3}
+  - {fileID: -3567616763659658638, guid: bbb406a16846eb1478bea5706edd99fc, type: 3}
+  - {fileID: 4862867669580126175, guid: db7dafb7d6904ea47aec4d93667b255d, type: 3}
+  - {fileID: -883647884032685806, guid: 9be682a21d087d843a80a61e0aefb420, type: 3}
+  - {fileID: -5114315898061033704, guid: 1e7b4692ba5d76446b1cb00cccefa106, type: 3}
+  dodgeFrames:
+  - {fileID: 6029608695328130895, guid: b349a1589f26ad649b72a2372dd2db30, type: 3}
+  - {fileID: -6872527775706784069, guid: 095c64e9f5195974a8d06cffc1155fbe, type: 3}
+  - {fileID: 4976731139452907321, guid: 0677e871cefd6ea4fb9e83673490b242, type: 3}
+  - {fileID: -5187145868183334811, guid: 6d7096aee8d72644d92aa46a0c7abb17, type: 3}
+  - {fileID: -6685116286140670076, guid: 118360705df8bd24fa79bf2f336b832e, type: 3}
+  - {fileID: 1399493908845798202, guid: 4a37149843c20e04897029947d56fc73, type: 3}
   bearIdleFrames: []
   bearWalkFrames: []
-  portrait: {fileID: 0}
+  portrait: {fileID: 6034796704566824609, guid: 459e6d6700cf7db44bb137fbea6a1225, type: 3}
   maxHealth: 6
   maxShield: 4
   maxEnergy: 200

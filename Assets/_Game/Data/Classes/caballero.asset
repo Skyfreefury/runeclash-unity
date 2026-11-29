@@ -36,7 +36,13 @@ MonoBehaviour:
   - {fileID: 4862867669580126175, guid: f87da806e65559a4d8de3a2d8a6fe742, type: 3}
   - {fileID: -883647884032685806, guid: ab8ced1f813903f46a958f342692d235, type: 3}
   - {fileID: -5114315898061033704, guid: d2f0a1e67fb26e444b24fce2a3893a88, type: 3}
-  dodgeFrames: []
+  dodgeFrames:
+  - {fileID: 6029608695328130895, guid: ff33357a72f7d9b47b01ab458421af73, type: 3}
+  - {fileID: -6872527775706784069, guid: 5896caf8b79052f4e921c8fc0eab240f, type: 3}
+  - {fileID: 4976731139452907321, guid: 57dd1b70fad3da7408ac12bcf75bc0a9, type: 3}
+  - {fileID: -5187145868183334811, guid: bd4ebd281996d4345bb1c9bf1d7d2fc0, type: 3}
+  - {fileID: -6685116286140670076, guid: 9eb9ddad90ecea147965b2acb02c48f9, type: 3}
+  - {fileID: 1399493908845798202, guid: 19f7f74ccf04de9438cfb98870d4fa9b, type: 3}
   bearIdleFrames: []
   bearWalkFrames: []
   portrait: {fileID: 6034796704566824609, guid: f7a74868fbbe36c4ebf7cb5676cffce0, type: 3}

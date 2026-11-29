@@ -946,13 +946,13 @@ def clean_background(a: np.ndarray, tolerance: int = 38) -> np.ndarray:
 
 def character_boxes(name: str, rows: list[tuple[str, tuple[int, int, int, int], int]], body_height: int = 24,
                     portrait_box: tuple[int, int, int, int] | None = None, extra_height: dict[str, int] | None = None,
-                    tolerance: int = 38):
+                    tolerance: int = 38, sheet: str | None = None):
     """Hoja de personaje con una caja por fila (x0, y0, x1, y1) y el número de fotogramas esperado.
     Dentro de cada caja los fotogramas se separan por columnas vacías.
     Las filas cuyo nombre empieza igual que una clave de extra_height (forma de oso) llevan su propia escala
     y su propio lienzo."""
     extra_height = extra_height or {}
-    a = load_rgba(RAW / f"{name}_sheet.png")
+    a = load_rgba(RAW / f"{sheet or name + '_sheet'}.png")
     opaque = clean_background(a, tolerance)
     found = {}
     for anim, (x0, y0, x1, y1), expected in rows:
@@ -1042,6 +1042,63 @@ def chars_f10():
     ], portrait_box=(1284, 1011, 1530, 1251), extra_height={"bear": 22})
 
 
+def dodge_strips(sheet: str, rows: list[tuple[str, tuple[int, int, int, int], int]], body_height: int = 24):
+    """Hoja con la voltereta o el salto de varias clases, una fila por clase.
+    El primer fotograma de cada fila es la pose de reposo: su alto fija la escala (24 píxeles de cuerpo).
+    Escribe Chars/<clase>/roll_<i>.png en el lienzo de idle_0 sin tocar el resto de fotogramas."""
+    a = load_rgba(RAW / f"{sheet}.png")
+    opaque = clean_background(a)
+    for cls, (x0, y0, x1, y1), expected in rows:
+        sub = opaque[y0:y1, x0:x1]
+        segs = bands(sub.any(axis=0), min_gap=18, min_size=6)
+        while len(segs) > expected:
+            k = min(range(len(segs)), key=lambda t: segs[t][1] - segs[t][0])
+            left = segs[k][0] - segs[k - 1][1] if k > 0 else 10 ** 9
+            right = segs[k + 1][0] - segs[k][1] if k + 1 < len(segs) else 10 ** 9
+            j = k - 1 if left <= right else k + 1
+            lo, hi = sorted((k, j))
+            segs[lo] = [segs[lo][0], segs[hi][1]]
+            segs.pop(hi)
+        boxes = []
+        for sx0, sx1 in segs:
+            ys = np.nonzero(sub[:, sx0:sx1].any(axis=1))[0]
+            boxes.append((x0 + sx0, y0 + ys[0], x0 + sx1, y0 + ys[-1] + 1))
+        size = (boxes[0][3] - boxes[0][1]) / body_height
+        frames = [fix_magenta_fringe(remove_specks(downsample(a, opaque, b, size))) for b in boxes]
+        folder = OUT / "Chars" / cls
+        cw, ch = Image.open(folder / "idle_0.png").size
+        cw = max(cw, max(f.width for f in frames) + 2)
+        ch = max(ch, max(f.height for f in frames) + 2)
+        cw += cw % 2
+        for old in folder.glob("roll_*.png"):
+            old.unlink()
+        for i, f in enumerate(place_on_canvas(frames, cw, ch, baseline=1)):
+            f.save(folder / f"roll_{i}.png")
+        print(f"{sheet} {cls}: {len(frames)} fotogramas, lienzo {cw}x{ch}")
+
+
+def chars_f11():
+    """Voltereta y salto de las 8 clases antiguas, y hojas de la Chamana y la Sacerdotisa (prompts 37 a 39)."""
+    dodge_strips("rolls_melee", [
+        ("knight", (0, 0, 1536, 245), 6), ("paladin", (0, 250, 1536, 475), 6),
+        ("rogue", (0, 480, 1536, 720), 6), ("samurai", (0, 725, 1536, 1024), 6),
+    ])
+    dodge_strips("jumps_ranged", [
+        ("mage", (0, 0, 1536, 255), 5), ("huntress", (0, 265, 1536, 495), 5),
+        ("witch", (0, 500, 1536, 752), 5), ("engineer", (0, 760, 1536, 1024), 5),
+    ])
+    character_boxes("shaman", [
+        ("idle", (0, 5, 1024, 137), 4), ("walk", (0, 140, 1024, 272), 6),
+        ("hurt", (0, 275, 1024, 402), 2), ("death", (0, 405, 780, 537), 5),
+        ("roll", (0, 540, 1024, 667), 6),
+    ], portrait_box=(15, 668, 205, 840), sheet="shaman_priest_sheet")
+    character_boxes("priest", [
+        ("idle", (0, 850, 1024, 976), 4), ("walk", (0, 978, 1024, 1101), 6),
+        ("hurt", (0, 1103, 1024, 1212), 2), ("death", (0, 1214, 780, 1331), 5),
+        ("roll", (195, 1335, 1024, 1462), 5),
+    ], portrait_box=(15, 1325, 195, 1520), sheet="shaman_priest_sheet")
+
+
 def weapons_f10():
     """Armas y objetos de las 5 clases nuevas (hojas de 2816x1536)."""
     weapons("barbarian_weapons", {"hacha_lenador": 16, "gran_hacha": 24, "hachas_arrojadizas": 12, "rompecraneos": 26},
@@ -1082,6 +1139,7 @@ if __name__ == "__main__":
     fx_f7()
     samurai_f9()
     chars_f10()
+    chars_f11()
     weapons_f10()
     tiles_maps()
     ui_kit()
