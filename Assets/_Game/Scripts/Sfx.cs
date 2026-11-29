@@ -21,14 +21,18 @@ public static class Sfx
         set
         {
             PlayerPrefs.SetFloat("volume", Mathf.Clamp01(value));
-            AudioListener.volume = Mathf.Clamp01(value);
+            AudioListener.volume = Muted ? 0f : Mathf.Clamp01(value);
         }
     }
+
+    /// Las pruebas automáticas (-autotest) y -mute arrancan el juego sin sonido.
+    public static readonly bool Muted = System.Array.Exists(System.Environment.GetCommandLineArgs(),
+        a => a == "-autotest" || a == "-mute");
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Init()
     {
-        AudioListener.volume = Volume;
+        AudioListener.volume = Muted ? 0f : Volume;
         var go = new GameObject("Sfx");
         Object.DontDestroyOnLoad(go);
         pool = new AudioSource[Voices];
