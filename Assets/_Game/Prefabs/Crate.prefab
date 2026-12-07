@@ -183,3 +183,8 @@ MonoBehaviour:
   hits: 3
   sprite: {fileID: 2957899361206665108}
   crackedSprite: {fileID: 21300000, guid: 64c3216e1c67961438069cd0d74a8eab, type: 3}
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  explosive: 0
+  blastRadius: 1.8
+  blastDamage: 4
+  blastEffect: {fileID: 0}

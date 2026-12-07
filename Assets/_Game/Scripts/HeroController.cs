@@ -29,6 +29,10 @@ public class HeroController : NetworkBehaviour
     public static readonly Dictionary<string, int> UseCounts = new();
     public static void CountUse(string what) => UseCounts[what] = UseCounts.TryGetValue(what, out int n) ? n + 1 : 1;
     public static event Action<HeroController> LocalChanged;
+    /// Racha: un héroe llega a 3 bajas sin morir (true) o alguien corta su racha (false, con quién la cortó).
+    public static event Action<HeroController, bool, HeroController> StreakChanged;
+    /// Bajas seguidas sin morir para entrar en racha.
+    public const int StreakKills = 3;
 
     [SerializeField] ClassData[] classes;
     [SerializeField] bool isBot;
@@ -50,6 +54,8 @@ public class HeroController : NetworkBehaviour
     readonly NetworkVariable<int> netClass = new();
     readonly NetworkVariable<int> netKills = new();
     readonly NetworkVariable<int> netDeaths = new();
+    readonly NetworkVariable<int> netStreak = new();
+    readonly NetworkVariable<int> netBonus = new();
     readonly NetworkVariable<int> netRunes = new();
     readonly NetworkVariable<int> netHealth = new();
     readonly NetworkVariable<int> netShield = new();
@@ -95,9 +101,12 @@ public class HeroController : NetworkBehaviour
     public WeaponData ActiveWeapon => ActiveIndex >= 0 && ActiveIndex < Unlocked.Count ? Unlocked[ActiveIndex] : null;
     public int Kills => netKills.Value;
     public int Deaths => netDeaths.Value;
+    /// Bajas seguidas sin morir.
+    public int Streak => netStreak.Value;
+    public bool OnStreak => netStreak.Value >= StreakKills;
     public int Runes => netRunes.Value;
     /// Puntos (ERS 2.2): 3 por baja más 1 por runa que lleva encima.
-    public int Score => Kills * MatchManager.PointsPerKill + Runes;
+    public int Score => Kills * MatchManager.PointsPerKill + Runes + netBonus.Value;
     public WeaponUnlock ForgeWeapon => Class != null ? Array.Find(Class.weapons, w => w.IsForge && w.weapon != null) : null;
     public bool CanForge => ForgeWeapon != null && !Unlocked.Contains(ForgeWeapon.weapon) && Runes >= ForgeWeapon.runeCost;
     public float SkillCooldownLeft => netSkillCooldown.Value;
@@ -529,6 +538,7 @@ public class HeroController : NetworkBehaviour
     {
         netKills.Value = old.Kills;
         netDeaths.Value = old.Deaths;
+        netBonus.Value = old.netBonus.Value;
         netRunes.Value = old.Runes;
         netShards.Value = old.Shards;
         netUpgrades.Value = old.netUpgrades.Value;
@@ -1368,6 +1378,8 @@ public class HeroController : NetworkBehaviour
         teamRing.enabled = !netDead.Value;
         if (m != null && m.IsTeamMode) teamRing.color = MatchManager.TeamColors[Mathf.Clamp(Team, 0, 1)];
         else teamRing.color = this == Local ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 1f, 1f, 0.45f);
+        // En racha: el anillo late en naranja fuego.
+        if (OnStreak) teamRing.color = Color.Lerp(teamRing.color, new Color(1f, 0.45f, 0.1f), 0.55f + 0.45f * Mathf.Sin(Time.time * 8f));
     }
 
     void UpdateShieldVisual()
@@ -1384,9 +1396,19 @@ public class HeroController : NetworkBehaviour
     void OnDiedServer(HeroController killer)
     {
         netDeaths.Value++;
+        bool wasOnStreak = OnStreak;
+        netStreak.Value = 0;
         if (killer != null && killer != this)
         {
             killer.netKills.Value++;
+            killer.netStreak.Value++;
+            // Cortar una racha vale el doble: 3 puntos extra para quien la corta.
+            if (wasOnStreak)
+            {
+                killer.netBonus.Value += MatchManager.PointsPerKill;
+                StreakRpc(new NetworkObjectReference(killer.NetworkObject), false);
+            }
+            if (killer.netStreak.Value == StreakKills) killer.StreakRpc(default, true);
             killer.OnKillServer(this);
         }
         // Pasiva de la Bruja (Contagio): si muere envenenado por una bruja, el veneno salta a los cercanos.
@@ -1684,6 +1706,15 @@ public class HeroController : NetworkBehaviour
     {
         Toast = text.ToString();
         ToastLeft = 2.5f;
+    }
+
+    [Rpc(SendTo.Everyone)]
+    void StreakRpc(NetworkObjectReference byRef, bool started)
+    {
+        HeroController by = null;
+        if (!started && byRef.TryGet(out NetworkObject obj)) by = obj.GetComponent<HeroController>();
+        StreakChanged?.Invoke(this, started, by);
+        if (started) Sfx.Play("levelup", transform.position, 0.7f);
     }
 
     [Rpc(SendTo.NotServer)]

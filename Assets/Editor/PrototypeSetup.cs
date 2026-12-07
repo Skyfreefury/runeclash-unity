@@ -907,6 +907,47 @@ public static partial class PrototypeSetup
         light.pointLightOuterRadius = radius;
     }
 
+    /// Estela que deja un proyectil pequeño para que se vea en plena pelea.
+    static void AddTrail(GameObject go, Color color, float width, float time)
+    {
+        var trail = go.AddComponent<TrailRenderer>();
+        trail.time = time;
+        trail.minVertexDistance = 0.05f;
+        trail.widthCurve = new AnimationCurve(new Keyframe(0f, width), new Keyframe(1f, 0f));
+        var g = new Gradient();
+        g.SetKeys(new[] { new GradientColorKey(color, 0f), new GradientColorKey(color, 1f) },
+            new[] { new GradientAlphaKey(0.85f, 0f), new GradientAlphaKey(0f, 1f) });
+        trail.colorGradient = g;
+        trail.sharedMaterial = TrailMaterial();
+        trail.sortingOrder = HeroOrder + 3;
+        trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+    }
+
+    static Material TrailMaterial()
+    {
+        const string path = PrefabDir + "/Estela.mat";
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (mat != null) return mat;
+        var shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default") ?? Shader.Find("Sprites/Default");
+        mat = new Material(shader);
+        AssetDatabase.CreateAsset(mat, path);
+        return mat;
+    }
+
+    /// Proyectil pequeño: más grande, más luz y estela de su color.
+    static Bullet Visible(Bullet b, float scale, Color color, float trailWidth = 0.16f)
+    {
+        var go = PrefabUtility.LoadPrefabContents(AssetDatabase.GetAssetPath(b));
+        go.transform.localScale = Vector3.one * scale;
+        var light = go.GetComponent<Light2D>();
+        if (light != null) { light.intensity = 1.2f; light.pointLightOuterRadius = 1.6f; }
+        if (go.GetComponent<TrailRenderer>() == null) AddTrail(go, color, trailWidth, 0.12f);
+        var path = AssetDatabase.GetAssetPath(b);
+        PrefabUtility.SaveAsPrefabAsset(go, path);
+        PrefabUtility.UnloadPrefabContents(go);
+        return AssetDatabase.LoadAssetAtPath<Bullet>(path);
+    }
+
     static GameObject SavePrefab(GameObject go, string name)
     {
         var prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/{name}.prefab");
@@ -932,6 +973,13 @@ public static partial class PrototypeSetup
     {
         var so = new SerializedObject(target);
         so.FindProperty(field).boolValue = value;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    static void SetColor(Object target, string field, Color value)
+    {
+        var so = new SerializedObject(target);
+        so.FindProperty(field).colorValue = value;
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 

@@ -444,6 +444,7 @@ public class GameMenu : MonoBehaviour
                 ("Cajas y cofres", "Rómpelos para conseguir esquirlas, vida y energía. Cada 5 esquirlas subes de nivel y eliges 1 de 3 mejoras."),
                 ("Tu arma", "Mejora sola con bajas o con el tiempo. La última, la legendaria, se forja con runas (tecla B)."),
                 ("Energía", "Atacar gasta energía. Los orbes azules la recargan y los rojos curan."),
+                ("Racha", "Con 3 bajas seguidas sin morir entras en racha: tu anillo arde y sales en el minimapa. Quien te corte la racha gana 3 puntos más."),
             }); break;
             case 1: HelpLines(body, new[]
             {

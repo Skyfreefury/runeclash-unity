@@ -312,6 +312,10 @@ public static partial class PrototypeSetup
         SetFloat(lightBolt, "lifetime", 0.9f);
         var bounceBall = MakeBullet("BalaRebote", Recolor("bounce_ball", SmallBulletRows, "Y", "A"), spark, new Color(1f, 0.6f, 0.3f));
         SetFloat(bounceBall, "lifetime", 2.2f);
+        arrow = Visible(arrow, 1.5f, new Color(1f, 0.95f, 0.8f));
+        bulletSmall = Visible(bulletSmall, 1.5f, new Color(1f, 0.85f, 0.4f));
+        pellet = Visible(pellet, 1.4f, new Color(1f, 0.8f, 0.4f), 0.1f);
+        bounceBall = Visible(bounceBall, 1.4f, new Color(1f, 0.6f, 0.3f));
 
         // Objetos de red de las habilidades
         var consecration = MakeZonePrefab("ZonaConsagracion", Disk(80, new Color32(255, 224, 120, 90)), 2.5f, 3f, 1, 1, 0, "Fx/consecration");
@@ -325,6 +329,7 @@ public static partial class PrototypeSetup
         // Cajas, cofres, esquirlas y orbes
         var crateS = SpriteFromRows("crate", CrateRows);
         MakeCratePrefab(Art("Fx/crate", crateS), Art("Fx/crate_cracked", crateS));
+        MakeCratePrefab("Barrel", Art("Fx/barrel", Art("Fx/crate", crateS)), Art("Fx/barrel_cracked", Art("Fx/crate_cracked", crateS)), true, blast);
         var chestClosed = Art("Fx/chest", SpriteFromRows("chest_closed", ChestClosedRows));
         var chestOpen = Art("Fx/chest_open", SpriteFromRows("chest_open", ChestOpenRows));
         MakeChestPrefab("Chest", chestClosed, chestOpen, false);
@@ -655,9 +660,12 @@ public static partial class PrototypeSetup
         return SavePrefab(root, "EngineerTurret");
     }
 
-    static void MakeCratePrefab(Sprite sprite, Sprite cracked)
+    static void MakeCratePrefab(Sprite sprite, Sprite cracked) => MakeCratePrefab("Crate", sprite, cracked, false, null);
+
+    /// Caja normal o barril explosivo (rojizo, 2 golpes, estalla con 4 de daño en 1,8 casillas).
+    static void MakeCratePrefab(string name, Sprite sprite, Sprite cracked, bool explosive, GameObject blast)
     {
-        var root = new GameObject("Crate");
+        var root = new GameObject(name);
         var box = root.AddComponent<BoxCollider2D>();
         box.size = new Vector2(0.85f, 0.85f);
         var sr = root.AddComponent<SpriteRenderer>();
@@ -667,7 +675,15 @@ public static partial class PrototypeSetup
         var crate = root.AddComponent<Crate>();
         Set(crate, "sprite", sr);
         Set(crate, "crackedSprite", cracked);
-        SavePrefab(root, "Crate");
+        if (explosive)
+        {
+            SetInt(crate, "hits", 2);
+            SetBool(crate, "explosive", true);
+            SetColor(crate, "tint", new Color(1f, 0.5f, 0.4f));
+            Set(crate, "blastEffect", blast);
+            AddLight(root, new Color(1f, 0.45f, 0.2f), 0.6f, 1.2f);
+        }
+        SavePrefab(root, name);
     }
 
     static void MakeChestPrefab(string name, Sprite closed, Sprite open, bool central)
@@ -713,7 +729,7 @@ public static partial class PrototypeSetup
 
     static readonly string[] F7NetworkPrefabs =
     {
-        "Crate", "Chest", "CentralChest", "Shard", "HealthOrb", "EnergyOrb", "ZonaConsagracion", "NubeVeneno", "LluviaFlechas", "Trap", "EngineerTurret", "Imp", "Esqueleto", "TotemCuracion", "TotemRayos",
+        "Crate", "Barrel", "Chest", "CentralChest", "Shard", "HealthOrb", "EnergyOrb", "ZonaConsagracion", "NubeVeneno", "LluviaFlechas", "Trap", "EngineerTurret", "Imp", "Esqueleto", "TotemCuracion", "TotemRayos",
     };
 
     // ---------- Cajas y cofres de cada mapa ----------
@@ -738,6 +754,7 @@ public static partial class PrototypeSetup
         foreach (var c in chests) chestList.Add(Point($"Chest{chestList.Count + 1}", c));
         var spawner = root.AddComponent<PropSpawner>();
         Set(spawner, "cratePrefab", LoadPrefab<Crate>("Crate"));
+        Set(spawner, "barrelPrefab", LoadPrefab<Crate>("Barrel"));
         Set(spawner, "chestPrefab", LoadPrefab<Chest>("Chest"));
         Set(spawner, "centralChestPrefab", LoadPrefab<Chest>("CentralChest"));
         Set(spawner, "shardPrefab", LoadPrefab<Pickup>("Shard"));

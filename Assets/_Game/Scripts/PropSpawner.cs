@@ -11,6 +11,9 @@ public class PropSpawner : MonoBehaviour
     public static PropSpawner Instance { get; set; }
 
     [SerializeField] Crate cratePrefab;
+    [Tooltip("Barril explosivo: sale en lugar de una caja con esta probabilidad.")]
+    [SerializeField] Crate barrelPrefab;
+    [SerializeField, Range(0f, 1f)] float barrelChance = 0.25f;
     [SerializeField] Chest chestPrefab;
     [SerializeField] Chest centralChestPrefab;
     [SerializeField] Pickup shardPrefab;
@@ -65,7 +68,8 @@ public class PropSpawner : MonoBehaviour
 
     void SpawnCrate(int point)
     {
-        var crate = Instantiate(cratePrefab, cratePoints[point].position, Quaternion.identity);
+        var prefab = barrelPrefab != null && Random.value < barrelChance ? barrelPrefab : cratePrefab;
+        var crate = Instantiate(prefab, cratePoints[point].position, Quaternion.identity);
         crate.Spawner = this;
         crate.PointIndex = point;
         crate.NetworkObject.Spawn(true);

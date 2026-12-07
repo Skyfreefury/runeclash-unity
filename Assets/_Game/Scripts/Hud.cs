@@ -33,10 +33,16 @@ public class Hud : MonoBehaviour
         cam = Camera.main;
     }
 
-    void OnEnable() => HeroController.KillHappened += OnKill;
+    void OnEnable()
+    {
+        HeroController.KillHappened += OnKill;
+        HeroController.StreakChanged += OnStreak;
+    }
+
     void OnDisable()
     {
         HeroController.KillHappened -= OnKill;
+        HeroController.StreakChanged -= OnStreak;
         if (MatchManager.Instance != null) MatchManager.Instance.ThirdChanged -= OnThird;
     }
 
@@ -50,6 +56,23 @@ public class Hud : MonoBehaviour
     {
         dummies = FindObjectsByType<TrainingDummy>(FindObjectsSortMode.None);
         if (MatchManager.Instance != null) MatchManager.Instance.ThirdChanged += OnThird;
+    }
+
+    /// Racha: cartel grande al entrar en racha y línea en el registro al cortarla.
+    void OnStreak(HeroController hero, bool started, HeroController by)
+    {
+        if (hero == null) return;
+        if (started)
+        {
+            banner = hero == HeroController.Local ? "¡Estás en racha! Tu baja vale el doble" : $"{hero.DisplayName} está en racha: su baja vale el doble";
+            bannerUntil = Time.unscaledTime + 3f;
+            feed.Add(($"{hero.DisplayName} está en racha", Time.unscaledTime));
+        }
+        else if (by != null)
+        {
+            feed.Add(($"{by.DisplayName} cortó la racha de {hero.DisplayName} (+3)", Time.unscaledTime));
+        }
+        if (feed.Count > 5) feed.RemoveAt(0);
     }
 
     void OnKill(HeroController killer, HeroController victim)
@@ -285,6 +308,8 @@ public class Hud : MonoBehaviour
             if (h == hero || !h.IsAlive) continue;
             if (teams && h.Team == hero.Team) Dot(h.transform.position, MatchManager.TeamColors[Mathf.Clamp(h.Team, 0, 1)], 5f);
             else if (tracker && h.Tracked) Dot(h.transform.position, new Color(1f, 0.25f, 0.25f), 5f);
+            // Rival en racha: brilla en naranja en el minimapa de todos.
+            else if (h.OnStreak && Mathf.Repeat(Time.unscaledTime, 0.6f) < 0.4f) Dot(h.transform.position, new Color(1f, 0.5f, 0.1f), 7f);
         }
         if (hero.IsAlive) Dot(hero.transform.position, new Color(1f, 0.95f, 0.5f), 6f);
     }

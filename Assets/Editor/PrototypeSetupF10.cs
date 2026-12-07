@@ -15,6 +15,8 @@ public static partial class PrototypeSetup
         SetFloat(chiShot, "lifetime", 0.7f);
         var soulShot = MakeBullet("AlmaVerde", Art("Fx/soul_bolt", rayo.GetComponent<SpriteRenderer>().sprite), spark, new Color(0.4f, 1f, 0.5f));
         var thornShot = MakeBullet("Espina", Art("Fx/thorn", rayo.GetComponent<SpriteRenderer>().sprite), spark, new Color(0.5f, 0.9f, 0.4f));
+        soulShot = Visible(soulShot, 1.35f, new Color(0.4f, 1f, 0.5f), 0.2f);
+        thornShot = Visible(thornShot, 1.35f, new Color(0.5f, 0.9f, 0.4f));
         var skeleton = MakeSkeletonPrefab(spark);
         var healTotem = MakeTotemPrefab("TotemCuracion", "Fx/totem_heal", TotemKind.Curacion, 3f, 1f, 1, aegisFx, new Color(0.5f, 1f, 0.5f));
         // Rayo animado de effects.png para la Cadena de rayos y el tótem; sin él, la chispa.
